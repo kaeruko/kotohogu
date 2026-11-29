@@ -19,8 +19,14 @@ function Invoke-CheckedNative {
     }
 }
 
-$adb = (Get-Command adb -CommandType Application -ErrorAction Stop).Source
-$flutter = (Get-Command flutter -CommandType Application -ErrorAction Stop).Source
+# Use the first application in PowerShell's command search order, just as
+# a normal native invocation does. Get-Command can return several matches.
+$adb = (Get-Command adb -CommandType Application -ErrorAction Stop |
+    Select-Object -First 1).Path
+$flutter = (Get-Command flutter -CommandType Application -ErrorAction Stop |
+    Select-Object -First 1).Path
+Write-Host "adb: $adb"
+Write-Host "flutter: $flutter"
 $repoRoot = Split-Path -Parent $PSScriptRoot
 
 $devices = @(Invoke-CheckedNative -Command $adb -Arguments @('devices'))
