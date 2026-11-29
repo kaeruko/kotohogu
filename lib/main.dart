@@ -28,6 +28,7 @@ import 'resident_conversation_dialog.dart';
 import 'resident_gacha.dart';
 import 'gacha_hud.dart';
 import 'kotohogisu_tutorial.dart';
+import 'first_care_guide.dart';
 import 'story_data.dart';
 import 'story_screen.dart';
 import 'town_areas.dart';
@@ -157,6 +158,12 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
   // Replaying is UI-only; it must not modify persisted tutorial or mission state.
   bool _tutorialReplay = false;
   static const _tutorialSeenId = 'tutorial_kotohogisu_v1';
+  static const _careGuideSeenId = 'tutorial_kotohogisu_v2';
+  bool _careGuideRequested = false;
+
+  bool _showCareGuide(Progress progress) => _careGuideRequested ||
+      (widget.enableTutorial && progress.points == 0 &&
+          !progress.seenDialogues.contains(_careGuideSeenId));
   Timer? _midnight;
   int _marcheDailyDialogueRotation = 0;
   bool _marcheConversationOpen = false;
@@ -334,6 +341,7 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
         missionTitle: mission.title,
         total: balance,
         creditedKotohogi: balance - beforeBalance,
+        explainKotohogi: before.points == 0,
         residents: after.residents.owned,
         updates: celebrationUpdates(
           before: before,
@@ -398,6 +406,34 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
       _page = 0;
       _homeVisit++;
     });
+  }
+
+  void _openCareGuide() {
+    if (_tutorialSaving || _tutorialReplay || _celebrating ||
+        controller.busy || controller.failure != null ||
+        controller.progress == null) return;
+    setState(() {
+      _careGuideRequested = true;
+      _page = 0;
+      _homeVisit++;
+    });
+  }
+
+  Future<void> _endCareGuide(Mission? mission) async {
+    if (_tutorialSaving || controller.busy || controller.failure != null ||
+        controller.progress == null) return;
+    setState(() => _tutorialSaving = true);
+    try {
+      if (!controller.progress!.seenDialogues.contains(_careGuideSeenId)) {
+        final saved = await controller.recordDialogueSeen(_careGuideSeenId);
+        if (!mounted || !saved) return;
+      }
+      if (!mounted) return;
+      setState(() => _careGuideRequested = false);
+      if (mission != null) await _complete(mission);
+    } finally {
+      if (mounted) setState(() => _tutorialSaving = false);
+    }
   }
 
   Future<void> _endTutorial({required bool openMissions}) async {
@@ -1061,13 +1097,18 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
                           onResident: _showDialogue,
                           debugTownResidents: _debugTownResidents,
                         ),
-                        if (_tutorialReplay ||
-                            (widget.enableTutorial &&
-                                !progress.seenDialogues.contains(_tutorialSeenId)))
+                        if (_tutorialReplay)
                           KotohogisuTutorial(
                             saving: _tutorialSaving,
                             onSkip: () => _endTutorial(openMissions: false),
                             onFinish: () => _endTutorial(openMissions: true),
+                          )
+                        else if (_showCareGuide(progress))
+                          FirstCareGuide(
+                            progress: progress,
+                            saving: _tutorialSaving || controller.busy,
+                            onSkip: () => _endCareGuide(null),
+                            onComplete: _endCareGuide,
                           ),
                       ],
                     )
@@ -1210,6 +1251,16 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
                           ),
                           const SizedBox(height: 18),
                           Card(
+                            child: ListTile(
+                              key: const ValueKey('menu-care-guide'),
+                              leading: const Icon(Icons.help_outline),
+                              title: const Text('使い方・今日の記録'),
+                              subtitle: const Text('コトホギスと一緒に記録する'),
+                              trailing: const Icon(Icons.chevron_right),
+                              onTap: controller.busy ? null : _openCareGuide,
+                            ),
+                          ),
+                          Card(
                             color: const Color(0xFFFFEAC6),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(16),
@@ -1287,8 +1338,7 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
           onDestinationSelected: (index) {
             if (_tutorialSaving ||
                 _tutorialReplay ||
-                (widget.enableTutorial &&
-                    !progress.seenDialogues.contains(_tutorialSeenId))) {
+                _showCareGuide(progress)) {
               return;
             }
             _onNavigationDestinationSelected(index);

@@ -17,6 +17,7 @@ class Celebration extends StatefulWidget {
     this.creditedKotohogi = 10,
     this.updates = const [],
     this.onOpenStory,
+    this.explainKotohogi = false,
   });
   final String missionTitle;
   final int total;
@@ -24,6 +25,7 @@ class Celebration extends StatefulWidget {
   final int creditedKotohogi;
   final List<CelebrationUpdate> updates;
   final VoidCallback? onOpenStory;
+  final bool explainKotohogi;
 
   /// An animation-only replay that does not award points.
   final bool preview;
@@ -219,6 +221,15 @@ class _CelebrationState extends State<Celebration>
                     if (widget.updates.isNotEmpty) ...[
                       const SizedBox(height: 12),
                       _CelebrationUpdates(updates: widget.updates),
+                    ],
+                    if (widget.explainKotohogi) ...[
+                      const SizedBox(height: 8),
+                      const Text(
+                        '健康のためにできたことを記録すると、ことほぎポイントが貯まるよ。',
+                        key: ValueKey('first-care-points-explanation'),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 16, color: Color(0xFF63351F)),
+                      ),
                     ],
                     if (widget.preview) ...[
                       const SizedBox(height: 8),

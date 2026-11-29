@@ -1166,43 +1166,52 @@ void main() {
   test('sixteen non-duplicate fixed tips are available', () {
     expect(Resident.values.expand((r) => r.tips).toSet().length, 16);
   });
-  testWidgets('Kotohogisu appears once and guides to missions', (tester) async {
+  testWidgets('first care guide records a real activity and celebrates once', (tester) async {
     tester.view.physicalSize = const Size(430, 1000);
     tester.view.devicePixelRatio = 1;
-    addTearDown(() => tester.view.reset());
+    addTearDown(tester.view.reset);
     final store = MemoryStore();
     final controller = await launch(tester, store, showTutorial: true);
-    expect(find.byKey(const ValueKey('kotohogisu-tutorial')), findsOneWidget);
-    expect(find.textContaining('ぼくはコトホギス'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('kotohogisu-next')));
+    expect(find.byKey(const ValueKey('first-care-guide')), findsOneWidget);
+    expect(controller.progress!.points, 0);
+    await tester.tap(find.byKey(const ValueKey('first-care-start')));
     await tester.pumpAndSettle();
-    expect(find.textContaining('画面下の「セルフケア」を押して教えてね'), findsOneWidget);
-    expect(find.textContaining('「ミッション」で教えてね'), findsNothing);
-    await tester.tap(find.byKey(const ValueKey('kotohogisu-next')));
+    expect(controller.progress!.points, 0);
+    await tester.tap(find.byKey(const ValueKey('first-care-strength')));
     await tester.pumpAndSettle();
-    expect(find.text('セルフケアを見に行く'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('kotohogisu-next')));
+    expect(controller.progress!.points, 10);
+    expect(controller.progress!.completed, contains(Mission.strength));
+    expect(controller.progress!.seenDialogues, contains('tutorial_kotohogisu_v2'));
+    expect(find.byKey(const ValueKey('first-care-points-explanation')), findsOneWidget);
+    await tester.tap(find.text('ありがとうを受け取る'));
     await tester.pumpAndSettle();
-    expect(controller.progress!.seenDialogues, contains('tutorial_kotohogisu_v1'));
-    expect(find.byKey(const ValueKey('kotohogisu-tutorial')), findsNothing);
-    expect(find.byKey(const ValueKey('complete-strength')), findsOneWidget);
+    expect(find.byKey(const ValueKey('first-care-guide')), findsNothing);
     await tester.pumpWidget(const SizedBox());
     await launch(tester, store, showTutorial: true);
-    expect(find.byKey(const ValueKey('kotohogisu-tutorial')), findsNothing);
+    expect(find.byKey(const ValueKey('first-care-guide')), findsNothing);
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('Kotohogisu skip keeps points unchanged', (tester) async {
+  testWidgets('first care guide can be skipped without earning points', (tester) async {
     tester.view.physicalSize = const Size(430, 1000);
     tester.view.devicePixelRatio = 1;
-    addTearDown(() => tester.view.reset());
-    final store = MemoryStore();
+    addTearDown(tester.view.reset);
+    final initial = Progress.empty(DateTime(2026, 10, 9))
+        .markDialogueSeen('tutorial_kotohogisu_v1');
+    final store = MemoryStore()..raw = initial.encode();
     final controller = await launch(tester, store, showTutorial: true);
-    await tester.tap(find.byKey(const ValueKey('kotohogisu-skip')));
+    expect(find.byKey(const ValueKey('first-care-guide')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('first-care-later')));
     await tester.pumpAndSettle();
-    expect(controller.progress!.seenDialogues, contains('tutorial_kotohogisu_v1'));
+    expect(controller.progress!.seenDialogues, contains('tutorial_kotohogisu_v2'));
     expect(controller.progress!.points, 0);
-    expect(find.byKey(const ValueKey('kotohogisu-tutorial')), findsNothing);
+    expect(controller.progress!.completed, isEmpty);
+    expect(find.byKey(const ValueKey('first-care-guide')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('footer-menu')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('menu-care-guide')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('first-care-guide')), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 
