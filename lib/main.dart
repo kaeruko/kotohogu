@@ -411,7 +411,9 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
   void _openCareGuide() {
     if (_tutorialSaving || _tutorialReplay || _celebrating ||
         controller.busy || controller.failure != null ||
-        controller.progress == null) return;
+        controller.progress == null) {
+      return;
+    }
     setState(() {
       _careGuideRequested = true;
       _page = 0;
@@ -421,7 +423,9 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
 
   Future<void> _endCareGuide(Mission? mission) async {
     if (_tutorialSaving || controller.busy || controller.failure != null ||
-        controller.progress == null) return;
+        controller.progress == null) {
+      return;
+    }
     setState(() => _tutorialSaving = true);
     try {
       if (!controller.progress!.seenDialogues.contains(_careGuideSeenId)) {
