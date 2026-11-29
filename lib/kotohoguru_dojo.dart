@@ -100,9 +100,12 @@ class _KotohoguruDojoState extends State<KotohoguruDojo> {
           child: Ink(
             decoration: BoxDecoration(
               image: DecorationImage(
-                image: AssetImage(
+                image: ExactAssetImage(
                   'assets/kotohoggle/dojo_tab_${selected ? 'selected' : 'normal'}.webp',
+                  scale: 4,
                 ),
+                // Both tab assets are 200px tall. Preserve the ornaments.
+                centerSlice: Rect.fromLTRB(24, 16, selected ? 97.5 : 108.25, 34),
                 fit: BoxFit.fill,
               ),
             ),
@@ -160,7 +163,8 @@ class _KotohoguruDojoState extends State<KotohoguruDojo> {
         child: Ink(
           decoration: const BoxDecoration(
             image: DecorationImage(
-              image: AssetImage('assets/kotohoggle/dojo_level_panel.webp'),
+              image: ExactAssetImage('assets/kotohoggle/dojo_level_panel.webp', scale: 3),
+              centerSlice: Rect.fromLTRB(32, 22, 288, 66),
               fit: BoxFit.fill,
             ),
           ),
@@ -259,7 +263,8 @@ class _KotohoguruDojoState extends State<KotohoguruDojo> {
                       child: DecoratedBox(
                         decoration: BoxDecoration(
                           image: DecorationImage(
-                            image: AssetImage('assets/kotohoggle/dojo_speech_panel.webp'),
+                            image: ExactAssetImage('assets/kotohoggle/dojo_speech_panel.webp', scale: 3),
+                            centerSlice: Rect.fromLTRB(44, 23, 212, 54),
                             fit: BoxFit.fill,
                           ),
                         ),
@@ -578,15 +583,21 @@ class _PracticePageState extends State<DojoPracticePage>
   Widget build(BuildContext context) => Scaffold(
     appBar: sudokuAppBar(context, '道場・${widget.puzzle.level.label}'),
     body: SudokuPaperBackground(child: SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(4, 8, 4, 12),
-        child: widget._mode == _Mode.solo ? _solo() : SudokuDuelView.dojo(
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 560),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(4, 8, 4, 12),
+            child: widget._mode == _Mode.solo ? _solo() : SudokuDuelView.dojo(
           position: _duel,
           onDojoEnded: _watch.stop,
           onDojoFinish: (game) {
             final won = game.score(DuelPlayer.first) > game.score(DuelPlayer.second);
             Navigator.of(context).pop(won ? _watch.elapsed.inSeconds : null);
           },
+            ),
+          ),
         ),
       ),
     )),

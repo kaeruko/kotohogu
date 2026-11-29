@@ -10,7 +10,7 @@ const sudokuBackground = BoxDecoration(
   color: sudokuPaper,
   image: DecorationImage(
     image: AssetImage('$_root/sudoku_bg_paper.webp'),
-    fit: BoxFit.fill,
+    fit: BoxFit.contain,
   ),
 );
 
@@ -26,11 +26,11 @@ class SudokuPaperBackground extends StatelessWidget {
 
 // The arrow is painted on the asset; Flutter supplies its hit target.
 PreferredSizeWidget sudokuAppBar(BuildContext context, String title) {
-  final width = MediaQuery.sizeOf(context).width;
   return AppBar(
     toolbarHeight: 64,
     titleSpacing: 0,
-    leadingWidth: (width * .20).clamp(48.0, width).toDouble(),
+    leadingWidth: 80,
+    centerTitle: true,
     elevation: 0,
     backgroundColor: const Color(0xFF87482D),
     foregroundColor: const Color(0xFFFFF1D5),
@@ -38,7 +38,10 @@ PreferredSizeWidget sudokuAppBar(BuildContext context, String title) {
       bottom: false,
       child: DecoratedBox(
         decoration: BoxDecoration(image: DecorationImage(
-          image: AssetImage('$_root/sudoku_header_wood.webp'),
+          // 632×142 at 2.21875x gives a 64 logical-pixel header.
+          // Preserve the arrow and outer planks; stretch only the center.
+          image: ExactAssetImage('$_root/sudoku_header_wood.webp', scale: 2.21875),
+          centerSlice: Rect.fromLTRB(88, 10, 255, 54),
           fit: BoxFit.fill,
         )),
         child: SizedBox.expand(),
@@ -64,7 +67,9 @@ class SudokuBoardFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: const BoxDecoration(image: DecorationImage(
-      image: AssetImage('$_root/sudoku_board_frame.webp'),
+      // 624×547, scaled down before nine-slicing the frame.
+      image: ExactAssetImage('$_root/sudoku_board_frame.webp', scale: 3),
+      centerSlice: Rect.fromLTRB(20, 20, 188, 162),
       fit: BoxFit.fill,
     )),
     child: Padding(padding: const EdgeInsets.all(8), child: child),
@@ -77,7 +82,8 @@ class SudokuInfoPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: const BoxDecoration(image: DecorationImage(
-      image: AssetImage('$_root/sudoku_info_panel.webp'),
+      image: ExactAssetImage('$_root/sudoku_info_panel.webp', scale: 3),
+      centerSlice: Rect.fromLTRB(20, 12, 184, 30),
       fit: BoxFit.fill,
     )),
     child: Padding(
