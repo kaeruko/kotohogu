@@ -63,11 +63,21 @@ flutter pub get
 ~~~powershell
 flutter emulators
 flutter emulators --launch "YOUR_EMULATOR_ID"
-flutter devices
-flutter run -d emulator-5554 -t lib/main.dart
 ~~~
 
-`YOUR_EMULATOR_ID` は `flutter emulators` の表示に置き換えます。`emulator-5554` は一例なので、最後のコマンドも `flutter devices` に表示された実際のデバイスIDへ置き換えてください。Android SDKとエミュレーターを先にセットアップしておきます。
+`YOUR_EMULATOR_ID` は `flutter emulators` の表示に置き換えます。Android SDKとエミュレーターを先にセットアップし、起動完了後は次の1コマンドでアプリを起動します。
+
+~~~powershell
+.\scripts\run_android.ps1
+~~~
+
+起動済みのエミュレーターが1台の場合、その端末だけを対象にタイムゾーンを `Asia/Tokyo` に設定し、自動タイムゾーンをOFFにします。設定値とUTCオフセット（+0900）を確認してから `flutter pub get` と `flutter run` を実行します。失敗時は診断情報を表示して停止します。実機には設定を適用しません。
+
+複数のエミュレーターが接続されている場合は、`adb devices` で確認したIDを明示します（以下は例）。
+
+~~~powershell
+.\scripts\run_android.ps1 -DeviceId emulator-5554
+~~~
 
 **通常起動の注意：** 現在はGoogle Driveの接続先情報とCloudFrontの `current.json` を使うため、ネットワークが必要です。CMSのローカルサーバーは不要です。データ取得や検証が失敗した場合は、別データへ自動切り替えせず停止します。
 
@@ -110,6 +120,8 @@ python tools/dialogue_cms/server.py
 - APIカタログ：http://127.0.0.1:8765/api/runtime/catalog
 
 ### Androidエミュレーターのタイムゾーンを日本にする
+
+通常は上記の `scripts/run_android.ps1` が自動で設定・検証するため、手動操作は不要です。タイムゾーンだけを手動で確認・変更したい場合は以下を使います。
 
 ~~~powershell
 adb devices
