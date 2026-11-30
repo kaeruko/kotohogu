@@ -76,7 +76,7 @@ def prepare(profile_path: Path, export_options_path: Path) -> None:
     PROJECT.write_text(configured, encoding="utf-8")
 
     info = plistlib.loads(INFO_PLIST.read_bytes())
-    info["CFBundleDisplayName"] = "ことほぐ"
+    info["CFBundleDisplayName"] = "コトホグ"
     INFO_PLIST.write_bytes(plistlib.dumps(info))
 
     export_options = {
