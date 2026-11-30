@@ -280,7 +280,7 @@ def main() -> None:
         encoding="utf-8",
     )
     (args.output / "README.txt").write_text(
-        "ことほぐ App Store Connect用スクリーンショット\n"
+        "コトホグ App Store Connect用スクリーンショット\n"
         "iphone_dynamic_island_medium: 1206 x 2622 px（縦）\n"
         "ipad_13_inch: 2064 x 2752 px（縦）\n"
         "各フォルダーの 01_home ～ 06_celebration を登録できます。\n"
