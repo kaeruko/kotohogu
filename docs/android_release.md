@@ -1,4 +1,4 @@
-# ことほぐ Google Play AAB リリース
+# コトホグ Google Play AAB リリース
 
 初回リリースのAndroid applicationIdは `jp.cloxs.kotohogu`。
 iOSのBundle IDと文字列は同じですが、ストア登録と署名はそれぞれ独立しています。
