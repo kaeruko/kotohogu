@@ -393,7 +393,7 @@ void main() {
         ),
       );
       await tap('story-finish-clue');
-      expect(find.text('健康のためにできたことをあと9回記録すると、次のお話が読めます。'), findsOneWidget);
+      expect(find.text('あと9回、健康のためにしたことを記録すると読めます。'), findsOneWidget);
       expect(find.byKey(const ValueKey('story-open-episode')), findsNothing);
       expect(find.byKey(const ValueKey('story-open-dojo')), findsNothing);
       await tap('story-go-self-care');

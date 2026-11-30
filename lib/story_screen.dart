@@ -162,7 +162,7 @@ class StoryScreen extends StatelessWidget {
                           ? 'クリア！ お話の続きを読もう'
                           : playable
                           ? 'このお話から始めよう'
-                          : '健康のためにできたことをあと${(episodes[index].pointsNeeded(progress.points) + 9) ~/ 10}回記録すると読めます'
+                          : 'あと${(episodes[index].pointsNeeded(progress.points) + 9) ~/ 10}回の健康記録で読めます'
                       : 'これからのお話',
                   onTap: index == nextIndex && playable
                       ? () => _openEpisode(context, index)
@@ -699,12 +699,12 @@ class _StoryNextEpisodeCard extends StatelessWidget {
         ),
         const Divider(
           color: Color(0xFFB88E68), height: 18, thickness: 1.2),
-        Text(description, style: const TextStyle(
-          color: _ink, fontSize: 14, height: 1.4,
-          fontWeight: FontWeight.w600,
-        )),
-        const SizedBox(height: 12),
-        if (playable)
+        if (playable) ...[
+          Text(description, style: const TextStyle(
+            color: _ink, fontSize: 14, height: 1.4,
+            fontWeight: FontWeight.w600,
+          )),
+          const SizedBox(height: 12),
           SizedBox(
             height: 57,
             child: Stack(
@@ -732,22 +732,21 @@ class _StoryNextEpisodeCard extends StatelessWidget {
                 ),
               ],
             ),
-          )
-        else ...[
-          const Row(
+          ),
+        ] else ...[
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.lock_outline, color: _ink),
-              SizedBox(width: 8),
-              Expanded(child: Text('まだ読めません',
-                style: TextStyle(color: _ink, fontSize: 18,
-                  fontWeight: FontWeight.w900))),
+              const Icon(Icons.lock_outline, color: _ink),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text('あと$remainingCare回、健康のためにしたことを記録すると読めます。',
+                  key: const ValueKey('story-unlock-instructions'),
+                  style: const TextStyle(color: _ink, fontSize: 18,
+                    height: 1.4, fontWeight: FontWeight.w800)),
+              ),
             ],
           ),
-          const SizedBox(height: 8),
-          Text('健康のためにできたことをあと$remainingCare回記録すると、次のお話が読めます。',
-            key: const ValueKey('story-unlock-instructions'),
-            style: const TextStyle(color: _ink, fontSize: 18,
-              height: 1.4, fontWeight: FontWeight.w800)),
           const SizedBox(height: 8),
           LinearProgressIndicator(
             value: earnedPoints / requiredPoints,
@@ -756,13 +755,6 @@ class _StoryNextEpisodeCard extends StatelessWidget {
             backgroundColor: const Color(0xFFE4D5B5),
             semanticsLabel: '次のお話までの進み具合',
           ),
-          const SizedBox(height: 6),
-          Text('開放まで あと$remainingCare回',
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: _ink, fontSize: 16)),
-          const SizedBox(height: 8),
-          const Text('散歩をした、人と話した、体を動かしたなど、実際にできたことを記録しましょう。今日できることがなければ、また別の日でも大丈夫です。',
-            style: TextStyle(color: _ink, fontSize: 16, height: 1.4)),
           const SizedBox(height: 10),
           FilledButton(
             key: const ValueKey('story-go-self-care'),
@@ -801,7 +793,7 @@ class _StoryDojoGuide extends StatelessWidget {
               style: TextStyle(color: _ink, fontSize: 18,
                 fontWeight: FontWeight.w900)),
             const SizedBox(height: 6),
-            const Text('公民館のコトホグル道場では、物語を進めなくても数独や旗取り対戦を遊べます。9×9の数独もあります。',
+            const Text('公民館の道場では9×9の数独や対戦も遊べます。',
               style: TextStyle(color: _ink, fontSize: 16, height: 1.4)),
             const SizedBox(height: 8),
             if (unlocked)
@@ -821,7 +813,7 @@ class _StoryDojoGuide extends StatelessWidget {
               )
             else ...[
               Text(
-                '公民館は、健康のためにできたことをあと${(communityCenterUnlockPoints - points + 9) ~/ 10}回記録すると開きます。',
+                'あと${(communityCenterUnlockPoints - points + 9) ~/ 10}回の健康記録で公民館が開きます。',
                 key: const ValueKey('story-dojo-locked'),
                 style: const TextStyle(color: _ink, fontSize: 16, height: 1.4),
               ),
