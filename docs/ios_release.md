@@ -1,4 +1,4 @@
-# ことほぐ iOS App Storeビルド（GitHub Actions）
+# コトホグ iOS App Storeビルド（GitHub Actions）
 
 正式なBundle ID: `jp.cloxs.kotohogu`
 
@@ -105,5 +105,5 @@ Windows PowerShellでBase64をクリップボードにコピー：
 APIキーは対象アプリのビルドアップロード権限を持つものを使ってください。
 鍵やパスワードをコミット・チャットに貼り付けないでください。
 
-TestFlightアップロード後はApp Store Connect → ことほぐ → TestFlightでAppleの処理を待ちます。
+TestFlightアップロード後はApp Store Connect → コトホグ → TestFlightでAppleの処理を待ちます。
 `enable_developer_menu` をONにしたビルドは実機テスト専用として扱います。
