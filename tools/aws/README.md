@@ -111,7 +111,7 @@ flutter analyze
 
 ## Google DriveからCloudFrontの接続先を管理する（固定URL方式）
 
-ことほぐのCloudFront接続先はGoogle Driveの公開テキスト `kotohogu_api.txt` に記載した1行のURLで管理します。新しいアプリはそのURLを**CloudFrontの接続先情報**として扱い、AWSの `/current.json` で最新版を確定します。アプリにCloudFrontのURLはハードコードしていません。
+コトホグのCloudFront接続先はGoogle Driveの公開テキスト `kotohogu_api.txt` に記載した1行のURLで管理します。新しいアプリはそのURLを**CloudFrontの接続先情報**として扱い、AWSの `/current.json` で最新版を確定します。アプリにCloudFrontのURLはハードコードしていません。
 
 - DriveのファイルIDはアプリに登録します。ファイル共有は「リンクを知っている全員：閲覧者」を設定します。アクセストークン・AWS認証情報を入れないでください。
 - 通常起動ではDriveの `/uc?export=download&id=...&t=...` を取得し、その1行を検証後、CloudFrontの `/current.json` を1回取得してリリースIDを確定します。続いてその不変リリースのキャラ・セリフ・PNGのみを読みます。`current.json` の取得・検証に失敗した場合は、古いデータへの自動切り替えをせず停止します。
