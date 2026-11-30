@@ -201,7 +201,7 @@ jobs:
             echo "::error::Unexpected IPA bundle ID: $bundle_id"
             exit 1
           }
-          [[ "$display_name" == "ことほぐ" ]] || {
+          [[ "$display_name" == "コトホグ" ]] || {
             echo "::error::Unexpected IPA display name: $display_name"
             exit 1
           }
@@ -452,7 +452,7 @@ jobs:
             echo "::error::Unexpected Bundle ID in IPA"
             exit 1
           }
-          [[ "$display_name" == "ことほぐ" ]] || {
+          [[ "$display_name" == "コトホグ" ]] || {
             echo "::error::Unexpected display name in IPA"
             exit 1
           }
