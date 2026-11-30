@@ -302,6 +302,7 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
           catalog: catalog,
           onSelfCare: () {
             Navigator.of(storyContext).pop();
+            _missionPeriod = MissionPeriod.daily;
             _selectPage(1);
           },
           onVisitDestination: (area) {

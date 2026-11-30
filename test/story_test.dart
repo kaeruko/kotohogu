@@ -393,8 +393,12 @@ void main() {
         ),
       );
       await tap('story-finish-clue');
-      expect(find.text('あと9回、セルフケアを記録すると開きます。'), findsOneWidget);
+      expect(find.text('健康のためにできたことをあと9回記録すると、次のお話が読めます。'), findsOneWidget);
       expect(find.byKey(const ValueKey('story-open-episode')), findsNothing);
+      expect(find.byKey(const ValueKey('story-open-dojo')), findsNothing);
+      await tap('story-go-self-care');
+      expect(find.byKey(const ValueKey('complete-strength')), findsOneWidget);
+      expect(Progress.decode(store.raw!).points, 0);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
     },

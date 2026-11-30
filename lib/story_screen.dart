@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import 'kotohoguru_dojo.dart';
 import 'progress.dart';
+import 'resident_collection.dart' show communityCenterUnlockPoints, isCommunityCenterUnlocked;
 import 'story_data.dart';
 import 'story_remote_config.dart' show storyImagePath;
 import 'sudoku_duel_view.dart';
@@ -96,6 +98,8 @@ class StoryScreen extends StatelessWidget {
                   ? Icons.auto_awesome : Icons.menu_book_outlined,
               playable: playable,
               remainingCare: (next.pointsNeeded(progress.points) + 9) ~/ 10,
+              earnedPoints: progress.points,
+              requiredPoints: progress.points + next.pointsNeeded(progress.points),
               onOpen: () => _openEpisode(context, nextIndex),
               onSelfCare: onSelfCare,
             )
@@ -108,6 +112,7 @@ class StoryScreen extends StatelessWidget {
               icon: const Icon(Icons.place_outlined),
               label: Text('${lastDestination.label}へ行く'),
             ),
+          _StoryDojoGuide(points: progress.points, onSelfCare: onSelfCare),
           const Padding(
             padding: EdgeInsets.only(top: 4),
             child: Text(
@@ -157,11 +162,12 @@ class StoryScreen extends StatelessWidget {
                           ? 'クリア！ お話の続きを読もう'
                           : playable
                           ? 'このお話から始めよう'
-                          : 'あと${(episodes[index].pointsNeeded(progress.points) + 9) ~/ 10}回で開放'
+                          : '健康のためにできたことをあと${(episodes[index].pointsNeeded(progress.points) + 9) ~/ 10}回記録すると読めます'
                       : 'これからのお話',
                   onTap: index == nextIndex && playable
                       ? () => _openEpisode(context, index)
                       : null,
+                  onSelfCare: index == nextIndex && !playable ? onSelfCare : null,
                 ),
           ],
         ],
@@ -607,11 +613,13 @@ class _StoryChapterEpisodeRow extends StatelessWidget {
     required this.chapterEpisodeNumber,
     required this.status,
     required this.onTap,
+    this.onSelfCare,
   });
   final String title;
   final int chapterEpisodeNumber;
   final String status;
   final VoidCallback? onTap;
+  final VoidCallback? onSelfCare;
 
   @override
   Widget build(BuildContext context) => Card(
@@ -623,8 +631,11 @@ class _StoryChapterEpisodeRow extends StatelessWidget {
       ),
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
       subtitle: Text('第$chapterEpisodeNumber話　$status'),
-      onTap: onTap,
-      enabled: onTap != null,
+      onTap: onTap ?? onSelfCare,
+      enabled: onTap != null || onSelfCare != null,
+      trailing: onSelfCare != null
+          ? const Icon(Icons.chevron_right, color: _ink)
+          : null,
     ),
   );
 }
@@ -634,6 +645,7 @@ class _StoryNextEpisodeCard extends StatelessWidget {
     required this.title, required this.eyebrow, required this.description,
     required this.buttonLabel, required this.buttonIcon,
     required this.playable, required this.remainingCare,
+    required this.earnedPoints, required this.requiredPoints,
     required this.onOpen, required this.onSelfCare,
   });
   final String title;
@@ -643,6 +655,8 @@ class _StoryNextEpisodeCard extends StatelessWidget {
   final IconData buttonIcon;
   final bool playable;
   final int remainingCare;
+  final int earnedPoints;
+  final int requiredPoints;
   final VoidCallback onOpen;
   final VoidCallback onSelfCare;
 
@@ -720,15 +734,107 @@ class _StoryNextEpisodeCard extends StatelessWidget {
             ),
           )
         else ...[
-          Text('あと$remainingCare回、セルフケアを記録すると開きます。',
-            style: const TextStyle(color: _ink)),
+          const Row(
+            children: [
+              Icon(Icons.lock_outline, color: _ink),
+              SizedBox(width: 8),
+              Expanded(child: Text('まだ読めません',
+                style: TextStyle(color: _ink, fontSize: 18,
+                  fontWeight: FontWeight.w900))),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text('健康のためにできたことをあと$remainingCare回記録すると、次のお話が読めます。',
+            key: const ValueKey('story-unlock-instructions'),
+            style: const TextStyle(color: _ink, fontSize: 18,
+              height: 1.4, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 8),
+          LinearProgressIndicator(
+            value: earnedPoints / requiredPoints,
+            minHeight: 10,
+            color: const Color(0xFF277A70),
+            backgroundColor: const Color(0xFFE4D5B5),
+            semanticsLabel: '次のお話までの進み具合',
+          ),
           const SizedBox(height: 6),
-          OutlinedButton(
-            onPressed: onSelfCare, child: const Text('セルフケアへ')),
+          Text('開放まで あと$remainingCare回',
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: _ink, fontSize: 16)),
+          const SizedBox(height: 8),
+          const Text('散歩をした、人と話した、体を動かしたなど、実際にできたことを記録しましょう。今日できることがなければ、また別の日でも大丈夫です。',
+            style: TextStyle(color: _ink, fontSize: 16, height: 1.4)),
+          const SizedBox(height: 10),
+          FilledButton(
+            key: const ValueKey('story-go-self-care'),
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFF277A70),
+              minimumSize: const Size(0, 56),
+            ),
+            onPressed: onSelfCare,
+            child: const Text('今日できたことを記録する',
+              textAlign: TextAlign.center, style: TextStyle(fontSize: 18)),
+          ),
         ],
       ],
     ),
   );
+}
+
+/// Shortcut to the same dojo, retaining the community center's unlock rule.
+class _StoryDojoGuide extends StatelessWidget {
+  const _StoryDojoGuide({required this.points, required this.onSelfCare});
+
+  final int points;
+  final VoidCallback onSelfCare;
+
+  @override
+  Widget build(BuildContext context) {
+    final unlocked = isCommunityCenterUnlocked(points);
+    return Card(
+      color: _paper,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Text('数独だけを楽しみたい方へ',
+              style: TextStyle(color: _ink, fontSize: 18,
+                fontWeight: FontWeight.w900)),
+            const SizedBox(height: 6),
+            const Text('公民館のコトホグル道場では、物語を進めなくても数独や旗取り対戦を遊べます。9×9の数独もあります。',
+              style: TextStyle(color: _ink, fontSize: 16, height: 1.4)),
+            const SizedBox(height: 8),
+            if (unlocked)
+              OutlinedButton.icon(
+                key: const ValueKey('story-open-dojo'),
+                onPressed: () => Navigator.of(context).push<void>(
+                  MaterialPageRoute<void>(
+                    settings: const RouteSettings(name: '/shopping/community-center/dojo'),
+                    builder: (_) => const KotohoguruDojo(),
+                  ),
+                ),
+                icon: const Icon(Icons.grid_on),
+                label: const Text('数独道場へ行く'),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(0, 52),
+                ),
+              )
+            else ...[
+              Text(
+                '公民館は、健康のためにできたことをあと${(communityCenterUnlockPoints - points + 9) ~/ 10}回記録すると開きます。',
+                key: const ValueKey('story-dojo-locked'),
+                style: const TextStyle(color: _ink, fontSize: 16, height: 1.4),
+              ),
+              TextButton(
+                onPressed: onSelfCare,
+                child: const Text('今日の記録へ'),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _StoryClueRow extends StatelessWidget {
