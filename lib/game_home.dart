@@ -238,7 +238,7 @@ class _GameHomeState extends State<GameHome> {
                                     asset: '10_nav_quest',
                                     title: '今日のセルフケア',
                                     detail:
-                                        '${widget.progress.completed.length} / ${Mission.forPeriod(MissionPeriod.daily).length} 達成',
+                                        '${widget.progress.activeCompletedCount(MissionPeriod.daily)} / ${Mission.forPeriod(MissionPeriod.daily).length} 達成',
                                     onTap: widget.onMissions,
                                   ),
                                 ),

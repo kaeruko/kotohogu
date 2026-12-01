@@ -893,7 +893,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(Mission.movement.title), findsOneWidget);
     expect(find.text('いつもより身体を動かした'), findsNothing);
-    expect(find.text('0/7 達成'), findsOneWidget);
+    expect(find.text('0/6 達成'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('mission-tab-weekly')));
     await tester.pumpAndSettle();
@@ -929,7 +929,7 @@ void main() {
       -100,
     );
     await tester.pumpAndSettle();
-    expect(find.text('0/3 達成'), findsOneWidget);
+    expect(find.text('0/4 達成'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text(Mission.monthlyReview.title),
       160,

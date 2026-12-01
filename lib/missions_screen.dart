@@ -114,7 +114,7 @@ class MissionsScreen extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
             ),
             child: Text(
-              '${progress.completedFor(period).length}/${Mission.forPeriod(period).length} 達成',
+              '${progress.activeCompletedCount(period)}/${Mission.forPeriod(period).length} 達成',
               key: const ValueKey('mission-period-progress'),
               textAlign: TextAlign.center,
               style: const TextStyle(color: wood, fontWeight: FontWeight.bold),
@@ -490,7 +490,7 @@ class _QuestCard extends StatelessWidget {
                       switch (mission) {
                         Mission.strength => Icons.accessibility_new_rounded,
                         Mission.outside => Icons.directions_walk_rounded,
-                        Mission.conversation => Icons.forum_rounded,
+                        Mission.conversation || Mission.weeklyConversation => Icons.forum_rounded,
                         _ => Icons.favorite_rounded,
                       },
                       color: wood,

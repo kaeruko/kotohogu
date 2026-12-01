@@ -91,7 +91,8 @@ DIALOGUE_SITES = {'roster', 'town', 'salon', 'bakery', 'community_center'}
 MISSIONS = {
     "all", "strength", "outside", "conversation", "movement", "sittingBreak",
     "food", "hobby", "weeklyStrength", "weeklyActive", "weeklyTogether",
-    "weeklyLearn", "monthlyCommunity", "monthlyHabit", "monthlyReview",
+    "weeklyLearn", "weeklyConversation", "monthlyTogether",
+    "monthlyCommunity", "monthlyHabit", "monthlyReview",
 }
 
 

@@ -194,7 +194,7 @@ class MissionCard extends StatelessWidget {
     final icon = switch (mission) {
       Mission.strength => Icons.accessibility_new_rounded,
       Mission.outside => Icons.directions_walk_rounded,
-      Mission.conversation => Icons.forum_rounded,
+      Mission.conversation || Mission.weeklyConversation => Icons.forum_rounded,
       _ => Icons.favorite_rounded,
     };
     return Container(

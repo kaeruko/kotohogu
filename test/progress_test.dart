@@ -28,6 +28,43 @@ class MemoryStore implements ProgressStore {
 }
 
 void main() {
+  test('social missions use weekly and monthly periods without losing old saves', () {
+    final monday = DateTime(2026, 11, 30);
+    final legacy = Progress.empty(monday)
+        .complete(Mission.conversation)
+        .complete(Mission.weeklyTogether);
+    final restored = Progress.decode(legacy.encode());
+    expect(restored.points, 20);
+    expect(restored.history[localDay(monday)],
+        {Mission.conversation, Mission.weeklyTogether});
+    expect(Mission.forPeriod(MissionPeriod.daily), hasLength(6));
+    expect(Mission.forPeriod(MissionPeriod.daily), isNot(contains(Mission.conversation)));
+    expect(Mission.forPeriod(MissionPeriod.weekly), contains(Mission.weeklyConversation));
+    expect(Mission.forPeriod(MissionPeriod.weekly), isNot(contains(Mission.weeklyTogether)));
+    expect(Mission.forPeriod(MissionPeriod.monthly), contains(Mission.monthlyTogether));
+    expect(restored.activeCompletedCount(MissionPeriod.daily), 0);
+    expect(restored.activeCompletedCount(MissionPeriod.weekly), 0);
+
+    final current = restored.complete(Mission.weeklyConversation)
+        .complete(Mission.monthlyTogether);
+    expect(current.points, 40);
+    expect(current.countFor('conversation'), 2);
+    expect(current.countFor('weeklyTogether'), 2);
+    expect(current.countFor('weeklyConversation'), 1);
+    expect(current.countFor('monthlyTogether'), 1);
+    expect(current.complete(Mission.weeklyConversation), same(current));
+    expect(current.complete(Mission.monthlyTogether), same(current));
+    final decoded = Progress.decode(current.encode());
+    expect(decoded.activeCompletedCount(MissionPeriod.weekly), 1);
+    expect(decoded.activeCompletedCount(MissionPeriod.monthly), 1);
+    final nextDay = decoded.onDay(DateTime(2026, 12, 1));
+    expect(nextDay.completedFor(MissionPeriod.weekly), contains(Mission.weeklyConversation));
+    expect(nextDay.completedFor(MissionPeriod.monthly), isEmpty);
+    final nextWeek = nextDay.onDay(DateTime(2026, 12, 7));
+    expect(nextWeek.completedFor(MissionPeriod.weekly), isEmpty);
+    expect(nextWeek.countFor('conversation'), 2);
+  });
+
   final today = DateTime(2026, 10, 9, 12);
 
   test('player name is saved and preserved by progress transitions', () async {

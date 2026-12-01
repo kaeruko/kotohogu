@@ -26,6 +26,7 @@ enum Mission {
   // Keep existing identifiers stable for older saved progress.
   strength('筋力を使った', '自分のペースで、体を動かせたら。', MissionPeriod.daily),
   outside('外に出た・歩いた', '少しの外出も、今日の一歩。', MissionPeriod.daily),
+  // Retired daily mission: keep the original ID and period for old saves.
   conversation('人と話した', 'ひと言のやりとりも、大切なつながり。', MissionPeriod.daily),
   movement('身体を動かした', '自分のペースで、今日身体を動かせたら。', MissionPeriod.daily),
   sittingBreak('座りっぱなしを途中でやめた', '長く座ったら、途中で立ち上がるだけでも。', MissionPeriod.daily),
@@ -33,8 +34,11 @@ enum Mission {
   hobby('趣味や学びを楽しんだ', '好きなことや好奇心を大切に。', MissionPeriod.daily),
   weeklyStrength('筋トレをした', '今週、無理のない筋力づくりに取り組んだ。', MissionPeriod.weekly),
   weeklyActive('息が弾む運動を楽しんだ', '体調に合わせて取り組めたら。', MissionPeriod.weekly),
+  // Retired weekly mission: keep the original ID and period for old saves.
   weeklyTogether('誰かと一緒に活動した', '外出や趣味など、どんな活動でも。', MissionPeriod.weekly),
+  weeklyConversation('人と交流した', '今週、同居家族以外の人と会話・電話・メッセージのやりとりをした。', MissionPeriod.weekly),
   weeklyLearn('新しいことを学んだ・試した', '小さな挑戦も大切な一歩。', MissionPeriod.weekly),
+  monthlyTogether('誰かと一緒に活動した', '今月、誰かと一緒に趣味や活動を楽しんだ。', MissionPeriod.monthly),
   monthlyCommunity('地域の活動に参加した', '参加できたときだけ、言祝ぎましょう。', MissionPeriod.monthly),
   monthlyHabit('健康習慣をひとつ工夫した', '今の暮らしに合う工夫を見つけた。', MissionPeriod.monthly),
   monthlyReview('今月の言祝ぎを振り返った', 'できたことを、あたたかく振り返る。', MissionPeriod.monthly);
@@ -44,9 +48,11 @@ enum Mission {
   final String description;
   final MissionPeriod period;
 
+  bool get isActive => this != conversation && this != weeklyTogether;
+
   static List<Mission> forPeriod(MissionPeriod period) => [
     for (final mission in values)
-      if (mission.period == period) mission,
+      if (mission.isActive && mission.period == period) mission,
   ];
 }
 
@@ -126,7 +132,13 @@ class Progress {
       (m) => m.name == missionId,
       orElse: () => throw ArgumentError.value(missionId, 'missionId'),
     );
-    return missionCounts[mission] ?? 0;
+    final count = missionCounts[mission] ?? 0;
+    // Existing dialogue conditions keep working with the replacement missions.
+    return switch (mission) {
+      Mission.conversation => count + (missionCounts[Mission.weeklyConversation] ?? 0),
+      Mission.weeklyTogether => count + (missionCounts[Mission.monthlyTogether] ?? 0),
+      _ => count,
+    };
   }
 
   Set<Mission> completedFor(MissionPeriod period) => switch (period) {
@@ -134,6 +146,9 @@ class Progress {
     MissionPeriod.weekly => weeklyCompleted,
     MissionPeriod.monthly => monthlyCompleted,
   };
+
+  int activeCompletedCount(MissionPeriod period) =>
+      completedFor(period).where((mission) => mission.isActive).length;
 
   Progress onDay(DateTime now) {
     final today = localDay(now);
