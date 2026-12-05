@@ -8506,6 +8506,174 @@
         "text": "なんにもしないのが好きもふ〜。"
       },
       "closing": "じゃあ、一緒に空を眺めるぽ〜。"
+    },
+    {
+      "id": "017_barista_001",
+      "residentId": "017_barista",
+      "text": "こんばんは。バリスタです。夜だけ開く小さな喫茶店をやっています。どうぞ、ごゆっくり。",
+      "priority": 0,
+      "once": true,
+      "logic": "all",
+      "conditions": [],
+      "firstGreeting": true
+    },
+    {
+      "id": "017_barista_002",
+      "residentId": "017_barista",
+      "text": "コーヒーもお茶も、お客さんの好みに合わせていれるのが好きなんです。",
+      "priority": 0,
+      "once": false,
+      "logic": "all",
+      "conditions": []
+    },
+    {
+      "id": "017_barista_003",
+      "residentId": "017_barista",
+      "text": "これから眠る予定なら、カフェインの入っていない飲み物もありますよ。",
+      "priority": 0,
+      "once": false,
+      "logic": "all",
+      "conditions": [
+        {
+          "type": "site",
+          "siteId": "night_cafe"
+        }
+      ]
+    },
+    {
+      "id": "008_professor_001",
+      "residentId": "008_professor",
+      "text": "わしはなんでもはかせじゃ。知らないことがあると、調べずにはいられなくてのう。",
+      "priority": 0,
+      "once": true,
+      "logic": "all",
+      "conditions": [],
+      "firstGreeting": true
+    },
+    {
+      "id": "008_professor_002",
+      "residentId": "008_professor",
+      "text": "ほほう、知らないことがまたひとつ見つかったぞ。これは楽しみじゃ。",
+      "priority": 0,
+      "once": false,
+      "logic": "all",
+      "conditions": []
+    },
+    {
+      "id": "008_professor_003",
+      "residentId": "008_professor",
+      "text": "本を一冊読み終わると、読みたい本が二冊増えるんじゃ。不思議じゃのう。",
+      "priority": 0,
+      "once": false,
+      "logic": "all",
+      "conditions": [
+        {
+          "type": "site",
+          "siteId": "night_cafe"
+        }
+      ]
+    },
+    {
+      "id": "008_professor_004",
+      "residentId": "008_professor",
+      "text": "パソコンくん、今日は何を調べておるのかね？",
+      "priority": 20,
+      "once": false,
+      "logic": "all",
+      "conditions": [
+        {
+          "type": "site",
+          "siteId": "night_cafe"
+        },
+        {
+          "type": "townTogether",
+          "otherResidentId": "020_yagi"
+        }
+      ],
+      "reply": {
+        "residentId": "020_yagi",
+        "text": "面白い論文を見つけたんです。はかせも読みます？"
+      },
+      "closing": "おお、どれどれ。"
+    },
+    {
+      "id": "020_yagi_011",
+      "residentId": "020_yagi",
+      "text": "ちょっとだけコードを書こうと思って来たんだけど、気がつくとこんな時間なんだよね。",
+      "priority": 0,
+      "once": false,
+      "logic": "all",
+      "conditions": [
+        {
+          "type": "site",
+          "siteId": "night_cafe"
+        }
+      ]
+    },
+    {
+      "id": "050_nailist_033",
+      "residentId": "050_nailist",
+      "text": "今日はもうお客さんとお話する元気がなくなっちゃった。ここではお客さんの側でいられるから好き。",
+      "priority": 0,
+      "once": false,
+      "logic": "all",
+      "conditions": [
+        {
+          "type": "site",
+          "siteId": "night_cafe"
+        }
+      ]
+    },
+    {
+      "id": "050_nailist_034",
+      "residentId": "050_nailist",
+      "text": "今日はもうママのおうちに帰ろうかなぁ。",
+      "priority": 20,
+      "once": false,
+      "logic": "all",
+      "conditions": [
+        {
+          "type": "site",
+          "siteId": "night_cafe"
+        },
+        {
+          "type": "townTogether",
+          "otherResidentId": "017_barista"
+        }
+      ],
+      "reply": {
+        "residentId": "017_barista",
+        "text": "温かいものを飲んでから帰りますか？"
+      },
+      "closing": "うん。あったかいのにする。"
+    },
+    {
+      "id": "043_senior_cat_012",
+      "residentId": "043_senior_cat",
+      "text": "たまには夜のお茶もいいわねぇ。今日は窓の明かりを眺めていたいの。",
+      "priority": 0,
+      "once": false,
+      "logic": "all",
+      "conditions": [
+        {
+          "type": "site",
+          "siteId": "night_cafe"
+        }
+      ]
+    },
+    {
+      "id": "056_kakapo_007",
+      "residentId": "056_kakapo",
+      "text": "天文台のお仕事の休憩に来たぽ。もう少ししたら観測に戻るぽ〜。",
+      "priority": 0,
+      "once": false,
+      "logic": "all",
+      "conditions": [
+        {
+          "type": "site",
+          "siteId": "night_cafe"
+        }
+      ]
     }
   ]
 }

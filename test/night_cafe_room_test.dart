@@ -1,0 +1,116 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:future_lift/night_cafe_room.dart';
+import 'package:future_lift/oyasumi_club.dart';
+import 'package:future_lift/resident_collection.dart';
+import 'package:future_lift/timed_events.dart';
+import 'package:future_lift/town_area_navigator.dart';
+import 'package:future_lift/town_areas.dart';
+
+void main() {
+  test('night cafe uses the bundled background', () {
+    expect(File(NightCafeRoom.backgroundAsset).existsSync(), isTrue);
+  });
+
+  test('cafe regulars are gated by street, time and ownership', () {
+    const owned = [TownResident.c020_yagi, TownResident.c050_nailist,
+      TownResident.c043_senior_cat, TownResident.c056_kakapo];
+    final evening = DateTime(2026, 12, 5, 20);
+    final breakTime = DateTime(2026, 12, 5, 22);
+    expect(nightCafeResidents(owned, 179, nightAt: evening), isEmpty);
+    expect(nightCafeResidents(owned, 180), isEmpty);
+    expect(nightCafeResidents([], 180, nightAt: evening),
+        [TownResident.c017_barista, TownResident.c008_professor]);
+    expect(nightCafeResidents(owned, 180, nightAt: evening),
+        isNot(contains(TownResident.c056_kakapo)));
+    expect(nightCafeResidents(owned, 180, nightAt: breakTime).length, 6);
+    final visit = TownVisit(familyOutingOverride: false);
+    for (final area in TownArea.values) {
+      expect(areaResidents(owned, area, lifetimePoints: 390, visit: visit,
+          night: true, nightAt: breakTime), isEmpty);
+    }
+  });
+
+  testWidgets('cafe sprites can be tapped and Kakapo visits at 22:00', (tester) async {
+    tester.view.physicalSize = const Size(430, 930);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    var now = DateTime(2026, 12, 5, 21, 59);
+    final spoken = <TownResident>[];
+    await tester.pumpWidget(MaterialApp(home: NightCafeRoom(
+      schedule: EventTimeWindow.fromHours(18, 6), clock: () => now,
+      ownedResidents: const [TownResident.c020_yagi, TownResident.c050_nailist,
+        TownResident.c043_senior_cat, TownResident.c056_kakapo],
+      onResident: (resident) async { spoken.add(resident); },
+    )));
+    final staff = find.byKey(const ValueKey('night-cafe-resident-017_barista'));
+    final kakapo = find.byKey(const ValueKey('night-cafe-resident-056_kakapo'));
+    expect(staff, findsOneWidget);
+    expect(kakapo, findsNothing);
+    await tester.tap(staff);
+    await tester.pump();
+    expect(spoken, [TownResident.c017_barista]);
+    now = DateTime(2026, 12, 5, 22);
+    await tester.pump(const Duration(seconds: 30));
+    expect(kakapo, findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('night cafe opens only in the unlocked shopping street at night',
+      (tester) async {
+    tester.view.physicalSize = const Size(430, 930);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    var now = DateTime(2026, 12, 5, 17, 59);
+    Widget app({int points = 180, TownArea area = TownArea.shopping}) =>
+        MaterialApp(home: Scaffold(body: TownAreaNavigator(
+          area: area,
+          onAreaChanged: (_) {},
+          lifetimePoints: points,
+          residents: const [],
+          clock: () => now,
+          oyasumi: OyasumiScene(
+            saved: const OyasumiProgress(),
+            owned: const [],
+            now: now,
+          ),
+        )));
+    final entry = find.byKey(const ValueKey('shopping-night-cafe-entrance'));
+
+    await tester.pumpWidget(app());
+    expect(entry, findsNothing);
+    now = DateTime(2026, 12, 5, 18);
+    await tester.pumpWidget(app(points: 179));
+    expect(entry, findsNothing);
+    await tester.pumpWidget(app(area: TownArea.park));
+    expect(entry, findsNothing);
+    await tester.pumpWidget(app());
+    expect(entry, findsOneWidget);
+    await tester.tap(entry);
+    await tester.pumpAndSettle();
+    expect(find.byType(NightCafeRoom), findsOneWidget);
+    expect(find.byKey(const ValueKey('night-cafe-background')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('night-cafe-return-shopping')));
+    await tester.pumpAndSettle();
+    expect(find.byType(NightCafeRoom), findsNothing);
+    expect(entry, findsOneWidget);
+
+    now = DateTime(2026, 12, 6, 5, 59);
+    await tester.pumpWidget(app());
+    await tester.tap(entry);
+    await tester.pumpAndSettle();
+    expect(find.byType(NightCafeRoom), findsOneWidget);
+    now = DateTime(2026, 12, 6, 6);
+    await tester.pump(const Duration(seconds: 30));
+    await tester.pumpAndSettle();
+    expect(find.byType(NightCafeRoom), findsNothing);
+    await tester.pumpWidget(app());
+    expect(entry, findsNothing);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+}

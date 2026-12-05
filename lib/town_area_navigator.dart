@@ -11,6 +11,7 @@ import 'local_content_preview.dart';
 import 'salon_room.dart';
 import 'bakery_room.dart';
 import 'community_center_room.dart';
+import 'night_cafe_room.dart';
 import 'town.dart';
 import 'town_areas.dart';
 
@@ -32,10 +33,12 @@ class TownAreaNavigator extends StatefulWidget {
     this.salonUnlockMode = SalonUnlockDebugMode.normal,
     this.onResident,
     this.oyasumi,
+    this.clock,
     this.timedEvents,
     this.onSalonResident,
     this.onBakeryResident,
     this.onCommunityCenterResident,
+    this.onNightCafeResident,
     this.marcheOpen = false,
     this.onVisitMarche,
   });
@@ -56,10 +59,12 @@ class TownAreaNavigator extends StatefulWidget {
   final SalonUnlockDebugMode salonUnlockMode;
   final Future<void> Function(TownResident)? onResident;
   final OyasumiScene? oyasumi;
+  final DateTime Function()? clock;
   final TownTimedEvents? timedEvents;
   final Future<void> Function(TownResident)? onSalonResident;
   final Future<void> Function(TownResident)? onBakeryResident;
   final Future<void> Function(TownResident)? onCommunityCenterResident;
+  final Future<void> Function(TownResident)? onNightCafeResident;
   final bool marcheOpen;
   final VoidCallback? onVisitMarche;
 
@@ -103,6 +108,12 @@ class _TownAreaNavigatorState extends State<TownAreaNavigator> {
     final salonOverride = developerToolsAvailable &&
         widget.salonUnlockMode != SalonUnlockDebugMode.normal;
     final accessible = _canVisit(area);
+    final clock = widget.clock ?? DateTime.now;
+    final cafeSchedule = widget.oyasumi?.schedule;
+    final nightCafeOpen = area == TownArea.shopping && unlocked &&
+        cafeSchedule != null && cafeSchedule.includes(clock());
+    final cafeGuests = nightCafeResidents(widget.residents, widget.lifetimePoints,
+        nightAt: widget.oyasumi?.nightAt);
     final canGoPrevious = _destination(-1) != null;
     final canGoNext = _destination(1) != null;
     final showNavigation = canGoPrevious || canGoNext;
@@ -208,6 +219,7 @@ class _TownAreaNavigatorState extends State<TownAreaNavigator> {
                         resident != familyOutingDaughter ||
                         widget.debugTownResidents != null ||
                         (widget.timedEvents?.nailistOyasumiAfterWork != true &&
+                         !cafeGuests.contains(resident) &&
                          !_visit.isFamilyOuting(
                            widget.residents, widget.lifetimePoints,
                            afterOyasumiClub: widget.afterOyasumiClub,
@@ -237,8 +249,35 @@ class _TownAreaNavigatorState extends State<TownAreaNavigator> {
                 suspendFamilyOuting:
                     widget.timedEvents?.nailistOyasumiAfterWork ?? false,
                 night: widget.oyasumi?.night ?? false,
+                nightAt: widget.oyasumi?.nightAt,
               ),
               onResident: widget.onResident,
+            ),
+          if (nightCafeOpen)
+            Positioned(
+              bottom: math.max(86, constraints.maxHeight * .10),
+              left: 12,
+              child: FilledButton.tonalIcon(
+                key: const ValueKey('shopping-night-cafe-entrance'),
+                onPressed: () {
+                  final schedule = cafeSchedule!;
+                  if (!schedule.includes(clock())) {
+                    setState(() {});
+                    return;
+                  }
+                  Navigator.of(context).push<void>(MaterialPageRoute<void>(
+                    settings: const RouteSettings(name: '/shopping/night-cafe'),
+                    builder: (_) => NightCafeRoom(
+                      schedule: schedule, clock: clock,
+                      ownedResidents: widget.residents,
+                      lifetimePoints: widget.lifetimePoints,
+                      onResident: widget.onNightCafeResident,
+                    ),
+                  ));
+                },
+                icon: const Icon(Icons.nightlife),
+                label: const Text('夜カフェへ'),
+              ),
             ),
           if (area == TownArea.shopping && accessible &&
               isCommunityCenterUnlocked(widget.lifetimePoints))
@@ -255,7 +294,8 @@ class _TownAreaNavigatorState extends State<TownAreaNavigator> {
                       hideShoppingMother: widget.debugTownResidents == null &&
                           _visit.isFamilyOuting(
                             widget.residents, widget.lifetimePoints,
-                            afterOyasumiClub: widget.afterOyasumiClub),
+                            afterOyasumiClub: widget.afterOyasumiClub,
+                            suspended: cafeGuests.contains(familyOutingDaughter)),
                     ),
                   ),
                 ),

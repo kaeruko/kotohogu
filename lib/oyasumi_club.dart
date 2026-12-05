@@ -197,6 +197,7 @@ class OyasumiScene {
   int get endHour => config['night']['endHour'] as int;
   EventTimeWindow get schedule => EventTimeWindow.fromHours(startHour, endHour);
   bool get night => schedule.includes(now);
+  DateTime? get nightAt => night ? now : null;
   String get nightKey {
     final date = schedule.occurrenceDay(now);
     return '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';

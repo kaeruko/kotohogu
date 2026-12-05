@@ -87,7 +87,7 @@ def runtime_sprite_path(folder, filename):
 
 def resident_ids():
     return {row["id"] for row in validate_catalog(load_catalog())["characters"]}
-DIALOGUE_SITES = {'roster', 'town', 'salon', 'bakery', 'community_center'}
+DIALOGUE_SITES = {'roster', 'town', 'salon', 'bakery', 'community_center', 'night_cafe'}
 MISSIONS = {
     "all", "strength", "outside", "conversation", "movement", "sittingBreak",
     "food", "hobby", "weeklyStrength", "weeklyActive", "weeklyTogether",

@@ -7,7 +7,7 @@ import 'town_areas.dart';
 
 /// Where a conversation was started. This determines which residents may
 /// satisfy a `townTogether` dialogue condition.
-enum ConversationSite { town, salon, bakery, communityCenter, roster }
+enum ConversationSite { town, salon, bakery, communityCenter, nightCafe, roster }
 
 /// One view of the saved game state shared by town rendering and dialogue.
 ///
@@ -31,6 +31,10 @@ class TownRules {
   bool get marcheOpen => isMarcheOpen(progress);
   bool get salonUnlocked => isSalonUnlocked(progress.residents.owned);
 
+  List<TownResident> get cafeGuests => nightCafeResidents(
+    progress.residents.owned, progress.points, nightAt: oyasumi?.nightAt,
+  );
+
   List<TownResident> outdoors(TownArea area) {
     final ordinary = areaResidents(
       progress.residents.owned,
@@ -42,6 +46,7 @@ class TownRules {
       afterOyasumiClub: progress.oyasumi.completed >= 3,
       suspendFamilyOuting: timedEvents?.nailistOyasumiAfterWork ?? false,
       night: oyasumi?.night ?? false,
+      nightAt: oyasumi?.nightAt,
     );
     final scripted = oyasumi?.residents(area, ordinary) ?? ordinary;
     return timedEvents?.residents(area, scripted,
@@ -72,13 +77,14 @@ class TownRules {
             visit.isFamilyOuting(
               progress.residents.owned, progress.points,
               afterOyasumiClub: progress.oyasumi.completed >= 3,
-              suspended: timedEvents?.nailistOyasumiAfterWork ?? false);
+              suspended: (timedEvents?.nailistOyasumiAfterWork ?? false) ||
+                  cafeGuests.contains(familyOutingDaughter));
         final afterWork = timedEvents?.nailistOyasumiAfterWork ?? false;
         participants = salonResidents(
           progress.residents.owned,
           previewUnowned: previewSalonUnowned,
         ).where((resident) => resident != familyOutingDaughter ||
-            (!familyOuting && !afterWork));
+            (!familyOuting && !afterWork && !cafeGuests.contains(resident)));
       case ConversationSite.bakery:
         participants = bakeryResidents(progress.residents.owned);
       case ConversationSite.communityCenter:
@@ -86,9 +92,12 @@ class TownRules {
             visit.isFamilyOuting(
               progress.residents.owned, progress.points,
               afterOyasumiClub: progress.oyasumi.completed >= 3,
-              suspended: timedEvents?.nailistOyasumiAfterWork ?? false);
+              suspended: (timedEvents?.nailistOyasumiAfterWork ?? false) ||
+                  cafeGuests.contains(familyOutingDaughter));
         participants = communityCenterResidents().where((resident) =>
             !familyOuting || resident != familyOutingMother);
+      case ConversationSite.nightCafe:
+        participants = cafeGuests;
       case ConversationSite.roster:
         participants = visibleTownResidents(
           progress.residents.owned,
