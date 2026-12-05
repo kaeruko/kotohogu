@@ -5,7 +5,7 @@ import re
 import unittest
 
 from deploy_duel import render
-from duel_api import ApiError, DuelApi, PUZZLE, SOLUTION, dispatch, room_of
+from duel_api import ApiError, DuelApi, PUZZLE, SOLUTION, dispatch, room_of, transfer_dispatch, TRANSFER_TTL
 
 
 class MemoryStore:
@@ -175,6 +175,61 @@ class DuelTests(unittest.TestCase):
         human = dart.split("factory SudokuDuel.humanMini", 1)[1].split("factory SudokuDuel._startBoard", 1)[0]
         self.assertEqual(re.search(r"const puzzle = '([0-9]+)'", human)[1], PUZZLE)
         self.assertEqual(re.search(r"const solution = '([0-9]+)'", human)[1], SOLUTION)
+
+
+class TransferTests(unittest.TestCase):
+    def test_snapshot_roundtrip_and_expiry(self):
+        import hashlib
+        from types import SimpleNamespace
+
+        class Collision(Exception):
+            pass
+
+        class Table:
+            meta = SimpleNamespace(client=SimpleNamespace(
+                exceptions=SimpleNamespace(ConditionalCheckFailedException=Collision)))
+            items = {}
+
+            def put_item(self, Item, ConditionExpression):
+                if Item["code"] in self.items:
+                    raise Collision()
+                self.items[Item["code"]] = Item
+
+            def get_item(self, Key, ConsistentRead):
+                item = self.items.get(Key["code"])
+                return {"Item": item} if item else {}
+
+        table = Table()
+        code = "a" * 32
+        now = 100
+        save = json.dumps({"version": 5, "playerName": "ハル"}, ensure_ascii=False)
+
+        def call(path, data, token=None):
+            headers = {"authorization": "Bearer " + token} if token else {}
+            return transfer_dispatch({
+                "requestContext": {"http": {"method": "POST"}},
+                "rawPath": path, "headers": headers, "body": json.dumps(data),
+            }, table, clock=lambda: now, code_factory=lambda: code)
+
+        created = call("/v1/transfers", {"save": save})
+        self.assertEqual(created["statusCode"], 201)
+        self.assertEqual(json.loads(created["body"]), {"code": code, "expiresAt": now + TRANSFER_TTL})
+        self.assertNotIn(code, table.items)
+        self.assertIn(hashlib.sha256(code.encode()).hexdigest(), table.items)
+        self.assertEqual(call("/v1/transfers", {"save": save})["statusCode"], 409)
+        self.assertEqual(call("/v1/transfers", {"save": "{}"})["statusCode"], 400)
+        self.assertEqual(call("/v1/transfers", {"save": "a" * 131073})["statusCode"], 400)
+        self.assertEqual(call("/v1/transfers/restore", {}, "b" * 32)["statusCode"], 404)
+        self.assertEqual(call("/v1/transfers/restore", {})["statusCode"], 401)
+        for _ in range(2):
+            result = call("/v1/transfers/restore", {}, code)
+            self.assertEqual(result["statusCode"], 200)
+            self.assertEqual(json.loads(result["body"]), {"save": save})
+            self.assertEqual(result["headers"]["cache-control"], "no-store")
+        now += TRANSFER_TTL
+        self.assertEqual(call("/v1/transfers/restore", {}, code)["statusCode"], 404)
+        self.assertEqual(len(table.items), 1)  # TTL deletion may be delayed.
+        self.assertIn("Transfers", json.loads(render())["Resources"])
 
 
 if __name__ == "__main__":

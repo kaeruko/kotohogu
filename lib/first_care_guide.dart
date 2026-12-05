@@ -11,12 +11,14 @@ class FirstCareGuide extends StatefulWidget {
     required this.saving,
     required this.onSkip,
     required this.onComplete,
+    this.onTransfer,
   });
 
   final Progress progress;
   final bool saving;
   final VoidCallback onSkip;
   final ValueChanged<Mission> onComplete;
+  final VoidCallback? onTransfer;
 
   @override
   State<FirstCareGuide> createState() => _FirstCareGuideState();
@@ -115,6 +117,12 @@ class _FirstCareGuideState extends State<FirstCareGuide> {
                           ),
                           const SizedBox(height: 8),
                         ],
+                      if (!_choosing && widget.onTransfer != null)
+                        TextButton(
+                          key: const ValueKey('first-care-transfer'),
+                          onPressed: widget.saving ? null : widget.onTransfer,
+                          child: const Text('以前のまちを引き継ぐ'),
+                        ),
                       TextButton(
                         key: const ValueKey('first-care-later'),
                         onPressed: widget.saving ? null : widget.onSkip,

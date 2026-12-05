@@ -67,6 +67,25 @@ void main() {
 
   final today = DateTime(2026, 10, 9, 12);
 
+  test('transfer commits before publishing and refuses stale previews', () async {
+    final store = MemoryStore();
+    final controller = ProgressController(store, clock: () => today);
+    await controller.initialize();
+    final original = controller.progress!;
+    final imported = Progress.empty(today).complete(Mission.strength);
+    expect(await controller.restoreTransfer(imported, expected: original), isTrue);
+    expect(controller.progress!.points, 10);
+    expect(Progress.decode(store.raw!).points, 10);
+    expect(await controller.restoreTransfer(imported, expected: original), isFalse);
+    expect(store.writes, 1);
+    final before = controller.progress!;
+    final error = StateError('save failed');
+    store.saveError = error;
+    expect(await controller.restoreTransfer(original, expected: before), isFalse);
+    expect(controller.progress, same(before));
+    expect(controller.failure!.error, same(error));
+  });
+
   test('player name is saved and preserved by progress transitions', () async {
     final store = MemoryStore();
     final controller = ProgressController(store, clock: () => today);

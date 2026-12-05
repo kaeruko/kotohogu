@@ -267,7 +267,67 @@ def dispatch(event, api):
     # Never log the request or its bearer token.
 
 
+TRANSFER_TTL = 7 * 86400
+TRANSFER_MAX_SAVE = 128 * 1024
+TRANSFER_CODE = re.compile(r"[0-9a-f]{32}")
+
+
+def transfer_dispatch(event, table, clock=time.time, code_factory=None):
+    """Temporary immutable snapshots; the code is a bearer secret."""
+    try:
+        method = event["requestContext"]["http"]["method"]
+        path = event["rawPath"]
+        if method != "POST" or path not in ("/v1/transfers", "/v1/transfers/restore"):
+            raise ApiError(404, "route_not_found")
+        raw = event.get("body")
+        if event.get("isBase64Encoded") or not isinstance(raw, str) or len(raw.encode("utf-8")) > 1024 * 1024:
+            raise ApiError(400, "invalid_body")
+        try:
+            data = json.loads(raw)
+        except (json.JSONDecodeError, RecursionError):
+            raise ApiError(400, "invalid_json")
+        now = int(clock())
+        if path == "/v1/transfers":
+            fields(data, ("save",))
+            save = data["save"]
+            if not isinstance(save, str) or len(save.encode("utf-8")) > TRANSFER_MAX_SAVE:
+                raise ApiError(400, "invalid_save_size")
+            try:
+                parsed = json.loads(save)
+            except (json.JSONDecodeError, RecursionError):
+                raise ApiError(400, "invalid_save")
+            if type(parsed) is not dict or type(parsed.get("version")) is not int or parsed["version"] != 5:
+                raise ApiError(400, "unsupported_save")
+            code = code_factory() if code_factory else secrets.token_hex(16)
+            if not TRANSFER_CODE.fullmatch(code):
+                raise RuntimeError("Invalid generated transfer code")
+            digest = hashlib.sha256(code.encode("ascii")).hexdigest()
+            expires = now + TRANSFER_TTL
+            try:
+                table.put_item(
+                    Item={"code": digest, "save": save, "expiresAt": expires},
+                    ConditionExpression="attribute_not_exists(code)",
+                )
+            except table.meta.client.exceptions.ConditionalCheckFailedException as exc:
+                raise ApiError(409, "transfer_collision") from exc
+            return response(201, {"code": code, "expiresAt": expires})
+        fields(data, ())
+        auth = (event.get("headers") or {}).get("authorization", "")
+        code = auth[7:] if isinstance(auth, str) and auth.startswith("Bearer ") else ""
+        if not TRANSFER_CODE.fullmatch(code):
+            raise ApiError(401, "invalid_transfer_code")
+        digest = hashlib.sha256(code.encode("ascii")).hexdigest()
+        item = table.get_item(Key={"code": digest}, ConsistentRead=True).get("Item")
+        if item is None or item["expiresAt"] <= now:
+            raise ApiError(404, "transfer_not_found")
+        return response(200, {"save": item["save"]})
+    except ApiError as exc:
+        return response(exc.status, {"error": exc.code})
+
+
 def handler(event, context):
     import boto3
-    table = boto3.resource("dynamodb").Table(os.environ["DUEL_TABLE"])
-    return dispatch(event, DuelApi(DynamoStore(table)))
+    dynamodb = boto3.resource("dynamodb")
+    if event["rawPath"] in ("/v1/transfers", "/v1/transfers/restore"):
+        return transfer_dispatch(event, dynamodb.Table(os.environ["TRANSFER_TABLE"]))
+    return dispatch(event, DuelApi(DynamoStore(dynamodb.Table(os.environ["DUEL_TABLE"]))))

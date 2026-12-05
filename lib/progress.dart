@@ -765,6 +765,24 @@ class ProgressController extends ChangeNotifier {
     }
   }
 
+  /// Publish the imported snapshot only after successful persistence.
+  Future<bool> restoreTransfer(Progress imported, {required Progress expected}) async {
+    if (busy || failure != null || !identical(progress, expected)) return false;
+    busy = true;
+    notifyListeners();
+    try {
+      final next = imported.onDay(clock());
+      await store.save(next);
+      progress = next;
+      return true;
+    } catch (error, stack) {
+      failure = ProgressFailure('引き継ぎデータの保存', error, stack);
+      return false;
+    } finally {
+      _finishOperation();
+    }
+  }
+
   Future<bool> setPlayerName(String name) async {
     if (!isValidPlayerName(name)) {
       throw ArgumentError.value(name, 'name', 'Invalid player name.');

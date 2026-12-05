@@ -63,12 +63,20 @@
                     "dynamodb:GetItem",
                     "dynamodb:PutItem"
                   ],
-                  "Resource": {
-                    "Fn::GetAtt": [
-                      "Rooms",
-                      "Arn"
-                    ]
-                  }
+                  "Resource": [
+                    {
+                      "Fn::GetAtt": [
+                        "Rooms",
+                        "Arn"
+                      ]
+                    },
+                    {
+                      "Fn::GetAtt": [
+                        "Transfers",
+                        "Arn"
+                      ]
+                    }
+                  ]
                 },
                 {
                   "Effect": "Allow",
@@ -112,6 +120,9 @@
           "Variables": {
             "DUEL_TABLE": {
               "Ref": "Rooms"
+            },
+            "TRANSFER_TABLE": {
+              "Ref": "Transfers"
             }
           }
         }
@@ -181,6 +192,31 @@
           "Fn::Sub": "arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/*/*"
         }
       }
+    },
+    "Transfers": {
+      "Type": "AWS::DynamoDB::Table",
+      "Properties": {
+        "BillingMode": "PAY_PER_REQUEST",
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "code",
+            "AttributeType": "S"
+          }
+        ],
+        "KeySchema": [
+          {
+            "AttributeName": "code",
+            "KeyType": "HASH"
+          }
+        ],
+        "TimeToLiveSpecification": {
+          "AttributeName": "expiresAt",
+          "Enabled": true
+        },
+        "SSESpecification": {
+          "SSEEnabled": true
+        }
+      }
     }
   },
   "Outputs": {
@@ -195,6 +231,11 @@
     "RoomsTable": {
       "Value": {
         "Ref": "Rooms"
+      }
+    },
+    "TransfersTable": {
+      "Value": {
+        "Ref": "Transfers"
       }
     }
   }

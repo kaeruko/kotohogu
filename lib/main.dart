@@ -17,6 +17,7 @@ import 'local_content_preview.dart';
 import 'google_drive_content_source.dart';
 import 'local_town_visitors.dart';
 import 'progress.dart';
+import 'town_transfer.dart';
 import 'home_skin.dart';
 import 'game_home.dart';
 import 'missions_screen.dart';
@@ -575,6 +576,33 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
       if (townArea != null) _townArea = townArea;
       _page = index;
       if (index == 0) _homeVisit++;
+    });
+  }
+
+  Future<void> _openTownTransfer() async {
+    if (controller.busy || controller.failure != null || controller.progress == null) return;
+    final restored = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) => TownTransferPage(
+          controller: controller,
+          validate: (imported) {
+            _activeHostedContent?.catalog.validateSavedResidentIds(
+              imported.residents.remotelyOwnedIds,
+            );
+            if (imported.story.signature == _storyCatalog.progressSignature) {
+              imported.story.validateFor(_storyCatalog, imported.points);
+            }
+          },
+        ),
+      ),
+    );
+    if (!mounted || restored != true) return;
+    setState(() {
+      _careGuideRequested = false;
+      _townArea = TownArea.plaza;
+      _townVisit = TownVisit(random: widget.townRandom);
+      _page = 0;
+      _homeVisit++;
     });
   }
 
@@ -1138,6 +1166,7 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
                             progress: progress,
                             saving: _tutorialSaving || controller.busy,
                             onSkip: () => _endCareGuide(null),
+                            onTransfer: _openTownTransfer,
                             onComplete: _endCareGuide,
                           ),
                       ],
@@ -1341,6 +1370,16 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
                               subtitle: const Text('これまでにできたことを振り返る'),
                               trailing: const Icon(Icons.chevron_right),
                               onTap: () => _selectPage(3),
+                            ),
+                          ),
+                          Card(
+                            child: ListTile(
+                              key: const ValueKey('menu-town-transfer'),
+                              leading: const Icon(Icons.move_to_inbox_outlined),
+                              title: const Text('まちのお引っ越し'),
+                              subtitle: const Text('機種変更・データの引き継ぎ'),
+                              trailing: const Icon(Icons.chevron_right),
+                              onTap: controller.busy ? null : _openTownTransfer,
                             ),
                           ),
                           if (developerToolsAvailable && _developerMenuUnlocked)
