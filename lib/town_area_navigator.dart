@@ -172,7 +172,7 @@ class _TownAreaNavigatorState extends State<TownAreaNavigator> {
               marcheOpen: widget.marcheOpen,
               onVisitMarche: widget.onVisitMarche,
               showBakeryEntranceMarker: isBakeryUnlocked(widget.residents),
-              onEnterBakery: () {
+              onEnterBakery: () async {
                 if (!isBakeryUnlocked(widget.residents)) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(content: Text(
@@ -180,11 +180,22 @@ class _TownAreaNavigatorState extends State<TownAreaNavigator> {
                   );
                   return;
                 }
-                Navigator.of(context).push<void>(MaterialPageRoute<void>(
-                  settings: const RouteSettings(name: '/shopping/bakery'),
-                  builder: (_) => BakeryRoom(onResident: widget.onBakeryResident,
-                    ownedResidents: widget.residents),
-                ));
+                final visit = _visit;
+                final owned = List<TownResident>.unmodifiable(widget.residents);
+                final customers = visit.enterBakery(owned, unavailable: [
+                  ...cafeGuests,
+                  if (widget.timedEvents?.nailistOyasumiAfterWork ?? false)
+                    TownResident.c050_nailist,
+                ]);
+                try {
+                  await Navigator.of(context).push<void>(MaterialPageRoute<void>(
+                    settings: const RouteSettings(name: '/shopping/bakery'),
+                    builder: (_) => BakeryRoom(onResident: widget.onBakeryResident,
+                      ownedResidents: owned, customers: customers),
+                  ));
+                } finally {
+                  visit.leaveBakery();
+                }
               },
               showSalonEntranceMarker: isSalonAccessible(
                 widget.residents,

@@ -66,6 +66,15 @@ List<TownArea> unlockedTownAreas(int lifetimePoints,
 const familyOutingMother = TownResident.c051_dog_aunt;
 const familyOutingDaughter = TownResident.c050_nailist;
 
+/// The cake shop welcomes only these owned residents as occasional customers.
+const bakeryCustomerCandidates = [
+  TownResident.c054_tanuki,
+  TownResident.c051_dog_aunt,
+  TownResident.c050_nailist,
+  TownResident.c043_senior_cat,
+  TownResident.c035_beaty,
+];
+
 /// One in-memory outing, shared by rendering and conversation conditions.
 /// Each walker draws once from eligible unlocked areas. New walkers can
 /// join without redrawing existing destinations. Re-entering town creates a
@@ -80,6 +89,30 @@ class TownVisit {
   final math.Random _appearanceRandom;
   final _appearanceOrder = <TownArea, List<String>>{};
   final _remoteCandidates = <TownArea, List<String>>{};
+  List<TownResident>? _bakeryCustomers;
+
+  List<TownResident> get bakeryCustomers => _bakeryCustomers ?? const [];
+
+  /// Draw once per shop entry, not per frame or conversation.
+  List<TownResident> enterBakery(Iterable<TownResident> owned,
+      {Iterable<TownResident> unavailable = const []}) {
+    if (_bakeryCustomers != null) {
+      throw StateError('Bakery visit already active');
+    }
+    if (!isBakeryUnlocked(owned)) throw StateError('Bakery is locked');
+    final candidates = bakeryCustomerCandidates.where((r) =>
+        owned.contains(r) && !unavailable.contains(r) &&
+        !bakeryResidents(owned).contains(r)).toList()
+      ..shuffle(_appearanceRandom);
+    final max = math.min(3, candidates.length);
+    final count = max == 0 ? 0 : 1 + _appearanceRandom.nextInt(max);
+    return _bakeryCustomers = List.unmodifiable(candidates.take(count));
+  }
+
+  void leaveBakery() {
+    if (_bakeryCustomers == null) throw StateError('No active bakery visit');
+    _bakeryCustomers = null;
+  }
 
   /// Keep the randomized order for this visit. New candidates join the end
   /// rather than displacing residents already selected in ordinary play.

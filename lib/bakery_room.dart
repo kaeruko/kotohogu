@@ -5,9 +5,11 @@ import 'resident_collection.dart';
 
 /// The pastry shop interior, reached from the shopping-street doorway.
 class BakeryRoom extends StatefulWidget {
-  const BakeryRoom({super.key, this.onResident, this.ownedResidents = const []});
+  const BakeryRoom({super.key, this.onResident, this.ownedResidents = const [],
+    this.customers = const []});
 
   final List<TownResident> ownedResidents;
+  final List<TownResident> customers;
 
   static const backgroundAsset = 'assets/kotohogu/bakery_background.png';
   final Future<void> Function(TownResident)? onResident;
@@ -29,11 +31,22 @@ class _BakeryRoomState extends State<BakeryRoom> {
     }
   }
 
-  Widget _resident(TownResident resident) {
-    final placement = facilityPlacement('bakery', resident.id);
+  // Three clear floor positions next to tables and the display counter.
+  // Coordinates follow the same 941 x 1672 artwork as the shopkeeper.
+  static const _customerSlots = [
+    (285.0, 360.0), (285.0, 565.0), (375.0, 995.0),
+  ];
+  Widget _customer(int index) {
+    final resident = widget.customers[index];
+    final (x, y) = _customerSlots[index];
+    return _resident(resident, placement: FacilityPlacement(resident.id, x, y, 170));
+  }
+
+  Widget _resident(TownResident resident, {FacilityPlacement? placement}) {
+    final station = placement ?? facilityPlacement('bakery', resident.id);
     return Positioned(
-      left: placement.x, top: placement.y,
-      width: placement.size, height: placement.size,
+      left: station.x, top: station.y,
+      width: station.size, height: station.size,
       child: Semantics(
         button: widget.onResident != null,
         label: '${resident.label}のおはなし',
@@ -75,6 +88,8 @@ class _BakeryRoomState extends State<BakeryRoom> {
                   ),
                   for (final resident in bakeryResidents(widget.ownedResidents))
                     _resident(resident),
+                  for (var index = 0; index < widget.customers.length; index++)
+                    _customer(index),
                 ],
               ),
             ),

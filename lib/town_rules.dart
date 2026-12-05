@@ -123,7 +123,10 @@ class TownRules {
         ).where((resident) => resident != familyOutingDaughter ||
             (!familyOuting && !afterWork && !cafeGuests.contains(resident)));
       case ConversationSite.bakery:
-        participants = bakeryResidents(progress.residents.owned);
+        participants = [
+          ...bakeryResidents(progress.residents.owned),
+          ...visit.bakeryCustomers,
+        ];
       case ConversationSite.communityCenter:
         final familyOuting = debugTownResidents == null &&
             visit.isFamilyOuting(

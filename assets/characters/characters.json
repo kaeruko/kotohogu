@@ -128,7 +128,7 @@
       "label": "おしゃれさん",
       "profile": "美容家",
       "artFolder": "035_beaty",
-      "nextDialogueNumber": 17,
+      "nextDialogueNumber": 18,
       "inGacha": true,
       "walkInTown": false,
       "homeAreaId": "salon"
@@ -271,7 +271,7 @@
       "label": "ネイリスト",
       "profile": "桜の美容室で働く若いひつじのネイリスト。かわいいネイル、洋服、ヘアアクセサリーが大好きな、おしゃれで明るい女の子。お客さんが指先を見て笑顔になるのがうれしい。時々接客に疲れて家事や身だしなみが億劫になることもあるけれど、準備の手間を減らすなど、自分をいたわる小さな工夫を楽しんでいる。 おしゃべりさんの娘で、ママが大好き。仕事の合間にもママのことを思い出す。",
       "artFolder": "050_nailist",
-      "nextDialogueNumber": 35,
+      "nextDialogueNumber": 37,
       "inGacha": true,
       "walkInTown": false,
       "homeAreaId": "salon"
@@ -282,7 +282,7 @@
       "label": "おしゃべりさん",
       "profile": "ことほぎ公民館の体操教室に通う、にこにこしたおしゃべり好きのおばさま。運動が得意なわけではないけれど、顔なじみと会うのが楽しみで通っている。人の話を聞くのも好きで、静かに過ごしたい人には無理に話しかけない。はじめは知り合いがいなかったからこそ、初参加の人の気持ちがわかる。 桜の美容室で働くネイリストの母親。娘とはもともと仲良しで、娘の話を無理に聞き出さず見守っている。",
       "artFolder": "051_dog_aunt",
-      "nextDialogueNumber": 25,
+      "nextDialogueNumber": 27,
       "inGacha": true,
       "walkInTown": true,
       "homeAreaId": "plaza"
@@ -326,7 +326,7 @@
       "label": "ぽちゃくん",
       "profile": "",
       "artFolder": "054_tanuki",
-      "nextDialogueNumber": 24,
+      "nextDialogueNumber": 25,
       "inGacha": true,
       "walkInTown": true,
       "homeAreaId": "library"
@@ -370,7 +370,7 @@
       "label": "おちゃねこ",
       "profile": "花柄の羽織と湯のみが目印のねこ。お茶をいれて、窓の外の景色をぼんやり眺めるのが好き。まちで会うと、このあいだ見つけた花や小鳥の話をしてくれる。",
       "artFolder": "043_senior_cat",
-      "nextDialogueNumber": 13,
+      "nextDialogueNumber": 14,
       "inGacha": true,
       "walkInTown": true,
       "homeAreaId": "plaza"

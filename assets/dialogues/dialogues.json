@@ -8836,6 +8836,122 @@
       "once": false,
       "logic": "all",
       "conditions": []
+    },
+    {
+      "id": "054_tanuki_024",
+      "residentId": "054_tanuki",
+      "text": "いちごのショートケーキにするつもりだったのに、チョコのケーキもおいしそうなんだよぉ。",
+      "priority": 0,
+      "once": false,
+      "logic": "all",
+      "conditions": [
+        {
+          "type": "site",
+          "siteId": "bakery"
+        }
+      ]
+    },
+    {
+      "id": "051_dog_aunt_025",
+      "residentId": "051_dog_aunt",
+      "text": "ここのケーキ、かわいくて見ているだけでも楽しいわねぇ。今日はゆっくりお茶していこうかしら。",
+      "priority": 0,
+      "once": false,
+      "logic": "all",
+      "conditions": [
+        {
+          "type": "site",
+          "siteId": "bakery"
+        }
+      ]
+    },
+    {
+      "id": "050_nailist_035",
+      "residentId": "050_nailist",
+      "text": "このピンクのケーキ、かわいい〜♡ 食べる前に写真撮っちゃお！",
+      "priority": 0,
+      "once": false,
+      "logic": "all",
+      "conditions": [
+        {
+          "type": "site",
+          "siteId": "bakery"
+        }
+      ]
+    },
+    {
+      "id": "043_senior_cat_013",
+      "residentId": "043_senior_cat",
+      "text": "ケーキをひとつと、紅茶を一杯。こういう時間もいいわねぇ。",
+      "priority": 0,
+      "once": false,
+      "logic": "all",
+      "conditions": [
+        {
+          "type": "site",
+          "siteId": "bakery"
+        }
+      ]
+    },
+    {
+      "id": "035_beaty_017",
+      "residentId": "035_beaty",
+      "text": "美容室のみんなに差し入れを買いにきたの♡ どれにしようかしら。",
+      "priority": 0,
+      "once": false,
+      "logic": "all",
+      "conditions": [
+        {
+          "type": "site",
+          "siteId": "bakery"
+        }
+      ]
+    },
+    {
+      "id": "051_dog_aunt_026",
+      "residentId": "051_dog_aunt",
+      "text": "ねーる、どのケーキにする？",
+      "priority": 20,
+      "once": false,
+      "logic": "all",
+      "conditions": [
+        {
+          "type": "site",
+          "siteId": "bakery"
+        },
+        {
+          "type": "townTogether",
+          "otherResidentId": "050_nailist"
+        }
+      ],
+      "reply": {
+        "residentId": "050_nailist",
+        "text": "ママとおんなじのにするぅ。"
+      },
+      "closing": "ふふ、じゃあいちごのケーキをふたつね。"
+    },
+    {
+      "id": "050_nailist_036",
+      "residentId": "050_nailist",
+      "text": "ママ、これかわいい〜！ 一緒に食べよ？",
+      "priority": 20,
+      "once": false,
+      "logic": "all",
+      "conditions": [
+        {
+          "type": "site",
+          "siteId": "bakery"
+        },
+        {
+          "type": "townTogether",
+          "otherResidentId": "051_dog_aunt"
+        }
+      ],
+      "reply": {
+        "residentId": "051_dog_aunt",
+        "text": "まあ、かわいいわねぇ。ふたりで半分こしましょうか。"
+      },
+      "closing": "うん！"
     }
   ]
 }

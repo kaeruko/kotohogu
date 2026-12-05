@@ -1,4 +1,7 @@
 import 'dart:ui' as ui;
+import 'dart:math' as math;
+import 'package:future_lift/progress.dart';
+import 'package:future_lift/town_rules.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -9,6 +12,61 @@ import 'package:future_lift/town_area_navigator.dart';
 import 'package:future_lift/town_areas.dart';
 
 void main() {
+  test('bakery draws only owned eligible customers, at most three, per entry', () {
+    final visit = TownVisit(appearanceRandom: math.Random(7));
+    const owner = TownResident.c047_patisie;
+    expect(visit.enterBakery([owner]), isEmpty);
+    visit.leaveBakery();
+    const owned = [owner, ...bakeryCustomerCandidates,
+      TownResident.c027_daydreamer, TownResident.c029_office_worker];
+    final variants = <String>{};
+    for (var i = 0; i < 20; i++) {
+      final customers = visit.enterBakery(owned);
+      expect(customers.length, inInclusiveRange(1, 3));
+      expect(customers.toSet().length, customers.length);
+      expect(customers.every(bakeryCustomerCandidates.contains), isTrue);
+      expect(visit.bakeryCustomers, customers);
+      final progress = Progress(day: '2026-12-05', points: 390,
+        completed: {}, residents: ResidentCollection(baselinePoints: 0,
+          counts: {for (final resident in owned) resident.id: 1}));
+      expect(TownRules(progress, visit: visit).conversationPeers(ConversationSite.bakery),
+          {owner.id, ...customers.map((r) => r.id)});
+      variants.add(customers.map((r) => r.id).join(','));
+      visit.leaveBakery();
+      expect(visit.bakeryCustomers, isEmpty);
+    }
+    expect(variants.length, greaterThan(1));
+    expect(visit.enterBakery([owner, TownResident.c050_nailist],
+      unavailable: [TownResident.c050_nailist]), isEmpty);
+    visit.leaveBakery();
+  });
+
+  testWidgets('customers have distinct tap targets and keep their positions',
+      (tester) async {
+    tester.view.physicalSize = const Size(430, 930);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const customers = [TownResident.c054_tanuki, TownResident.c051_dog_aunt,
+      TownResident.c050_nailist];
+    final tapped = <TownResident>[];
+    await tester.pumpWidget(MaterialApp(home: BakeryRoom(
+      ownedResidents: const [TownResident.c047_patisie, ...customers],
+      customers: customers, onResident: (r) async { tapped.add(r); },
+    )));
+    final locations = <Offset>{};
+    for (final r in customers) {
+      final finder = find.byKey(ValueKey('bakery-resident-${r.id}'));
+      expect(finder, findsOneWidget);
+      locations.add(tester.getCenter(finder));
+      await tester.tap(finder);
+      await tester.pump();
+    }
+    expect(tapped, customers);
+    expect(locations.length, 3);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('ownership gates the doorway; owner can talk and return', (tester) async {
     tester.view.physicalSize = const Size(430, 930);
     tester.view.devicePixelRatio = 1;
