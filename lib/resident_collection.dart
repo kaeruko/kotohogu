@@ -157,7 +157,7 @@ enum TownResident {
   // ignore: constant_identifier_names
   c043_senior_cat("043_senior_cat", "おちゃねこ", "043_senior_cat", true, true, "花柄の羽織と湯のみが目印のねこ。お茶をいれて、窓の外の景色をぼんやり眺めるのが好き。まちで会うと、このあいだ見つけた花や小鳥の話をしてくれる。", "plaza", archived: false),
   // ignore: constant_identifier_names
-  c056_kakapo("056_kakapo", "かかぽくん", "056_kakapo", true, true, "天文台で働く、夜行性のカカポ。星を観測したり、望遠鏡の手入れをしたり、観測記録をまとめたりするのがお仕事。空は飛べないけれど、木登りは得意。夜の公園で星を眺めるのが好きで、語尾に「ぽ」がつく。", "park", archived: false),
+  c056_kakapo("056_kakapo", "かかぽ", "056_kakapo", true, true, "天文台で働く、夜行性のカカポ。星を観測したり、望遠鏡の手入れをしたり、観測記録をまとめたりするのがお仕事。空は飛べないけれど、木登りは得意。夜の公園で星を眺めるのが好きで、語尾に「ぽ」がつく。", "park", archived: false),
   // ignore: constant_identifier_names
   c017_barista("017_barista", "バリスタ", "017_barista", true, false, "夜だけ開く喫茶店を営むシカ。お客さんがそれぞれのペースで過ごせるように、静かに迎える。コーヒーやお茶をいれるのが好きで、夜にはカフェインの入っていない飲み物も用意している。", "shopping", archived: false),
   // ignore: constant_identifier_names
