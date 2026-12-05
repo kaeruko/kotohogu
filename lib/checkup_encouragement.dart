@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import 'clap_characters.dart';
 import 'resident_collection.dart';
 import 'resident_conversation_dialog.dart';
 
@@ -45,7 +44,7 @@ class _CheckupEncouragementDialogState
           ),
           ConversationTurn(
             label: _nurse.label,
-            avatar: const _NurseApplause(),
+            avatar: const TownResidentAvatar(resident: _nurse, size: 48),
             text: widget.textFor(checkupClosingId),
           ),
         ],
@@ -81,28 +80,6 @@ class _CheckupEncouragementDialogState
           child: const Text('また今度ね'),
         ),
       ],
-    );
-  }
-}
-
-class _NurseApplause extends StatelessWidget {
-  const _NurseApplause();
-
-  @override
-  Widget build(BuildContext context) {
-    final reduced = MediaQuery.disableAnimationsOf(context);
-    return SizedBox(
-      width: 48,
-      height: 48,
-      child: TweenAnimationBuilder<double>(
-        tween: Tween(begin: 0, end: 3),
-        duration: reduced ? Duration.zero : const Duration(milliseconds: 1800),
-        builder: (_, phase, __) => ClapCharacters(
-          phase: phase,
-          reduced: reduced || phase >= 3,
-          residents: const [TownResident.c030_pig_nurse],
-        ),
-      ),
     );
   }
 }
