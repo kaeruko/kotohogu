@@ -26,7 +26,8 @@ void main() {
       expect(customers.toSet().length, customers.length);
       expect(customers.every(bakeryCustomerCandidates.contains), isTrue);
       expect(visit.bakeryCustomers, customers);
-      final progress = Progress(day: '2026-12-05', points: 390,
+      final progress = Progress(day: '2026-12-05',
+        lastCompletedDay: null, points: 390,
         completed: {}, residents: ResidentCollection(baselinePoints: 0,
           counts: {for (final resident in owned) resident.id: 1}));
       expect(TownRules(progress, visit: visit).conversationPeers(ConversationSite.bakery),
