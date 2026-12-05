@@ -508,6 +508,11 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  test('night park PNG matches its 941x1672 scene canvas', () {
+    final file = File('assets/kotohogu/park_background_night.png');
+    expect(_imageDimensions(file.readAsBytesSync()), (941, 1672));
+  });
+
   test('shopping PNG uses its declared 768x1376 source dimensions', () {
     final file = File('assets/kotohogu/street_background.png');
     expect(file.existsSync(), isTrue);

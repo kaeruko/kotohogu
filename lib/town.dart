@@ -186,8 +186,10 @@ class _TownSceneState extends State<TownScene> {
   @override
   Widget build(BuildContext context) {
     if (widget.fillViewport) {
-      final sourceWidth = widget.oyasumi?.background(widget.area) != null ? 941 : widget.area.sourceWidth;
-      final sourceHeight = widget.oyasumi?.background(widget.area) != null ? 1672 : widget.area.sourceHeight;
+      // Both night backgrounds (plaza and park) use a 941x1672 canvas.
+      final nightBackground = widget.oyasumi?.background(widget.area) != null;
+      final sourceWidth = nightBackground ? 941 : widget.area.sourceWidth;
+      final sourceHeight = nightBackground ? 1672 : widget.area.sourceHeight;
       if (sourceWidth == null || sourceHeight == null ||
           sourceWidth <= 0 || sourceHeight <= 0) {
         throw StateError('No source image dimensions for ${widget.area.id}');
