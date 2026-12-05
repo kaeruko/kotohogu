@@ -147,7 +147,7 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('clinic heading and arrow sit on entrance forecourt',
+  testWidgets('clinic counter and arrow sit on entrance forecourt',
       (tester) async {
     tester.view.physicalSize = const Size(430, 930);
     tester.view.devicePixelRatio = 1;
@@ -179,7 +179,9 @@ void main() {
     expect(clinicViewport.bottom - clinicRow.bottom,
         closeTo(forecourtOffset, .01));
     expect(clinicRow.top, greaterThan(plazaRow.bottom));
-    expect(find.byKey(const ValueKey('town-area-name')), findsOneWidget);
+    expect(find.byKey(const ValueKey('town-area-name')), findsNothing);
+    expect(find.text(TownArea.hospital.label), findsNothing);
+    expect(find.text('2 / 2'), findsOneWidget);
     expect(find.byKey(const ValueKey('town-area-previous')), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());

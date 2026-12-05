@@ -425,7 +425,7 @@ void main() {
   });
 
 
-  testWidgets('town area name and counter clear the pinned HUD at every width',
+  testWidgets('town area counter clears the pinned HUD without name labels',
       (tester) async {
     addTearDown(tester.view.reset);
     for (final width in [320.0, 390.0, 680.0]) {
@@ -449,23 +449,21 @@ void main() {
         await tester.pump();
 
         final hud = tester.getRect(find.byKey(const ValueKey('kotohogi-bar-art')));
-        final name = tester.getRect(find.byKey(const ValueKey('town-area-name')));
+        expect(find.byKey(const ValueKey('town-area-name')), findsNothing);
+        expect(find.text(area.label), findsNothing);
         final counter = tester.getRect(find.text(
             '${area.index + 1} / ${unlockedTownAreas(300).length}'));
-        expect(name.top, greaterThan(hud.bottom + 8),
+        expect(counter.top, greaterThan(hud.bottom + 8),
             reason: '$area at width $width overlaps the pinned currency HUD');
-        expect(counter.top, greaterThanOrEqualTo(name.bottom),
-            reason: '$area at width $width overlaps its page counter');
         expect(tester.takeException(), isNull);
       }
     }
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('shopping area label hangs in the lantern gap', (tester) async {
-    tester.view.physicalSize = const Size(320, 780);
-    tester.view.devicePixelRatio = 1;
+  testWidgets('shopping uses its painted sign without an overlay', (tester) async {
     addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1;
 
     Widget scene(int points, TownArea area) => MaterialApp(
       home: Scaffold(
@@ -478,48 +476,30 @@ void main() {
       ),
     );
 
-    await tester.pumpWidget(scene(180, TownArea.shopping));
-    await tester.pump();
     final sign = find.byKey(const ValueKey('town-area-hanging-sign'));
-    final frame = tester.getRect(find.byType(TownAreaNavigator));
-    expect(sign, findsOneWidget);
-    expect(find.byKey(const ValueKey('town-area-name')), findsOneWidget);
-    expect(find.text('ことほぎ商店街'), findsWidgets);
-    expect(find.text('3 / 3'), findsOneWidget);
-    final signRect = tester.getRect(sign);
-    // Phone width: the sign must clear the arrow/counter rather than
-    // overlapping the navigation row.
-    expect(signRect.top, closeTo(frame.top + 148, 1));
-    expect(signRect.center.dx, closeTo(frame.center.dx, 1));
-    expect(signRect.top, greaterThan(
-        tester.getRect(find.text('3 / 3')).bottom + 8));
-    expect(tester.takeException(), isNull);
+    final name = find.byKey(const ValueKey('town-area-name'));
+    for (final size in [const Size(320, 780), const Size(968, 1250)]) {
+      tester.view.physicalSize = size;
+      await tester.pumpWidget(scene(180, TownArea.shopping));
+      await tester.pump();
+      expect(sign, findsNothing);
+      expect(name, findsNothing);
+      expect(find.text(TownArea.shopping.label), findsNothing);
+      expect(find.text('3 / 3'), findsOneWidget);
+      expect(find.byKey(const ValueKey('town-area-previous')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    }
 
-    // Wide iPad layout: the sign stays in the sky above the shrine roof,
-    // not halfway down the background as it did at 50% of scene width.
-    tester.view.physicalSize = const Size(968, 1250);
-    await tester.pumpWidget(scene(180, TownArea.shopping));
-    await tester.pump();
-    final wideFrame = tester.getRect(find.byType(TownAreaNavigator));
-    final wideSign = tester.getRect(sign);
-    expect(wideSign.top, closeTo(wideFrame.top + wideFrame.width * .23, 1));
-    expect(wideSign.center.dx, closeTo(wideFrame.center.dx, 1));
-    expect(wideSign.top, greaterThan(
-        tester.getRect(find.text('3 / 3')).bottom + 8));
-    expect(tester.takeException(), isNull);
-
-    // A locked shopping area has no lantern art to attach a sign to.
     await tester.pumpWidget(scene(179, TownArea.shopping));
     expect(sign, findsNothing);
-    expect(find.byKey(const ValueKey('town-area-name')), findsOneWidget);
+    expect(name, findsNothing);
     expect(find.byKey(const ValueKey('town-area-next')), findsNothing);
     expect(find.text('未開放'), findsOneWidget);
     expect(find.text('3 / 3'), findsNothing);
 
-    // Other neighborhoods keep the normal top navigation heading.
     await tester.pumpWidget(scene(180, TownArea.park));
     expect(sign, findsNothing);
-    expect(find.byKey(const ValueKey('town-area-name')), findsOneWidget);
+    expect(name, findsNothing);
     expect(find.text('2 / 3'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
@@ -712,7 +692,7 @@ void main() {
     expect(area, TownArea.library);
     await tester.pumpWidget(scene());
     await tester.pump();
-    expect(find.text('ことほぎ図書館'), findsOneWidget);
+    expect(find.text('ことほぎ図書館'), findsNothing);
     expect(find.text('5 / 5'), findsOneWidget);
     expect(find.byKey(const ValueKey('town-background')), findsOneWidget);
     expect(find.byKey(const ValueKey('resident-sprite-0')), findsOneWidget);

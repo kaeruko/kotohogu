@@ -123,10 +123,6 @@ class _TownAreaNavigatorState extends State<TownAreaNavigator> {
     final areaCounter = unlockedIndex < 0
         ? '未開放'
         : '${unlockedIndex + 1} / ${unlockedAreas.length}';
-    // The shopping-street lantern strings leave a central opening for a sign.
-    // Keep the conventional heading when the area is still locked.
-    final hangingShoppingSign =
-        area == TownArea.shopping && accessible && area.backgroundAsset != null;
     return LayoutBuilder(
       builder: (context, constraints) => Listener(
       behavior: HitTestBehavior.translucent,
@@ -305,7 +301,7 @@ class _TownAreaNavigatorState extends State<TownAreaNavigator> {
             ),
           if (showNavigation)
             Positioned(
-            // Place the clinic's area label and arrow on the entrance
+            // Place the clinic's area navigation on the entrance
             // forecourt, clear of the refresh button and bottom navigation.
             // Other areas keep their HUD-relative top alignment.
             top: area == TownArea.hospital
@@ -332,46 +328,15 @@ class _TownAreaNavigatorState extends State<TownAreaNavigator> {
                 else
                   const SizedBox(width: 48),
                 Expanded(
-                  child: hangingShoppingSign
-                      ? Center(
-                          child: Text(
-                            areaCounter,
-                            style: const TextStyle(
-                              color: Color(0xFF63351F),
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        )
-                      : Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 6, vertical: 5),
-                    decoration: BoxDecoration(
-                      color: const Color(0xEEFFF5DB),
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          area.label,
-                          key: const ValueKey('town-area-name'),
-                          textAlign: TextAlign.center,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Color(0xFF63351F),
-                            fontSize: 15,
-                            fontWeight: FontWeight.w900,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          areaCounter,
-                          style: const TextStyle(
-                            color: Color(0xFF87664A), fontSize: 11),
-                        ),
-                      ],
+                  child: Center(
+                    child: Text(
+                      areaCounter,
+                      semanticsLabel: '${area.label} $areaCounter',
+                      style: const TextStyle(
+                        color: Color(0xFF63351F),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ),
@@ -387,53 +352,6 @@ class _TownAreaNavigatorState extends State<TownAreaNavigator> {
               ],
             ),
           ),
-          if (hangingShoppingSign)
-            Positioned(
-              // Keep the sign above the distant shrine roof, rather than
-              // halfway down the street scene on tablets. On narrow phones,
-              // clear the navigation row and its page counter as well.
-              top: math.max(
-                constraints.maxWidth * .23,
-                math.max(
-                  92.0,
-                  PinnedGachaHud.reservedHeightForWidth(constraints.maxWidth) + 12,
-                ) + 56,
-              ),
-              left: 0,
-              right: 0,
-              child: Center(
-                child: Container(
-                  key: const ValueKey('town-area-hanging-sign'),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFCEBCD),
-                    border: Border.all(
-                      color: const Color(0xFF9B503C), width: 2),
-                    borderRadius: BorderRadius.circular(9),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Color(0x44804C32),
-                        offset: Offset(0, 2),
-                        blurRadius: 4,
-                      ),
-                    ],
-                  ),
-                  child: Text(
-                    area.label,
-                    key: const ValueKey('town-area-name'),
-                    maxLines: 1,
-                    textAlign: TextAlign.center,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Color(0xFF63351F),
-                      fontSize: 14,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                ),
-              ),
-            ),
         ],
       ),
       ),
