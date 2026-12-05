@@ -365,7 +365,7 @@ class OyasumiScene {
     // app versions can still consume the same event data. New builds always
     // render the replacement PNG; this is a fixed mapping, not a fallback.
     if (config['background'] != 'assets/kotohogu/town_background_night.jpg') {
-      throw StateError('Unsupported plaza night background: ${config[\'background\']}');
+      throw StateError("Unsupported plaza night background: ${config['background']}");
     }
     return 'assets/kotohogu/town_background_night.png';
   }
