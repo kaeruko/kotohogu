@@ -14,7 +14,7 @@ void main() {
     expect(facilityPlacements('hospital').map((p) => p.residentId),
         [TownResident.cat.id, TownResident.c024_nurse.id,
          TownResident.c007_hitsuji.id, TownResident.c043_senior_cat.id,
-         TownResident.c055_traveler.id]);
+         TownResident.c055_traveler.id, TownResident.c030_pig_nurse.id]);
     expect(doctor.size, 125);
     expect(nurse.size, doctor.size);
     expect(doctor.x + doctor.size, lessThan(nurse.x));
@@ -34,7 +34,8 @@ void main() {
     expect(unlockedTownAreas(0, owned: [TownResident.cat]),
         [TownArea.plaza, TownArea.hospital]);
     expect(areaResidents([TownResident.cat], TownArea.hospital,
-        lifetimePoints: 0, visit: TownVisit()), [TownResident.cat]);
+        lifetimePoints: 0, visit: TownVisit()),
+        [TownResident.cat, TownResident.c030_pig_nurse]);
     expect(areaResidents([], TownArea.hospital,
         lifetimePoints: 300, visit: TownVisit()), isEmpty);
   });
@@ -55,9 +56,10 @@ void main() {
 
     final open = TownVisit(random: ScriptedTownRandom([]));
     expect(areaResidents([doctor], TownArea.hospital,
-        lifetimePoints: 0, visit: open), [doctor]);
+        lifetimePoints: 0, visit: open), [doctor, TownResident.c030_pig_nurse]);
     expect(areaResidents([doctor, nurse], TownArea.hospital,
-        lifetimePoints: 0, visit: open), [doctor, nurse]);
+        lifetimePoints: 0, visit: open),
+        [doctor, nurse, TownResident.c030_pig_nurse]);
     for (final area in [TownArea.plaza, TownArea.park,
         TownArea.shopping, TownArea.village]) {
       expect(areaResidents([doctor, nurse], area,
@@ -75,11 +77,29 @@ void main() {
         lifetimePoints: 0, visit: visit), isEmpty);
     final owned = [TownResident.cat, ...patients, TownResident.shiba];
     expect(areaResidents(owned, TownArea.hospital,
-        lifetimePoints: 0, visit: visit), [TownResident.cat, ...patients]);
+        lifetimePoints: 0, visit: visit),
+        [TownResident.cat, ...patients, TownResident.c030_pig_nurse]);
     expect(areaResidents(owned, TownArea.plaza,
         lifetimePoints: 0, visit: visit), [TownResident.shiba]);
     expect(areaResidents([TownResident.cat, patients.first], TownArea.hospital,
-        lifetimePoints: 0, visit: visit), [TownResident.cat, patients.first]);
+        lifetimePoints: 0, visit: visit),
+        [TownResident.cat, patients.first, TownResident.c030_pig_nurse]);
+  });
+
+  test('new nurse is available without gacha and never duplicated', () {
+    const nurse = TownResident.c030_pig_nurse;
+    expect(TownResident.gachaPool, contains(nurse));
+    for (final owned in [
+      [TownResident.cat], [TownResident.cat, nurse],
+    ]) {
+      final visit = TownVisit(random: ScriptedTownRandom([]));
+      expect(areaResidents(owned, TownArea.hospital,
+          lifetimePoints: 0, visit: visit).where((r) => r == nurse), [nurse]);
+      expect(areaResidents(owned, TownArea.plaza,
+          lifetimePoints: 0, visit: visit), isEmpty);
+    }
+    expect(areaResidents([nurse], TownArea.hospital,
+        lifetimePoints: 0, visit: TownVisit()), isEmpty);
   });
 
   testWidgets('clinic staff stand in separate rooms and can be tapped',

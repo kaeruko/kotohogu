@@ -25,6 +25,7 @@ import 'debug_menu_screen.dart';
 import 'dev_tools.dart';
 import 'resident_collection.dart';
 import 'resident_conversation_dialog.dart';
+import 'checkup_encouragement.dart';
 import 'resident_gacha.dart';
 import 'gacha_hud.dart';
 import 'kotohogisu_tutorial.dart';
@@ -644,6 +645,25 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
   Future<void> _showDialogue(TownResident resident, {bool inSalon = false, bool inBakery = false, bool inCommunityCenter = false, bool inNightCafe = false}) async {
     if (controller.busy || controller.failure != null ||
         controller.progress == null) {
+      return;
+    }
+    if (resident == TownResident.c030_pig_nurse && _page == 2 &&
+        _townArea == TownArea.hospital && !inSalon && !inBakery &&
+        !inCommunityCenter && !inNightCafe) {
+      final catalog = await _dialoguesFuture;
+      if (!mounted || controller.busy || controller.failure != null ||
+          controller.progress == null) return;
+      final progress = controller.progress!;
+      final now = controller.clock();
+      await showDialog<void>(
+        context: context,
+        builder: (_) => CheckupEncouragementDialog(
+          textFor: (id) => catalog.selectById(
+            id: id, resident: resident, progress: progress, now: now,
+            site: 'town',
+          ).text,
+        ),
+      );
       return;
     }
     final scene = _clubScene(controller.progress!);

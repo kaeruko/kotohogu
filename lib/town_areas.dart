@@ -154,6 +154,9 @@ class TownVisit {
       throw RangeError.value(lifetimePoints, 'lifetimePoints', 'Must be >= 0');
     }
     if (residentId == TownResident.cat.id) return TownArea.hospital;
+    if (residentId == TownResident.c030_pig_nurse.id) {
+      return hospitalOpen ? TownArea.hospital : null;
+    }
     // Configured clinic visitors join the doctor once the clinic opens.
     // Before opening, they can still visit ordinary unlocked neighborhoods.
     if (hospitalOpen && facilityPlacements('hospital')
@@ -262,13 +265,19 @@ List<TownResident> areaResidents(
           !(familyOuting && resident == familyOutingMother) &&
           (debugOverride != null
               // Debug-only selections retain legacy area assignments.
-              ? resident.walkInTown && resident.homeAreaId == area.id
+              ? (resident == TownResident.c030_pig_nurse
+                  ? area == TownArea.hospital
+                  : resident.walkInTown && resident.homeAreaId == area.id)
               : residentCurrentArea(
                   resident, lifetimePoints, visit: visit,
                   marcheOpen: marcheOpen,
                   hospitalOpen: owned.contains(TownResident.cat),
                   night: night) == area))
         resident,
+    // The clinic's encouragement service is available without drawing its nurse.
+    if (debugOverride == null && area == TownArea.hospital &&
+        owned.contains(TownResident.cat))
+      TownResident.c030_pig_nurse,
     if (familyOuting && area == TownArea.shopping)
       familyOutingMother,
     if (familyOuting && area == TownArea.shopping)

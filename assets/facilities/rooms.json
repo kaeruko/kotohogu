@@ -112,6 +112,11 @@
           "residentId": "055_traveler",
           "x": 635,
           "y": 750
+        },
+        {
+          "residentId": "030_pig_nurse",
+          "x": 390,
+          "y": 520
         }
       ]
     }

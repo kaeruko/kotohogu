@@ -8674,6 +8674,114 @@
           "siteId": "night_cafe"
         }
       ]
+    },
+    {
+      "id": "030_pig_nurse_001",
+      "residentId": "030_pig_nurse",
+      "text": "こんにちは、しんじんさんです。検査を受けるって、それだけでも大仕事よね。頑張ってきたら、いつでも褒めさせてね。",
+      "priority": 20,
+      "once": false,
+      "logic": "all",
+      "conditions": []
+    },
+    {
+      "id": "030_pig_nurse_002",
+      "residentId": "030_pig_nurse",
+      "text": "あの下剤をたくさん飲むの、大変だったでしょう。何度もお手洗いに行って、検査の前から大仕事だったわねぇ。よく頑張ったわね！",
+      "priority": -1000,
+      "once": false,
+      "logic": "all",
+      "conditions": []
+    },
+    {
+      "id": "030_pig_nurse_003",
+      "residentId": "030_pig_nurse",
+      "text": "検査の前から気が重かったり、のどや鼻がつらかったりすることもあるわよね。よく行ってきたわねぇ！",
+      "priority": -1000,
+      "once": false,
+      "logic": "all",
+      "conditions": []
+    },
+    {
+      "id": "030_pig_nurse_004",
+      "residentId": "030_pig_nurse",
+      "text": "針を刺されるのって、何度経験しても苦手な人は苦手よね。よく頑張ったわねぇ！",
+      "priority": -1000,
+      "once": false,
+      "logic": "all",
+      "conditions": []
+    },
+    {
+      "id": "030_pig_nurse_005",
+      "residentId": "030_pig_nurse",
+      "text": "あれ、痛いこともあるし、力を抜いてって言われてもなかなか抜けないわよねぇ……。よく頑張ってきたわね！",
+      "priority": -1000,
+      "once": false,
+      "logic": "all",
+      "conditions": []
+    },
+    {
+      "id": "030_pig_nurse_006",
+      "residentId": "030_pig_nurse",
+      "text": "まあ、子宮体がんの検査！ すごく痛いこともあるのよね。気が重かったでしょう。よく頑張ってきたわねぇ！",
+      "priority": -1000,
+      "once": false,
+      "logic": "all",
+      "conditions": []
+    },
+    {
+      "id": "030_pig_nurse_007",
+      "residentId": "030_pig_nurse",
+      "text": "ぎゅーっと挟まれるの、痛いこともあるわよねぇ。もうちょっとって言われても、つらいものはつらいわよね。よく行ってきたわね！",
+      "priority": -1000,
+      "once": false,
+      "logic": "all",
+      "conditions": []
+    },
+    {
+      "id": "030_pig_nurse_008",
+      "residentId": "030_pig_nurse",
+      "text": "狭いところで大きな音を聞きながら、じっとしているのは大変よね。よく頑張ったわねぇ！",
+      "priority": -1000,
+      "once": false,
+      "logic": "all",
+      "conditions": []
+    },
+    {
+      "id": "030_pig_nurse_009",
+      "residentId": "030_pig_nurse",
+      "text": "検査台でじっとしたり、息を止めたり、緊張することもあるわよね。よく受けてきたわね！",
+      "priority": -1000,
+      "once": false,
+      "logic": "all",
+      "conditions": []
+    },
+    {
+      "id": "030_pig_nurse_010",
+      "residentId": "030_pig_nurse",
+      "text": "予約して、時間を作って、ちゃんと行ってきたのね。忙しいなか、自分の体のために時間を使ったのね。えらいわぁ！",
+      "priority": -1000,
+      "once": false,
+      "logic": "all",
+      "conditions": []
+    },
+    {
+      "id": "030_pig_nurse_011",
+      "residentId": "030_pig_nurse",
+      "text": "検査の準備や当日のこと、いろいろ大変だったかもしれないわね。自分の体を大切にして、よく頑張ったわねぇ！",
+      "priority": -1000,
+      "once": false,
+      "logic": "all",
+      "conditions": []
+    },
+    {
+      "id": "030_pig_nurse_012",
+      "residentId": "030_pig_nurse",
+      "text": "何も見つからなかったら、それはうれしいこと。でも、何か見つかったとしても、知らないまま過ごしていた未来より、今からできることが増えたってことなのよ。\n検査の結果がどうであっても、自分のために頑張ったことは変わらないわ。ほんとうにえらかったわねぇ！",
+      "priority": -1000,
+      "once": false,
+      "logic": "all",
+      "conditions": []
     }
   ]
 }
