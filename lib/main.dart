@@ -1492,6 +1492,7 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
               _showDialogue(resident, inCommunityCenter: true),
           marcheOpen: rules.marcheOpen,
           oyasumi: rules.oyasumi,
+          clock: controller.clock,
           timedEvents: rules.timedEvents,
           onVisitMarche: _visitMarche,
         ),

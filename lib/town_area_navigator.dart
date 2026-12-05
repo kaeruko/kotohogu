@@ -11,6 +11,7 @@ import 'local_content_preview.dart';
 import 'salon_room.dart';
 import 'bakery_room.dart';
 import 'community_center_room.dart';
+import 'night_cafe_room.dart';
 import 'town.dart';
 import 'town_areas.dart';
 
@@ -32,6 +33,7 @@ class TownAreaNavigator extends StatefulWidget {
     this.salonUnlockMode = SalonUnlockDebugMode.normal,
     this.onResident,
     this.oyasumi,
+    this.clock,
     this.timedEvents,
     this.onSalonResident,
     this.onBakeryResident,
@@ -56,6 +58,7 @@ class TownAreaNavigator extends StatefulWidget {
   final SalonUnlockDebugMode salonUnlockMode;
   final Future<void> Function(TownResident)? onResident;
   final OyasumiScene? oyasumi;
+  final DateTime Function()? clock;
   final TownTimedEvents? timedEvents;
   final Future<void> Function(TownResident)? onSalonResident;
   final Future<void> Function(TownResident)? onBakeryResident;
@@ -103,6 +106,10 @@ class _TownAreaNavigatorState extends State<TownAreaNavigator> {
     final salonOverride = developerToolsAvailable &&
         widget.salonUnlockMode != SalonUnlockDebugMode.normal;
     final accessible = _canVisit(area);
+    final clock = widget.clock ?? DateTime.now;
+    final cafeSchedule = widget.oyasumi?.schedule;
+    final nightCafeOpen = area == TownArea.shopping && unlocked &&
+        cafeSchedule != null && cafeSchedule.includes(clock());
     final canGoPrevious = _destination(-1) != null;
     final canGoNext = _destination(1) != null;
     final showNavigation = canGoPrevious || canGoNext;
@@ -239,6 +246,27 @@ class _TownAreaNavigatorState extends State<TownAreaNavigator> {
                 night: widget.oyasumi?.night ?? false,
               ),
               onResident: widget.onResident,
+            ),
+          if (nightCafeOpen)
+            Positioned(
+              bottom: math.max(86, constraints.maxHeight * .10),
+              left: 12,
+              child: FilledButton.tonalIcon(
+                key: const ValueKey('shopping-night-cafe-entrance'),
+                onPressed: () {
+                  final schedule = cafeSchedule!;
+                  if (!schedule.includes(clock())) {
+                    setState(() {});
+                    return;
+                  }
+                  Navigator.of(context).push<void>(MaterialPageRoute<void>(
+                    settings: const RouteSettings(name: '/shopping/night-cafe'),
+                    builder: (_) => NightCafeRoom(schedule: schedule, clock: clock),
+                  ));
+                },
+                icon: const Icon(Icons.nightlife),
+                label: const Text('夜カフェへ'),
+              ),
             ),
           if (area == TownArea.shopping && accessible &&
               isCommunityCenterUnlocked(widget.lifetimePoints))
