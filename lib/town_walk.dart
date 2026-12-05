@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 
 import 'resident_collection.dart';
+import 'walk_regions.g.dart';
 
 /// A normalized, non-persistent position for a resident's gentle stroll.
 @immutable
@@ -125,6 +126,75 @@ const townWalkSlots = <(double, double)>[
     .05 + (columns == 1 ? 0 : col * .69 / (columns - 1)),
     .40 + (rows == 1 ? 0 : row * .30 / (rows - 1)),
   );
+}
+
+/// All four corners of a walking loop must fit inside a single convex
+/// polygon. Coordinates describe the sprite's bottom-center foot anchor.
+bool _insideWalkPolygon(List<(double, double)> polygon, double x, double y) {
+  var positive = false;
+  var negative = false;
+  for (var i = 0; i < polygon.length; i++) {
+    final a = polygon[i];
+    final b = polygon[(i + 1) % polygon.length];
+    final cross = (b.$1 - a.$1) * (y - a.$2) -
+        (b.$2 - a.$2) * (x - a.$1);
+    positive = positive || cross > 1e-9;
+    negative = negative || cross < -1e-9;
+    if (positive && negative) return false;
+  }
+  return true;
+}
+
+bool walkRegionContains(String areaId, double x, double y) =>
+    townWalkRegions[areaId]!.any((p) => _insideWalkPolygon(p, x, y));
+
+bool _loopFits(String areaId, TownWalkRoute route, double dx, double dy) =>
+    townWalkRegions[areaId]!.any((p) =>
+        _insideWalkPolygon(p, route.x + dx, route.y + dy) &&
+        _insideWalkPolygon(p, route.x + dx + route.width, route.y + dy) &&
+        _insideWalkPolygon(p, route.x + dx, route.y + dy + route.height) &&
+        _insideWalkPolygon(p, route.x + dx + route.width, route.y + dy + route.height));
+
+final _regionRouteCache = <(String, double, double), List<TownWalkRoute>>{};
+
+TownWalkRoute boundedTownWalkRoute(
+  String areaId, String residentId, int slot, {
+  required int totalSlots,
+  required double footOffsetX,
+  required double footOffsetY,
+}) {
+  townWalkOrigin(slot, totalSlots: totalSlots);
+  if (!townWalkRegions.containsKey(areaId) ||
+      !footOffsetX.isFinite || !footOffsetY.isFinite ||
+      footOffsetX < 0 || footOffsetY < 0) {
+    throw ArgumentError('Invalid walking region or foot offset: $areaId');
+  }
+  // A favorite spot is eligible only if its complete route is permitted.
+  final favorite = areaId == 'park' ? parkResidentRoutes[residentId] : null;
+  if (favorite != null &&
+      _loopFits(areaId, favorite, footOffsetX, footOffsetY)) return favorite;
+  final key = (areaId, footOffsetX, footOffsetY);
+  if (_regionRouteCache.length >= 32 && !_regionRouteCache.containsKey(key)) {
+    _regionRouteCache.clear();
+  }
+  final candidates = _regionRouteCache.putIfAbsent(key, () {
+    final routes = <TownWalkRoute>[];
+    for (var ix = 1; ix < 100; ix++) {
+      for (var iy = 1; iy < 100; iy++) {
+        final x = ix / 100 - footOffsetX;
+        final y = iy / 100 - footOffsetY;
+        if (x < 0 || y < 0 || x + .035 > .86 || y + .012 > .82) continue;
+        final route = TownWalkRoute(x, y, width: .035, height: .012);
+        if (_loopFits(areaId, route, footOffsetX, footOffsetY)) routes.add(route);
+      }
+    }
+    if (routes.isEmpty) {
+      throw StateError('No complete walking loop in $areaId for $footOffsetX, $footOffsetY');
+    }
+    return List<TownWalkRoute>.unmodifiable(routes);
+  });
+  // Spread residents across the available routes without a population cap.
+  return candidates[((slot + .5) * candidates.length / totalSlots).floor()];
 }
 
 const _walkStepMs = 150;

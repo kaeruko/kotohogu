@@ -11,6 +11,7 @@ from pathlib import Path
 import events
 import timed_events
 import facilities
+import walk_regions
 import story
 from urllib.parse import parse_qs, urlsplit
 from characters import (archive_code_blockers, load_catalog, validate_catalog,
@@ -322,6 +323,17 @@ class Handler(BaseHTTPRequestHandler):
             raw = INDEX.read_bytes()
             self._headers(200, "text/html; charset=utf-8", len(raw))
             self.wfile.write(raw)
+        elif path in {"/walk-regions", "/walk-regions.js", "/api/walk-regions"}:
+            try:
+                if path == "/api/walk-regions":
+                    return self._send(200, walk_regions.load())
+                file = Path(__file__).parent / ("walk-regions.html" if path == "/walk-regions" else "walk-regions.js")
+                raw = file.read_bytes()
+                mime = "text/html; charset=utf-8" if path == "/walk-regions" else "text/javascript; charset=utf-8"
+                self._headers(200, mime, len(raw))
+                self.wfile.write(raw)
+            except (OSError, ValueError, TypeError) as exc:
+                self._send(400, {"error": str(exc)})
         elif path in {"/facilities", "/facilities.js", "/api/facilities", "/api/facility-background"}:
             try:
                 if path == "/api/facilities":
@@ -510,7 +522,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_PUT(self):
         endpoint = urlsplit(self.path).path
-        if endpoint not in {"/api/dialogues", "/api/cms", "/api/events", "/api/facilities", "/api/timed-events", "/api/story"}:
+        if endpoint not in {"/api/dialogues", "/api/cms", "/api/events", "/api/facilities", "/api/timed-events", "/api/story", "/api/walk-regions"}:
             return self._send(404, {"error": "Not found"})
         # A cross-origin website must not be able to modify local files.
         expected = f"http://127.0.0.1:{self.server.server_port}"
@@ -527,6 +539,9 @@ class Handler(BaseHTTPRequestHandler):
             if endpoint == "/api/story":
                 story.save_story(value)
                 self._send(200, {"ok": True, "episodes": len(value["episodes"])})
+            elif endpoint == "/api/walk-regions":
+                walk_regions.save(value)
+                self._send(200, {"ok": True})
             elif endpoint == "/api/facilities":
                 facilities.save(value)
                 self._send(200, {"ok": True})

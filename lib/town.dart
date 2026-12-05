@@ -288,9 +288,9 @@ class _TownSceneState extends State<TownScene> {
             index,
             Duration(milliseconds: _elapsedMillis(resident)),
             totalSlots: count,
-            route: widget.area == TownArea.park
-                ? parkWalkRoute(resident.id, index, totalSlots: count)
-                : null,
+            route: boundedTownWalkRoute(widget.area.id, resident.id, index,
+                totalSlots: count, footOffsetX: size / 2 / width,
+                footOffsetY: size / height),
           );
       _farmerScareStartPose = currentPose(sloth, slothIndex);
       _farmerScareRight =
@@ -538,9 +538,9 @@ class _TownSceneState extends State<TownScene> {
             : widget.timedEvents?.route(widget.area, resident) ??
                 widget.oyasumi?.route(widget.area, resident) ?? (isShopkeeper
         ? plazaMarcheStaffRoute
-        : widget.area == TownArea.park
-            ? parkWalkRoute(resident.id, index, totalSlots: totalSlots)
-            : null);
+        : clinicPlacement != null ? null : boundedTownWalkRoute(
+            widget.area.id, resident.id, index, totalSlots: totalSlots,
+            footOffsetX: size / 2 / width, footOffsetY: size / height));
     final origin = route == null
         ? townWalkOrigin(index, totalSlots: totalSlots)
         : (route.x, route.y);
@@ -678,19 +678,17 @@ class _TownSceneState extends State<TownScene> {
     if (baseUri == null) {
       throw StateError('Missing remote sprite base URI for ${resident.id}');
     }
-    final parkRoute = widget.area == TownArea.park
-        ? parkWalkRoute(resident.id, index, totalSlots: totalSlots)
-        : null;
-    final origin = parkRoute == null
-        ? townWalkOrigin(index, totalSlots: totalSlots)
-        : (parkRoute.x, parkRoute.y);
+    final regionRoute = boundedTownWalkRoute(widget.area.id, resident.id, index,
+        totalSlots: totalSlots, footOffsetX: size / 2 / width,
+        footOffsetY: size / height);
+    final origin = (regionRoute.x, regionRoute.y);
     final pose = reduced
         ? TownWalkPose(x: origin.$1, y: origin.$2, direction: null, frame: 0)
         : townWalkPose(
             index,
             Duration(milliseconds: _visitorElapsed(resident)),
             totalSlots: totalSlots,
-            route: parkRoute,
+            route: regionRoute,
           );
     final walking = pose.direction != null &&
         !_remotePauseStarted.containsKey(resident.id) && !reduced;

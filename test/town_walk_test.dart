@@ -549,13 +549,16 @@ void main() {
     final townRect = tester.getRect(find.byType(TownScene));
     final originalSize =
         (townRect.width * .14).clamp(22.0, 76.0).toDouble();
-    const expectedScales = [1.2, 1.2, 1.4];
     for (var index = 0; index < residents.length; index++) {
       final sprite = find.byKey(ValueKey('resident-sprite-$index'));
       final image = tester.widget<Image>(sprite);
       final rect = tester.getRect(sprite);
-      final origin = townWalkOrigin(index, totalSlots: residents.length);
-      expect(image.width, closeTo(originalSize * expectedScales[index], .01));
+      final route = boundedTownWalkRoute('shopping', residents[index].id, index,
+          totalSlots: residents.length, footOffsetX: originalSize / 2 / townRect.width,
+          footOffsetY: originalSize / townRect.height);
+      final origin = (route.x, route.y);
+      final expectedScale = route.y < .55 ? 1.2 : route.y < .72 ? 1.4 : 1.5;
+      expect(image.width, closeTo(originalSize * expectedScale, .01));
       expect(image.height, closeTo(image.width!, .01));
       // The old sprite's bottom-center is the fixed anchor, regardless
       // of its new visual size.
@@ -599,8 +602,9 @@ void main() {
     final rect = tester.getRect(find.byType(TownScene));
     final size = (rect.width * .14).clamp(22.0, 76.0).toDouble();
     for (var index = 0; index < residents.length; index++) {
-      final route = parkWalkRoute(residents[index].id, index,
-          totalSlots: residents.length);
+      final route = boundedTownWalkRoute('park', residents[index].id, index,
+          totalSlots: residents.length, footOffsetX: size / 2 / rect.width,
+          footOffsetY: size / rect.height);
       final sprite = tester.getRect(find.byKey(
           ValueKey('resident-sprite-$index')));
       expect(sprite.center.dx, closeTo(
@@ -644,9 +648,15 @@ void main() {
           find.byKey(const ValueKey('resident-sprite-0')));
       // Clinic staff use their exact CMS size; outdoor sprites keep the
       // depth-based town scale.
-      final expectedSize = area == TownArea.hospital
-          ? facilityPlacement('hospital', active.first.id).size
-          : base * 1.2;
+      final double expectedSize;
+      if (area == TownArea.hospital) {
+        expectedSize = facilityPlacement('hospital', active.first.id).size;
+      } else {
+        final route = boundedTownWalkRoute(area.id, active.first.id, 0,
+            totalSlots: active.length, footOffsetX: base / 2 / area.sourceWidth!,
+            footOffsetY: base / area.sourceHeight!);
+        expectedSize = base * (route.y < .55 ? 1.2 : route.y < .72 ? 1.4 : 1.5);
+      }
       expect(sprite.width, closeTo(expectedSize, .01),
           reason: 'area: ${area.id}');
       expect(tester.takeException(), isNull);

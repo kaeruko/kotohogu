@@ -415,3 +415,7 @@ CMS の `/timed-events` でイベントを追加・編集できます。設定�
 `followupChapters` の `requiredOwned` は既にアプリへ登録された住民ID、`requiredSeenDialogues` は事前に読了する会話ID、`kotohogiAfterPrevious` は前章導入の読了から追加で必要な累積ことほぎ（10刻み）です。追加章の `positions` と `chatter` に出演者を定義し、`intro` を登録します。章IDは一度公開したら変えず、既存章は削除・並べ替えしないでください。
 
 CMS・Flutterのテストが通った後、`main` へpushすると Publish AWS content が起動し、同じリリースの住民・スプライト・クラブ設定が原子的に発行されます。**配布中の旧アプリはAWS配信版のクラブ進行を使いません。最初の対応バイナリ公開は別途必要です。** 新しい住民IDは配信カタログの `inGacha=true` で、**対応版アプリならAWSのみでガチャに追加できます**。ただし、おやすみクラブの新しい出演者として使う場合は現状のFlutterの固定イベント住民型が残るため別途改修が必要です。
+
+## マップの歩行範囲
+
+CMSトップの「歩行範囲」（`http://127.0.0.1:8765/walk-regions`）から背景をクリックして、足元が通れる凸多角形を追加・削除できます。保存すると `assets/town/walk_regions.json` と `lib/walk_regions.g.dart` を同時更新します。アプリの再ビルドが必要です。昼夜の同一エリアは共通範囲です。通常の歩行・待機と配信住民に適用し、イベント専用の位置や固定配置は維持します。
