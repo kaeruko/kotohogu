@@ -779,8 +779,9 @@ void main() {
       isFalse,
     );
   });
-  test('park background follows night hours without taking over the park', () {
+  test('plaza and park backgrounds follow night hours independently of the club', () {
     const nightAsset = 'assets/kotohogu/park_background_night.png';
+    const plazaNightAsset = 'assets/kotohogu/town_background_night.png';
     OyasumiScene at(int hour, {bool enabled = true}) => OyasumiScene(
       saved: const OyasumiProgress(),
       owned: const [],
@@ -792,20 +793,86 @@ void main() {
       final model = at(hour);
       expect(model.active, isFalse);
       expect(model.background(TownArea.park), nightAsset);
-      expect(model.background(TownArea.plaza), isNull);
+      expect(model.background(TownArea.plaza), plazaNightAsset);
+      expect(model.takesOver(TownArea.plaza), isFalse);
+      expect(model.residents(TownArea.plaza, [frog]), [frog]);
       expect(model.background(TownArea.shopping), isNull);
       expect(model.takesOver(TownArea.park), isFalse);
       expect(model.residents(TownArea.park, [frog]), [frog]);
     }
     for (final hour in [6, 12, 17]) {
       expect(at(hour).background(TownArea.park), isNull);
+      expect(at(hour).background(TownArea.plaza), isNull);
+      expect(scene(20, hour: hour).background(TownArea.plaza), isNull);
     }
     expect(at(19, enabled: false).background(TownArea.park), nightAsset);
+    final disabled = OyasumiScene(
+      saved: const OyasumiProgress(),
+      owned: [host, frog],
+      now: DateTime(2026, 10, 20, 22),
+      enabled: false,
+    );
+    expect(disabled.background(TownArea.plaza), plazaNightAsset);
+    expect(disabled.takesOver(TownArea.plaza), isFalse);
+    expect(disabled.residents(TownArea.plaza, [host, frog]), [host, frog]);
     final active = scene(20);
     expect(active.background(TownArea.park), nightAsset);
     expect(active.background(TownArea.plaza),
         'assets/kotohogu/town_background_night.png');
     expect(active.takesOver(TownArea.park), isFalse);
+    expect(active.takesOver(TownArea.plaza), isTrue);
+    expect(active.residents(TownArea.plaza, [TownResident.shiba]), active.cast);
+  });
+
+  testWidgets('plaza swaps day and night artwork without the club host',
+      (tester) async {
+    tester.view.physicalSize = const Size(430, 930);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const owned = [TownResident.shiba, TownResident.rabbit];
+    final visit = TownVisit();
+
+    Widget show(int hour, [int minute = 0]) => MaterialApp(
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(disableAnimations: true),
+        child: child!,
+      ),
+      home: Scaffold(
+        body: TownScene(
+          area: TownArea.plaza,
+          lifetimePoints: 0,
+          residents: owned,
+          visit: visit,
+          oyasumi: OyasumiScene(
+            saved: const OyasumiProgress(),
+            owned: owned,
+            now: DateTime(2026, 10, 20, hour, minute),
+          ),
+          fillViewport: true,
+        ),
+      ),
+    );
+
+    for (final (hour, minute, asset) in [
+      (17, 59, 'assets/kotohogu/town_plaza_background.png'),
+      (18, 0, 'assets/kotohogu/town_background_night.png'),
+      (22, 36, 'assets/kotohogu/town_background_night.png'),
+      (5, 59, 'assets/kotohogu/town_background_night.png'),
+      (6, 0, 'assets/kotohogu/town_plaza_background.png'),
+    ]) {
+      await tester.pumpWidget(show(hour, minute));
+      await tester.pump();
+      final image = tester.widget<Image>(
+        find.byKey(const ValueKey('town-background')),
+      );
+      expect((image.image as AssetImage).assetName, asset);
+      for (final resident in owned) {
+        expect(find.byTooltip(resident.label), findsOneWidget);
+      }
+      expect(find.byTooltip(host.label), findsNothing);
+      expect(tester.takeException(), isNull);
+    }
+    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('park scene swaps day and night artwork in place', (tester) async {

@@ -354,13 +354,13 @@ class OyasumiScene {
   /// optional passerby. Other neighborhoods continue their ordinary routines.
   bool takesOver(TownArea area) => active && area == TownArea.plaza;
 
-  /// The park follows the night schedule even when the club is inactive.
-  /// Only the plaza event takes over its cast; park residents keep their routes.
+  /// Both outdoor backgrounds follow the night schedule independently of
+  /// club ownership and availability. Only an active club replaces the cast.
   String? background(TownArea area) {
     if (area == TownArea.park && night) {
       return 'assets/kotohogu/park_background_night.png';
     }
-    if (!takesOver(area)) return null;
+    if (area != TownArea.plaza || !night) return null;
     // The v1 remote event schema retains the legacy JPG identifier so older
     // app versions can still consume the same event data. New builds always
     // render the replacement PNG; this is a fixed mapping, not a fallback.
