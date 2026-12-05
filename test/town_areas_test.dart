@@ -71,6 +71,7 @@ void main() {
         continue;
       }
       final pixels = decoded[area]!;
+      expect(pixels, (941, 1672), reason: '${area.id} standardized canvas');
       expect(pixels.$1, area.sourceWidth,
           reason: '${area.id} background width');
       expect(pixels.$2, area.sourceHeight,
@@ -524,9 +525,20 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  test('replacement night plaza and bakery PNGs match their canvases', () {
-    expect(_imageDimensions(File('assets/kotohogu/town_background_night.png').readAsBytesSync()), (937, 1678));
-    expect(_imageDimensions(File('assets/kotohogu/bakery_background.png').readAsBytesSync()), (941, 1672));
+  test('all adopted map and facility backgrounds use 941x1672', () {
+    for (final name in [
+      'town_background.png', 'town_plaza_background.png',
+      'town_background_night.png', 'park_background.png',
+      'park_background_night.png', 'street_background.png',
+      'village_background.png', 'library_background.png',
+      'mt_background.png', 'hospital_background.png',
+      'bakery_background.png', 'community_center_background.png',
+      'community_center_2f_background.png', 'night_cafe_background.png',
+      'salon_background.jpg',
+    ]) {
+      expect(_imageDimensions(File('assets/kotohogu/$name').readAsBytesSync()),
+          (941, 1672), reason: name);
+    }
   });
 
   test('night park PNG matches its 941x1672 scene canvas', () {

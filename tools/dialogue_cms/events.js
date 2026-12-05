@@ -310,7 +310,7 @@ async function preview(){
     $('read').disabled=!data.canComplete;
     $('readResignation').disabled=!data.resignationDialogue;
     $('scene').replaceChildren();
-    $('scene').style.aspectRatio=data.active?'941/1672':'768/1376';
+    $('scene').style.aspectRatio='941/1672';
     const bg=el('img');
     bg.alt=data.active?'夜のひろば':'昼のひろば';
     bg.src=data.active?'/api/event-background':'/api/area-background?id=plaza';

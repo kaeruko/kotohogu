@@ -17,9 +17,11 @@ import 'town_areas.dart';
 const villageSalonDoor = Rect.fromLTWH(782, 728, 112, 132);
 
 /// Door beside the red parasol in the middle-right shopping-street house.
+/// Legacy 768x1376 reference coordinates, projected proportionally.
 const shoppingBakeryDoor = Rect.fromLTWH(606, 552, 65, 95);
 
-/// Tonko's 540x474 image in source coordinates of the 768x1376 plaza.
+/// Tonko's 540x474 image in legacy 768x1376 reference coordinates.
+/// The scene projects this rectangle proportionally onto the current canvas.
 const plazaMarcheRect = Rect.fromLTWH(509, 663, 214, 188);
 
 /// Fixed position immediately in front of the tea counter.
@@ -189,7 +191,7 @@ class _TownSceneState extends State<TownScene> {
       final nightBackground = widget.oyasumi?.background(widget.area);
       final (sourceWidth, sourceHeight) = switch (nightBackground) {
         null => (widget.area.sourceWidth, widget.area.sourceHeight),
-        'assets/kotohogu/town_background_night.png' => (937, 1678),
+        'assets/kotohogu/town_background_night.png' => (941, 1672),
         'assets/kotohogu/park_background_night.png' => (941, 1672),
         _ => throw StateError('Unknown night background: $nightBackground'),
       };

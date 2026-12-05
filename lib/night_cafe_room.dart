@@ -34,14 +34,14 @@ class _NightCafeRoomState extends State<NightCafeRoom>
   bool _leaving = false;
   bool _talking = false;
 
-  // Anchored to the original 941x1670 cafe artwork.
+  // Anchored to the standardized 941x1672 cafe artwork.
   static const _positions = <TownResident, Offset>{
-    TownResident.c017_barista: Offset(435, 950),
-    TownResident.c008_professor: Offset(265, 365),
-    TownResident.c020_yagi: Offset(665, 320),
-    TownResident.c050_nailist: Offset(665, 600),
-    TownResident.c043_senior_cat: Offset(265, 550),
-    TownResident.c056_kakapo: Offset(265, 740),
+    TownResident.c017_barista: Offset(435, 951.14),
+    TownResident.c008_professor: Offset(265, 365.44),
+    TownResident.c020_yagi: Offset(665, 320.38),
+    TownResident.c050_nailist: Offset(665, 600.72),
+    TownResident.c043_senior_cat: Offset(265, 550.66),
+    TownResident.c056_kakapo: Offset(265, 740.89),
   };
 
   List<TownResident> get _guests {
@@ -135,7 +135,7 @@ class _NightCafeRoomState extends State<NightCafeRoom>
             fit: BoxFit.cover,
             child: SizedBox(
               width: 941,
-              height: 1670,
+              height: 1672,
               child: Stack(
                 children: [
                   Positioned.fill(

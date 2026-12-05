@@ -7,8 +7,8 @@
       "description": "みんなが集まるまちの中心。",
       "unlockAt": 0,
       "backgroundAsset": "assets/kotohogu/town_plaza_background.png",
-      "sourceWidth": 937,
-      "sourceHeight": 1679
+      "sourceWidth": 941,
+      "sourceHeight": 1672
     },
     {
       "id": "park",
@@ -16,8 +16,8 @@
       "description": "お散歩やおしゃべりを楽しむ場所。",
       "unlockAt": 90,
       "backgroundAsset": "assets/kotohogu/park_background.png",
-      "sourceWidth": 768,
-      "sourceHeight": 1376
+      "sourceWidth": 941,
+      "sourceHeight": 1672
     },
     {
       "id": "shopping",
@@ -43,8 +43,8 @@
       "description": "本を読んだり、学んだり、静かに過ごせる場所。",
       "unlockAt": 390,
       "backgroundAsset": "assets/kotohogu/library_background.png",
-      "sourceWidth": 937,
-      "sourceHeight": 1678
+      "sourceWidth": 941,
+      "sourceHeight": 1672
     },
     {
       "id": "hospital",
