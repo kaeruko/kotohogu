@@ -98,6 +98,22 @@ void main() {
         throwsArgumentError);
   });
 
+  test('Kakapo watches the stars in the unlocked park at night', () {
+    const kakapo = TownResident.c056_kakapo;
+    final visit = TownVisit(random: ScriptedTownRandom([0]));
+    expect(TownResident.gachaPool, contains(kakapo));
+    expect(residentCurrentArea(kakapo, 89, visit: visit, night: true),
+        TownArea.plaza);
+    expect(residentCurrentArea(kakapo, 90, visit: visit), TownArea.plaza);
+    expect(areaResidents([kakapo], TownArea.park,
+        lifetimePoints: 90, visit: visit, night: true), [kakapo]);
+    expect(areaResidents([kakapo], TownArea.plaza,
+        lifetimePoints: 90, visit: visit, night: true), isEmpty);
+    expect(areaResidents([], TownArea.park,
+        lifetimePoints: 90, visit: visit, night: true), isEmpty);
+    expect(residentCurrentArea(kakapo, 90, visit: visit), TownArea.plaza);
+  });
+
   test('outdoor outing destination ignores legacy home metadata', () {
     // Outdoor homeAreaId values remain in old catalogs for compatibility,
     // but every walker can visit every opened area with equal chance.
@@ -506,6 +522,11 @@ void main() {
     expect(find.text('2 / 3'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
+  });
+
+  test('night park PNG matches its 941x1672 scene canvas', () {
+    final file = File('assets/kotohogu/park_background_night.png');
+    expect(_imageDimensions(file.readAsBytesSync()), (941, 1672));
   });
 
   test('shopping PNG uses its declared 768x1376 source dimensions', () {

@@ -353,9 +353,14 @@ class OyasumiScene {
   /// optional passerby. Other neighborhoods continue their ordinary routines.
   bool takesOver(TownArea area) => active && area == TownArea.plaza;
 
-  String? background(TownArea area) => takesOver(area)
-      ? config['background'] as String
-      : null;
+  /// The park follows the night schedule even when the club is inactive.
+  /// Only the plaza event takes over its cast; park residents keep their routes.
+  String? background(TownArea area) {
+    if (area == TownArea.park && night) {
+      return 'assets/kotohogu/park_background_night.png';
+    }
+    return takesOver(area) ? config['background'] as String : null;
+  }
 
   List<TownResident> residents(
     TownArea area,

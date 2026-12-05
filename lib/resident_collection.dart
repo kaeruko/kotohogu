@@ -155,7 +155,9 @@ enum TownResident {
   // ignore: constant_identifier_names
   c055_traveler("055_traveler", "たびじろう", "055_traveler", true, true, "緑の上着と小さなかばんが目印の、旅好きな犬。杖を手に、気になる道をゆっくり歩く。遠くに出かける日も、近くでひと休みする日も好き。旅先で見つけた景色の話を聞かせてくれる。", "plaza", archived: false),
   // ignore: constant_identifier_names
-  c043_senior_cat("043_senior_cat", "おちゃねこ", "043_senior_cat", true, true, "花柄の羽織と湯のみが目印のねこ。お茶をいれて、窓の外の景色をぼんやり眺めるのが好き。まちで会うと、このあいだ見つけた花や小鳥の話をしてくれる。", "plaza", archived: false)
+  c043_senior_cat("043_senior_cat", "おちゃねこ", "043_senior_cat", true, true, "花柄の羽織と湯のみが目印のねこ。お茶をいれて、窓の外の景色をぼんやり眺めるのが好き。まちで会うと、このあいだ見つけた花や小鳥の話をしてくれる。", "plaza", archived: false),
+  // ignore: constant_identifier_names
+  c056_kakapo("056_kakapo", "かかぽくん", "056_kakapo", true, true, "天文台で働く、夜行性のカカポ。星を観測したり、望遠鏡の手入れをしたり、観測記録をまとめたりするのがお仕事。空は飛べないけれど、木登りは得意。夜の公園で星を眺めるのが好きで、語尾に「ぽ」がつく。", "park", archived: false)
   // END CMS RESIDENTS
   ;
 

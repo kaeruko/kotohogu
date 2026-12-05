@@ -8437,6 +8437,75 @@
         "text": "着込みすぎると熱がこもって、眠りが浅くなることもあるんですよ。汗で衣服が湿ると、体が冷えやすくなることもあります。寝室を暖かくして、寒くも暑くもならないように寝具や寝間着を調節してくださいね。汗で濡れたら、乾いた寝間着に着替えましょう。"
       },
       "closing": "そうねぇ。寒いのを我慢する必要もないのね。今夜は気持ちよく眠れるように調節してみるわ。"
+    },
+    {
+      "id": "056_kakapo_001",
+      "residentId": "056_kakapo",
+      "text": "ぼく、かかぽくん。天文台でお仕事してるぽ。夜になると元気いっぱいになるぽ〜。",
+      "priority": 0,
+      "once": true,
+      "logic": "all",
+      "conditions": [],
+      "firstGreeting": true
+    },
+    {
+      "id": "056_kakapo_002",
+      "residentId": "056_kakapo",
+      "text": "星を観測するだけじゃなくて、望遠鏡のお手入れや観測記録をまとめるのもお仕事ぽ。",
+      "priority": 0,
+      "once": false,
+      "logic": "all",
+      "conditions": []
+    },
+    {
+      "id": "056_kakapo_003",
+      "residentId": "056_kakapo",
+      "text": "ぼくは空を飛べないけど、木登りは得意ぽ。星を見るのに空を飛ぶ必要はないぽ〜。",
+      "priority": 0,
+      "once": false,
+      "logic": "all",
+      "conditions": []
+    },
+    {
+      "id": "056_kakapo_004",
+      "residentId": "056_kakapo",
+      "text": "月がまぶしい夜もあるぽ。月を見たい日はうれしいけど、暗い星を探す日は月が出ていないほうが見つけやすいぽ。",
+      "priority": 0,
+      "once": false,
+      "logic": "all",
+      "conditions": []
+    },
+    {
+      "id": "056_kakapo_005",
+      "residentId": "056_kakapo",
+      "text": "曇りの日は星が見えないぽ。そんな日は観測したデータを整理してるぽ。",
+      "priority": 0,
+      "once": false,
+      "logic": "all",
+      "conditions": []
+    },
+    {
+      "id": "056_kakapo_006",
+      "residentId": "056_kakapo",
+      "text": "おやすみくんも星の観察が好きなのかぽ？",
+      "priority": 40,
+      "once": true,
+      "logic": "all",
+      "conditions": [
+        {
+          "type": "site",
+          "siteId": "town"
+        },
+        {
+          "type": "townTogether",
+          "otherResidentId": "027_daydreamer"
+        }
+      ],
+      "reply": {
+        "residentId": "027_daydreamer",
+        "text": "なんにもしないのが好きもふ〜。"
+      },
+      "closing": "じゃあ、一緒に空を眺めるぽ〜。"
     }
   ]
 }

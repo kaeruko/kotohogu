@@ -147,6 +147,7 @@ class TownVisit {
     required int lifetimePoints,
     bool marcheOpen = false,
     bool hospitalOpen = false,
+    bool night = false,
   }) {
     if (residentId.isEmpty) throw ArgumentError('Resident ID must not be empty');
     if (lifetimePoints < 0) {
@@ -164,6 +165,12 @@ class TownVisit {
     // constrain or weight random outings. Only 'salon' means indoor-only.
     TownArea.fromId(homeAreaId);
     if (!walkInTown) return null;
+    // Kakapo watches the stars in the park at night, once it is unlocked.
+    // Daytime outings retain their original random destinations.
+    if (night && residentId == TownResident.c056_kakapo.id &&
+        TownArea.park.isUnlocked(lifetimePoints)) {
+      return TownArea.park;
+    }
     // Pochakun and Pasokon-kun meet at the library once it opens.
     // Before then, they still visit ordinary unlocked neighborhoods.
     if ((residentId == TownResident.c054_tanuki.id ||
@@ -196,6 +203,7 @@ TownArea? residentCurrentArea(
   required TownVisit visit,
   bool marcheOpen = false,
   bool hospitalOpen = false,
+  bool night = false,
 }) => visit.destinationFor(
   residentId: resident.id,
   walkInTown: resident.walkInTown,
@@ -203,6 +211,7 @@ TownArea? residentCurrentArea(
   lifetimePoints: lifetimePoints,
   marcheOpen: marcheOpen,
   hospitalOpen: hospitalOpen,
+  night: night,
 );
 
 /// Allocate each owned walker to exactly one currently accessible area.
@@ -217,6 +226,7 @@ List<TownResident> areaResidents(
   bool marcheOpen = false,
   bool afterOyasumiClub = false,
   bool suspendFamilyOuting = false,
+  bool night = false,
 }) {
   final candidates = visibleTownResidents(owned, debugOverride: debugOverride);
   final familyOuting = debugOverride == null &&
@@ -232,7 +242,8 @@ List<TownResident> areaResidents(
               : residentCurrentArea(
                   resident, lifetimePoints, visit: visit,
                   marcheOpen: marcheOpen,
-                  hospitalOpen: owned.contains(TownResident.cat)) == area))
+                  hospitalOpen: owned.contains(TownResident.cat),
+                  night: night) == area))
         resident,
     if (familyOuting && area == TownArea.shopping)
       familyOutingMother,

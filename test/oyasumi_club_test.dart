@@ -779,6 +779,76 @@ void main() {
       isFalse,
     );
   });
+  test('park background follows night hours without taking over the park', () {
+    const nightAsset = 'assets/kotohogu/park_background_night.png';
+    OyasumiScene at(int hour, {bool enabled = true}) => OyasumiScene(
+      saved: const OyasumiProgress(),
+      owned: const [],
+      now: DateTime(2026, 10, 20, hour),
+      enabled: enabled,
+    );
+
+    for (final hour in [18, 23, 0, 5]) {
+      final model = at(hour);
+      expect(model.active, isFalse);
+      expect(model.background(TownArea.park), nightAsset);
+      expect(model.background(TownArea.plaza), isNull);
+      expect(model.background(TownArea.shopping), isNull);
+      expect(model.takesOver(TownArea.park), isFalse);
+      expect(model.residents(TownArea.park, [frog]), [frog]);
+    }
+    for (final hour in [6, 12, 17]) {
+      expect(at(hour).background(TownArea.park), isNull);
+    }
+    expect(at(19, enabled: false).background(TownArea.park), nightAsset);
+    final active = scene(20);
+    expect(active.background(TownArea.park), nightAsset);
+    expect(active.background(TownArea.plaza),
+        'assets/kotohogu/town_background_night.jpg');
+    expect(active.takesOver(TownArea.park), isFalse);
+  });
+
+  testWidgets('park scene swaps day and night artwork in place', (tester) async {
+    tester.view.physicalSize = const Size(430, 930);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    Widget show(int hour) => MaterialApp(
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(disableAnimations: true),
+        child: child!,
+      ),
+      home: Scaffold(
+        body: TownScene(
+          area: TownArea.park,
+          lifetimePoints: 90,
+          residents: const [],
+          oyasumi: OyasumiScene(
+            saved: const OyasumiProgress(),
+            owned: const [],
+            now: DateTime(2026, 10, 20, hour),
+          ),
+          fillViewport: true,
+        ),
+      ),
+    );
+
+    String background() => (tester.widget<Image>(
+      find.byKey(const ValueKey('town-background')),
+    ).image as AssetImage).assetName;
+
+    await tester.pumpWidget(show(17));
+    await tester.pump();
+    expect(background(), 'assets/kotohogu/park_background.png');
+    await tester.pumpWidget(show(18));
+    await tester.pump();
+    expect(background(), 'assets/kotohogu/park_background_night.png');
+    await tester.pumpWidget(show(6));
+    await tester.pump();
+    expect(background(), 'assets/kotohogu/park_background.png');
+    expect(tester.takeException(), isNull);
+  });
+
   test('exclusive cast and conversation peers use same event placement', () {
     final now = DateTime(2026, 10, 20, 19), state = scene(20);
     final rules = TownRules(
