@@ -236,6 +236,7 @@ class _TownAreaNavigatorState extends State<TownAreaNavigator> {
                 afterOyasumiClub: widget.afterOyasumiClub,
                 suspendFamilyOuting:
                     widget.timedEvents?.nailistOyasumiAfterWork ?? false,
+                night: widget.oyasumi?.night ?? false,
               ),
               onResident: widget.onResident,
             ),

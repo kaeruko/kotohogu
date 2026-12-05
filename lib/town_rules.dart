@@ -41,6 +41,7 @@ class TownRules {
       marcheOpen: marcheOpen,
       afterOyasumiClub: progress.oyasumi.completed >= 3,
       suspendFamilyOuting: timedEvents?.nailistOyasumiAfterWork ?? false,
+      night: oyasumi?.night ?? false,
     );
     final scripted = oyasumi?.residents(area, ordinary) ?? ordinary;
     return timedEvents?.residents(area, scripted,

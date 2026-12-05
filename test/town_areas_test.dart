@@ -98,6 +98,22 @@ void main() {
         throwsArgumentError);
   });
 
+  test('Kakapo watches the stars in the unlocked park at night', () {
+    const kakapo = TownResident.c056_kakapo;
+    final visit = TownVisit(random: ScriptedTownRandom([0]));
+    expect(TownResident.gachaPool, contains(kakapo));
+    expect(residentCurrentArea(kakapo, 89, visit: visit, night: true),
+        TownArea.plaza);
+    expect(residentCurrentArea(kakapo, 90, visit: visit), TownArea.plaza);
+    expect(areaResidents([kakapo], TownArea.park,
+        lifetimePoints: 90, visit: visit, night: true), [kakapo]);
+    expect(areaResidents([kakapo], TownArea.plaza,
+        lifetimePoints: 90, visit: visit, night: true), isEmpty);
+    expect(areaResidents([], TownArea.park,
+        lifetimePoints: 90, visit: visit, night: true), isEmpty);
+    expect(residentCurrentArea(kakapo, 90, visit: visit), TownArea.plaza);
+  });
+
   test('outdoor outing destination ignores legacy home metadata', () {
     // Outdoor homeAreaId values remain in old catalogs for compatibility,
     // but every walker can visit every opened area with equal chance.

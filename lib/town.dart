@@ -231,6 +231,7 @@ class _TownSceneState extends State<TownScene> {
       marcheOpen: widget.marcheOpen,
       afterOyasumiClub: widget.afterOyasumiClub,
       suspendFamilyOuting: widget.timedEvents?.nailistOyasumiAfterWork ?? false,
+      night: widget.oyasumi?.night ?? false,
     );
     final scripted = widget.oyasumi?.residents(widget.area, ordinaryResidents) ?? ordinaryResidents;
     final clubTakesOver = widget.oyasumi?.takesOver(widget.area) ?? false;
