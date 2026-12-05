@@ -64,7 +64,7 @@ CMS の「💬 セリフ管理」では、会話の種類別に絞り込み、�
 
 ### 編集するとき
 
-- 名前・スプライト・美容室所属：`assets/characters/characters.json`（CMSを使う）。一般住民の居住エリア編集UIは撤去。`homeAreaId` は旧カタログ／Dartの互換性のため保持し、`salon` だけを屋内所属の識別に使う。屋外出現先は開放済みエリアからランダムに決まる。
+- 名前・スプライト・美容室所属：`assets/characters/characters.json`（CMSを使う）。一般住民の居住エリア編集UIは撤去。`homeAreaId` は旧カタログ／Dartの互換性のため保持し、`salon` だけを屋内所属の識別に使う。屋外出現先は開放済みの一般エリアからランダムに決まる（図書館は専用の出現ルール）。
 - エリア名・説明・開放しきい値：`assets/town/areas.json`（CMSを使う）。保存時に `lib/town_areas.dart` のエリアenum定義を同期する。ID・順番・背景パスと画像寸法はCMSでは編集不可。
 - 会話文・既読条件・掛け合い：`assets/dialogues/dialogues.json`（CMSを使う）。
 - 施設開放トリガー（とんこ）：`lib/marche.dart`。開放条件を変えるなら物語IDの参照先も合わせてテストする。
@@ -95,7 +95,7 @@ CMS の `oyasumiClub` 条件 `{"type":"oyasumiClub","completed":false}` をカ�
 
 ## 図書館エリアとぽちゃくん
 
-`assets/kotohogu/library_background.png` を背景に、のんびり里の次に「ことほぎ図書館」（TownArea.library）を追加。累積390ことほぎで開放。図書館の追加は `assets/town/areas.json` と CMS生成 `lib/town_areas.dart` を同期する。ぽちゃくん（054_tanuki）とパソコンくん（020_yagi）は図書館が開くまではほかの住民と同じく屋外エリアにお出かけし、開放後は図書館に固定配置。ふたりの図書館での掛け合いは、累計390ことほぎ以上かつ同じエリアにいるときだけ抽選対象になる。ふたりの `homeAreaId=library` はデバッグ表示のためにも保持し、図書館以外の一般住民のランダム配置は変更しない。町の左右矢印、スワイプ、開放ページ数、CMSエリア編集と配置プレビューの対象にもなる。ストア反映にはFlutterアプリの再ビルドが必要。
+`assets/kotohogu/library_background.png` を背景に、のんびり里の次に「ことほぎ図書館」（TownArea.library）を追加。累積390ことほぎで開放。図書館の追加は `assets/town/areas.json` と CMS生成 `lib/town_areas.dart` を同期する。ぽちゃくん（054_tanuki）とパソコンくん（020_yagi）は図書館が開くまではほかの住民と同じく屋外エリアにお出かけし、開放後は図書館に固定配置。ふたりの図書館での掛け合いは、累計390ことほぎ以上かつ同じエリアにいるときだけ抽選対象になる。図書館の通常表示はこのふたりと、既存の掛け合いを残すためランダムに立ち寄るおやすみくん（027_daydreamer）に限定する。ほかの住民・配信住民は図書館を除く開放済みの一般エリアにお出かけする。ふたりの `homeAreaId=library` はデバッグ表示のためにも保持する。町の左右矢印、スワイプ、開放ページ数、CMSエリア編集と配置プレビューの対象にもなる。ストア反映にはFlutterアプリの再ビルドが必要。
 
 ## びょういんの患者さん
 

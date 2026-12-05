@@ -117,7 +117,7 @@ void main() {
 
   test('outdoor outing destination ignores legacy home metadata', () {
     // Outdoor homeAreaId values remain in old catalogs for compatibility,
-    // but every walker can visit every opened area with equal chance.
+    // but ordinary walkers draw from the eligible opened areas.
     for (final legacy in ['plaza', 'park', 'shopping', 'village', 'library']) {
       final rng = ScriptedTownRandom([2]);
       final visit = TownVisit(random: rng);
@@ -161,6 +161,43 @@ void main() {
       residentId: tanuki.id, walkInTown: false, homeAreaId: 'library',
       lifetimePoints: 390,
     ), isNull);
+  });
+
+  test('library is reserved for its regulars and an occasional Oyasumi visit', () {
+    const regulars = [TownResident.c054_tanuki, TownResident.c020_yagi];
+    const oyasumi = TownResident.c027_daydreamer;
+    final otherWalkers = visibleTownResidents(TownResident.values)
+        .where((resident) => !regulars.contains(resident) && resident != oyasumi)
+        .toList();
+    final visit = TownVisit(
+      random: ScriptedTownRandom([
+        4, // Oyasumi-kun may visit the library.
+        for (var i = 0; i < otherWalkers.length; i++) i % 4,
+      ]),
+      familyOutingOverride: false,
+    );
+    expect(residentCurrentArea(oyasumi, 390, visit: visit), TownArea.library);
+    final owned = [...regulars, oyasumi, ...otherWalkers];
+    final library = areaResidents(owned, TownArea.library,
+        lifetimePoints: 390, visit: visit);
+    expect(library.toSet(), {...regulars, oyasumi});
+    expect(library.length, 3);
+    expect(areaResidents(owned, TownArea.library,
+        lifetimePoints: 390, visit: visit), library);
+    final ordinary = [
+      for (final area in TownArea.values.where((a) => a != TownArea.library))
+        ...areaResidents(owned, area, lifetimePoints: 390, visit: visit),
+    ];
+    expect(ordinary.toSet(), {...otherWalkers, TownResident.c030_pig_nurse});
+    expect(ordinary.length, otherWalkers.length + 1);
+
+    final quiet = TownVisit(random: ScriptedTownRandom([0]));
+    expect(areaResidents([...regulars, oyasumi], TownArea.library,
+        lifetimePoints: 390, visit: quiet), regulars);
+    final remote = TownVisit(random: ScriptedTownRandom([3]));
+    expect(remote.destinationFor(residentId: 'remote_test',
+        walkInTown: true, homeAreaId: 'library', lifetimePoints: 390),
+        TownArea.village);
   });
 
   test('Pasokon-kun joins Pochakun at the unlocked library', () {

@@ -57,7 +57,7 @@ const familyOutingMother = TownResident.c051_dog_aunt;
 const familyOutingDaughter = TownResident.c050_nailist;
 
 /// One in-memory outing, shared by rendering and conversation conditions.
-/// Each walker draws once from the actually unlocked areas. New walkers can
+/// Each walker draws once from eligible unlocked areas. New walkers can
 /// join without redrawing existing destinations. Re-entering town creates a
 /// new visit; area navigation, rebuilds and conversations keep this instance.
 class TownVisit {
@@ -185,8 +185,13 @@ class TownVisit {
       return TownArea.plaza;
     }
     final destination = _destinations.putIfAbsent(residentId, () {
-      final unlocked = unlockedTownAreas(lifetimePoints);
-      if (unlocked.isEmpty) throw StateError('No unlocked town area');
+      // Keep the library quiet: its regulars are fixed above, and only
+      // Oyasumi-kun may drop in for his existing conversation with Pochakun.
+      final unlocked = unlockedTownAreas(lifetimePoints)
+          .where((area) => area != TownArea.library ||
+              residentId == TownResident.c027_daydreamer.id)
+          .toList();
+      if (unlocked.isEmpty) throw StateError('No eligible unlocked town area');
       return unlocked[_random.nextInt(unlocked.length)];
     });
     if (!destination.isUnlocked(lifetimePoints)) {
