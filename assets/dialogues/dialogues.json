@@ -7278,6 +7278,141 @@
       ]
     },
     {
+      "id": "003_penguin_012",
+      "residentId": "003_penguin",
+      "text": "このまちはね、昔は畑と雑木林が広がっていたんだって。今の景色からは、ちょっと想像しにくいよね！",
+      "priority": 10,
+      "once": false,
+      "logic": "all",
+      "conditions": []
+    },
+    {
+      "id": "003_penguin_013",
+      "residentId": "003_penguin",
+      "text": "学びに来る若者たちが増えて、本屋さんや喫茶店が少しずつできたんだって。まちにも歴史があるんだね。",
+      "priority": 10,
+      "once": false,
+      "logic": "all",
+      "conditions": []
+    },
+    {
+      "id": "003_penguin_014",
+      "residentId": "003_penguin",
+      "text": "古い建物を見かけたら、ちょっと立ち止まってみてね。昔の住民たちも、同じ景色を眺めていたのかも！",
+      "priority": 10,
+      "once": false,
+      "logic": "all",
+      "conditions": []
+    },
+    {
+      "id": "003_penguin_015",
+      "residentId": "003_penguin",
+      "text": "このまちには、小さなお店がいくつもあるんだよ。店先を眺めて歩くだけでも楽しいんだ！",
+      "priority": 10,
+      "once": false,
+      "logic": "all",
+      "conditions": []
+    },
+    {
+      "id": "003_penguin_016",
+      "residentId": "003_penguin",
+      "text": "お店の人とおしゃべりしていると、まちの昔の話を教えてもらえることがあるんだ。ぼくの大切な情報源だよ！",
+      "priority": 10,
+      "once": false,
+      "logic": "all",
+      "conditions": []
+    },
+    {
+      "id": "003_penguin_017",
+      "residentId": "003_penguin",
+      "text": "商店街に灯りがともるころ、いつもの通りがちょっと特別に見えるんだ。ぼくはあの時間が好きだなぁ。",
+      "priority": 10,
+      "once": false,
+      "logic": "all",
+      "conditions": []
+    },
+    {
+      "id": "003_penguin_018",
+      "residentId": "003_penguin",
+      "text": "のんびり里には湧き水があるんだよ。昔から水を大切にしながら、お米を育ててきたんだって。",
+      "priority": 10,
+      "once": false,
+      "logic": "all",
+      "conditions": []
+    },
+    {
+      "id": "003_penguin_019",
+      "residentId": "003_penguin",
+      "text": "商店街から少し歩くだけで、田んぼや雑木林のある景色に変わるんだ。このまちのおもしろいところだよ！",
+      "priority": 10,
+      "once": false,
+      "logic": "all",
+      "conditions": []
+    },
+    {
+      "id": "003_penguin_020",
+      "residentId": "003_penguin",
+      "text": "田んぼに水が張られる季節には、空が水面に映るんだよ。ぼく、つい足を止めて見入っちゃうんだ。",
+      "priority": 10,
+      "once": false,
+      "logic": "all",
+      "conditions": []
+    },
+    {
+      "id": "003_penguin_021",
+      "residentId": "003_penguin",
+      "text": "夏の夜の里山では、カエルの声が聞こえるよ。あれ？ かえるくんも混ざってたりして！",
+      "priority": 10,
+      "once": false,
+      "logic": "all",
+      "conditions": []
+    },
+    {
+      "id": "003_penguin_022",
+      "residentId": "003_penguin",
+      "text": "このまちの景色は、住民のみんなが少しずつ守ってきたものなんだって。ぼくも大切にしたいな。",
+      "priority": 10,
+      "once": false,
+      "logic": "all",
+      "conditions": []
+    },
+    {
+      "id": "003_penguin_023",
+      "residentId": "003_penguin",
+      "text": "便利なまちにすることと、昔からの景色を残すこと。どっちも大切だから、みんなで考えているんだよ。",
+      "priority": 10,
+      "once": false,
+      "logic": "all",
+      "conditions": []
+    },
+    {
+      "id": "003_penguin_024",
+      "residentId": "003_penguin",
+      "text": "まちのことを話し合う集まりもあるんだよ。住民によって意見が違うから、聞いているといろんな発見があるんだ！",
+      "priority": 10,
+      "once": false,
+      "logic": "all",
+      "conditions": []
+    },
+    {
+      "id": "003_penguin_025",
+      "residentId": "003_penguin",
+      "text": "春には桜、秋にはイチョウ。並木道を歩くと、同じまちなのに季節ごとに違う景色が見られるよ。",
+      "priority": 10,
+      "once": false,
+      "logic": "all",
+      "conditions": []
+    },
+    {
+      "id": "003_penguin_026",
+      "residentId": "003_penguin",
+      "text": "昔からあるお店と新しいお店が並んでいるのも、このまちの好きなところなんだ。どちらにも、それぞれの物語があるんだよ。",
+      "priority": 10,
+      "once": false,
+      "logic": "all",
+      "conditions": []
+    },
+    {
       "id": "024_nurse_001",
       "residentId": "024_nurse",
       "text": "こんにちは、ことほぎのまちのナースです。忙しい毎日のなかでも、ご自分の体を大切にしてくださいね。",
