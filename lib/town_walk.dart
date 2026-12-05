@@ -172,7 +172,9 @@ TownWalkRoute boundedTownWalkRoute(
   // A favorite spot is eligible only if its complete route is permitted.
   final favorite = areaId == 'park' ? parkResidentRoutes[residentId] : null;
   if (favorite != null &&
-      _loopFits(areaId, favorite, footOffsetX, footOffsetY)) return favorite;
+      _loopFits(areaId, favorite, footOffsetX, footOffsetY)) {
+    return favorite;
+  }
   final key = (areaId, footOffsetX, footOffsetY);
   if (_regionRouteCache.length >= 32 && !_regionRouteCache.containsKey(key)) {
     _regionRouteCache.clear();

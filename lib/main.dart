@@ -680,7 +680,9 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
         !inCommunityCenter && !inNightCafe) {
       final catalog = await _dialoguesFuture;
       if (!mounted || controller.busy || controller.failure != null ||
-          controller.progress == null) return;
+          controller.progress == null) {
+        return;
+      }
       final progress = controller.progress!;
       final now = controller.clock();
       await showDialog<void>(
