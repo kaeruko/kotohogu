@@ -25,7 +25,7 @@ class FacilityScaleTests(unittest.TestCase):
         self.assertEqual(hospital["owner"], "004_neko")
         self.assertEqual(hospital["spriteSize"], 125)
         self.assertEqual([p["residentId"] for p in hospital["placements"]],
-                         ["004_neko", "024_nurse", "007_hitsuji", "043_senior_cat", "055_traveler"])
+                         ["004_neko", "024_nurse", "007_hitsuji", "043_senior_cat", "055_traveler", "030_pig_nurse"])
         self.assertLess(hospital["placements"][0]["x"] + hospital["spriteSize"],
                         hospital["placements"][1]["x"])
         for room in (salon, bakery, center, hospital):

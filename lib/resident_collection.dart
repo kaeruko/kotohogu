@@ -161,7 +161,9 @@ enum TownResident {
   // ignore: constant_identifier_names
   c017_barista("017_barista", "バリスタ", "017_barista", true, false, "夜だけ開く喫茶店を営むシカ。お客さんがそれぞれのペースで過ごせるように、静かに迎える。コーヒーやお茶をいれるのが好きで、夜にはカフェインの入っていない飲み物も用意している。", "shopping", archived: false),
   // ignore: constant_identifier_names
-  c008_professor("008_professor", "なんでもはかせ", "008_professor", true, true, "本と眼鏡が目印のフクロウの博士。専門をひとつに絞らず、身近な疑問から研究論文まで何でも調べるのが大好き。知らないことに出会うとうれしくなる。夜カフェの常連で、パソコンくんと話が弾む。", "shopping", archived: false)
+  c008_professor("008_professor", "なんでもはかせ", "008_professor", true, true, "本と眼鏡が目印のフクロウの博士。専門をひとつに絞らず、身近な疑問から研究論文まで何でも調べるのが大好き。知らないことに出会うとうれしくなる。夜カフェの常連で、パソコンくんと話が弾む。", "shopping", archived: false),
+  // ignore: constant_identifier_names
+  c030_pig_nurse("030_pig_nurse", "しんじんさん", "030_pig_nurse", true, false, "びょういんで働くぶたの新人看護師さん。検査の痛みや準備の大変さに寄り添い、結果にかかわらず自分の体を大切にするために行動したことをねぎらう。検査結果を聞き出すことはせず、頑張った人に拍手を送る。", "shopping", archived: false)
   // END CMS RESIDENTS
   ;
 

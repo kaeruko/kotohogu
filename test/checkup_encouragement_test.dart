@@ -1,0 +1,52 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:future_lift/checkup_encouragement.dart';
+import 'package:future_lift/dialogue_engine.dart';
+import 'package:future_lift/resident_collection.dart';
+
+void main() {
+  test('every checkup and the common encouragement exist in the catalog', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final catalog = await DialogueCatalog.load();
+    for (final id in [...checkupOptions.values, checkupClosingId]) {
+      final line = catalog.entries.singleWhere((entry) => entry.id == id);
+      expect(line.residentId, TownResident.c030_pig_nurse.id);
+      expect(line.priority, -1000);
+      expect(line.once, isFalse);
+      expect(line.conditions, isEmpty);
+    }
+  });
+
+  testWidgets('choosing a checkup gives specific praise and a common message',
+      (tester) async {
+    final requested = <String>[];
+    await tester.pumpWidget(MaterialApp(
+      home: Builder(builder: (context) => Scaffold(
+        body: TextButton(
+          onPressed: () => showDialog<void>(
+            context: context,
+            builder: (_) => CheckupEncouragementDialog(textFor: (id) {
+              requested.add(id);
+              return id == checkupClosingId ? 'ほんとうにえらい！' : '下剤、大変だったね！';
+            }),
+          ),
+          child: const Text('話す'),
+        ),
+      )),
+    ));
+    await tester.tap(find.text('話す'));
+    await tester.pumpAndSettle();
+    expect(find.text('最近、何か検査を受けたの？'), findsOneWidget);
+    await tester.tap(find.text('大腸カメラ'));
+    await tester.pumpAndSettle();
+    expect(find.text('下剤、大変だったね！'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('dialogue-next-button')));
+    await tester.pumpAndSettle();
+    expect(find.text('ほんとうにえらい！'), findsOneWidget);
+    expect(find.byKey(const ValueKey('clap-030_pig_nurse')), findsOneWidget);
+    expect(requested.toSet(), {checkupOptions['大腸カメラ'], checkupClosingId});
+    await tester.tap(find.byKey(const ValueKey('dialogue-next-button')));
+    await tester.pumpAndSettle();
+    expect(find.byType(CheckupEncouragementDialog), findsNothing);
+  });
+}

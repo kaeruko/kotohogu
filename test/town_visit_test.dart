@@ -24,8 +24,8 @@ void main() {
               lifetimePoints: points, visit: visit),
       };
       final appeared = placements.values.expand((r) => r).toList();
-      expect(appeared.toSet(), walkers.toSet());
-      expect(appeared.length, walkers.length);
+      expect(appeared.toSet(), {...walkers, TownResident.c030_pig_nurse});
+      expect(appeared.length, walkers.length + 1);
       expect(random.calls, walkers.length - 5,
           reason: 'Clinic staff and three patients use fixed clinic positions');
       for (final area in TownArea.values) {

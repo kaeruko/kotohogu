@@ -407,6 +407,17 @@
       "inGacha": true,
       "walkInTown": true,
       "homeAreaId": "shopping"
+    },
+    {
+      "key": "c030_pig_nurse",
+      "id": "030_pig_nurse",
+      "label": "しんじんさん",
+      "profile": "びょういんで働くぶたの新人看護師さん。検査の痛みや準備の大変さに寄り添い、結果にかかわらず自分の体を大切にするために行動したことをねぎらう。検査結果を聞き出すことはせず、頑張った人に拍手を送る。",
+      "artFolder": "030_pig_nurse",
+      "nextDialogueNumber": 13,
+      "inGacha": true,
+      "walkInTown": false,
+      "homeAreaId": "shopping"
     }
   ]
 }

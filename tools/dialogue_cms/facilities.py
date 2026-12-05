@@ -44,9 +44,9 @@ def validate(doc):
                 raise ValueError('キャラ全体が背景内に収まる位置にしてください')
         if room['owner'] not in ids: raise ValueError('開放条件の店主は配置から外せません')
         # Keep the clinic's configured staff and patients aligned with the
-        # town outing preview. Each resident remains ownership-gated.
-        if room['id']=='hospital' and [p['residentId'] for p in rows] != ['004_neko','024_nurse','007_hitsuji','043_senior_cat','055_traveler']:
-            raise ValueError('診療所の配置はスタッフ2人と患者さん3人に固定されています')
+        # town outing preview. The new nurse is always present once open.
+        if room['id']=='hospital' and [p['residentId'] for p in rows] != ['004_neko','024_nurse','007_hitsuji','043_senior_cat','055_traveler','030_pig_nurse']:
+            raise ValueError('診療所の配置はスタッフ3人と患者さん3人に固定されています')
     return doc
 
 def load():
