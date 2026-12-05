@@ -1,5 +1,21 @@
 # コトホグ（Kotohogu）
 
+## Androidエミュレーターのタイムゾーンを日本にする
+
+通常は `scripts/run_android.ps1` が自動で設定・検証するため、手動操作は不要です。タイムゾーンだけを手動で確認・変更したい場合は以下を使います。
+
+~~~powershell
+adb devices
+adb shell settings put global auto_time_zone 0
+adb shell cmd alarm set-timezone Asia/Tokyo
+adb shell getprop persist.sys.timezone
+adb shell date
+~~~
+
+`Asia/Tokyo` と `JST` または `+0900` が表示されれば設定完了です。時刻の自動同期は無効にする必要はありません。
+
+`adb shell date` は端末に見えている日時の**確認**です（時刻そのものを変更するコマンドではありません）。複数デバイスが接続されている場合は、`adb -s デバイスID shell ...` の形式で対象を明示してください。
+
 > 今日できたことを、まちのみんなと「ことほぐ」。
 
 **コトホグ**は、日々のセルフケアや人とのつながり、小さな挑戦を、動物たちが暮らすまちで祝うアプリです。
@@ -118,19 +134,6 @@ python tools/dialogue_cms/server.py
 
 - CMS画面：http://127.0.0.1:8765
 - APIカタログ：http://127.0.0.1:8765/api/runtime/catalog
-
-### Androidエミュレーターのタイムゾーンを日本にする
-
-通常は上記の `scripts/run_android.ps1` が自動で設定・検証するため、手動操作は不要です。タイムゾーンだけを手動で確認・変更したい場合は以下を使います。
-
-~~~powershell
-adb devices
-adb shell settings put global auto_time_zone 0
-adb shell cmd alarm set-timezone Asia/Tokyo
-adb shell date
-~~~
-
-`adb shell date` は端末に見えている日時の**確認**です（時刻そのものを変更するコマンドではありません）。複数デバイスが接続されている場合は、`adb -s デバイスID shell ...` の形式で対象を明示してください。
 
 ### Androidの署名済みAABを作成（Google Play向け）
 
