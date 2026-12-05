@@ -27,6 +27,16 @@ const plazaMarcheRect = Rect.fromLTWH(509, 663, 214, 188);
 /// Fixed position immediately in front of the tea counter.
 const plazaMarcheStaffRoute = TownWalkRoute(.61, .59, stay: true);
 
+/// Additional visual scale per neighborhood, independent of walking geometry.
+double _townAreaResidentScale(TownArea area) => switch (area) {
+  TownArea.plaza => 1.18,
+  TownArea.park => 1.25,
+  TownArea.shopping => 1.10,
+  TownArea.village => 1.12,
+  TownArea.library => 1.08,
+  TownArea.hospital => 1.10,
+};
+
 /// Scale by a resident's fixed walking slot, so vertical motion does not
 /// cause the sprite to pop between sizes. Foot positions stay unchanged.
 double _townResidentScale(double homeY) {
@@ -525,7 +535,7 @@ class _TownSceneState extends State<TownScene> {
           widget.residents, widget.lifetimePoints,
           afterOyasumiClub: widget.afterOyasumiClub,
           suspended: widget.timedEvents?.nailistOyasumiAfterWork ?? false);
-    // The CMS is the single source of sprite size and top-left coordinates
+    // The CMS is the single source of base sprite size and top-left coordinates
     // for the clinic. An unknown staff member must fail instead of silently
     // falling back to a random town position.
     final clinicPlacement = widget.area == TownArea.hospital
@@ -587,16 +597,17 @@ class _TownSceneState extends State<TownScene> {
     // Keep the original bottom-center of the walking sprite as its foot
     // anchor while increasing visual size and its matching tap target.
     final clinicWidthScale = width / (widget.area.sourceWidth ?? width);
-    final scaledSize = clinicPlacement == null
+    final baseVisualSize = clinicPlacement == null
         ? size * _townResidentScale(origin.$2)
         : clinicPlacement.size * clinicWidthScale;
+    final scaledSize = baseVisualSize * _townAreaResidentScale(widget.area);
     final footX = clinicPlacement == null
         ? width * pose.x + size / 2
         : (clinicPlacement.x + clinicPlacement.size / 2) * clinicWidthScale;
     final footY = clinicPlacement == null
         ? height * pose.y + size
         : clinicPlacement.y *
-                height / (widget.area.sourceHeight ?? height) + scaledSize;
+                height / (widget.area.sourceHeight ?? height) + baseVisualSize;
     final sprite = Image.asset(
       asset,
       key: isShopkeeper
@@ -696,7 +707,8 @@ class _TownSceneState extends State<TownScene> {
         ? 'walk_${pose.direction!.name}_0${pose.frame + 1}.png'
         : 'idle_front_01.png';
     final uri = remoteSpriteUri(baseUri, resident, filename);
-    final scale = size * _townResidentScale(origin.$2);
+    final scale = size * _townResidentScale(origin.$2) *
+        _townAreaResidentScale(widget.area);
     final footX = width * pose.x + size / 2;
     final footY = height * pose.y + size;
     final sprite = Image.network(

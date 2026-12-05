@@ -535,13 +535,13 @@ void main() {
     expect(dims, (941, 1672));
   });
 
-  testWidgets('shopping and plaza sprites use matching source-size scale',
+  testWidgets('shopping and plaza sprites scale with their own source canvas',
       (tester) async {
     tester.view.physicalSize = const Size(390, 700);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
-    Future<double> spriteWidth(TownArea area) async {
+    Future<void> checkSpriteWidth(TownArea area) async {
       await tester.pumpWidget(MaterialApp(
         home: Scaffold(
           body: MediaQuery(
@@ -562,13 +562,14 @@ void main() {
       final sprite = find.byKey(const ValueKey('resident-sprite-0'));
       expect(sprite, findsOneWidget);
       expect(tester.takeException(), isNull);
-      return tester.getRect(sprite).width;
+      final image = tester.widget<Image>(sprite);
+      final canvas = tester.getRect(find.byKey(const ValueKey('town-background')));
+      expect(tester.getRect(sprite).width,
+          closeTo(image.width! * canvas.width / area.sourceWidth!, .01));
     }
 
-    final plazaWidth = await spriteWidth(TownArea.plaza);
-    final shoppingWidth = await spriteWidth(TownArea.shopping);
-    expect(shoppingWidth, closeTo(plazaWidth, 1.0),
-        reason: 'street background is wider but walkers should not shrink');
+    await checkSpriteWidth(TownArea.plaza);
+    await checkSpriteWidth(TownArea.shopping);
     await tester.pumpWidget(const SizedBox());
   });
 

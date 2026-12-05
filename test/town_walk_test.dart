@@ -558,7 +558,7 @@ void main() {
           footOffsetY: originalSize / townRect.height);
       final origin = (route.x, route.y);
       final expectedScale = route.y < .55 ? 1.2 : route.y < .72 ? 1.4 : 1.5;
-      expect(image.width, closeTo(originalSize * expectedScale, .01));
+      expect(image.width, closeTo(originalSize * expectedScale * 1.10, .01));
       expect(image.height, closeTo(image.width!, .01));
       // The old sprite's bottom-center is the fixed anchor, regardless
       // of its new visual size.
@@ -607,6 +607,8 @@ void main() {
           footOffsetY: size / rect.height);
       final sprite = tester.getRect(find.byKey(
           ValueKey('resident-sprite-$index')));
+      final depthScale = route.y < .55 ? 1.2 : route.y < .72 ? 1.4 : 1.5;
+      expect(sprite.width, closeTo(size * depthScale * 1.25, .01));
       expect(sprite.center.dx, closeTo(
           rect.left + rect.width * route.x + size / 2, .01));
       expect(sprite.bottom, closeTo(
@@ -646,8 +648,8 @@ void main() {
           (area.sourceWidth!.toDouble() * .14).clamp(22.0, 76.0).toDouble();
       final sprite = tester.widget<Image>(
           find.byKey(const ValueKey('resident-sprite-0')));
-      // Clinic staff use their exact CMS size; outdoor sprites keep the
-      // depth-based town scale.
+      // Clinic staff use their CMS base size; outdoor sprites keep the
+      // depth-based town scale. Both receive the area multiplier.
       final double expectedSize;
       if (area == TownArea.hospital) {
         expectedSize = facilityPlacement('hospital', active.first.id).size;
@@ -657,7 +659,15 @@ void main() {
             footOffsetY: base / area.sourceHeight!);
         expectedSize = base * (route.y < .55 ? 1.2 : route.y < .72 ? 1.4 : 1.5);
       }
-      expect(sprite.width, closeTo(expectedSize, .01),
+      final multiplier = switch (area) {
+        TownArea.plaza => 1.18,
+        TownArea.park => 1.25,
+        TownArea.shopping => 1.10,
+        TownArea.village => 1.12,
+        TownArea.library => 1.08,
+        TownArea.hospital => 1.10,
+      };
+      expect(sprite.width, closeTo(expectedSize * multiplier, .01),
           reason: 'area: ${area.id}');
       expect(tester.takeException(), isNull);
     }

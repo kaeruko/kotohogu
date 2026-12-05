@@ -127,10 +127,10 @@ void main() {
     expect(nurse, findsOneWidget);
     expect(tester.widget<Image>(
         find.byKey(const ValueKey('resident-sprite-0'))).width,
-        facilityPlacement('hospital', TownResident.cat.id).size);
+        closeTo(facilityPlacement('hospital', TownResident.cat.id).size * 1.10, .01));
     expect(tester.widget<Image>(
         find.byKey(const ValueKey('resident-sprite-1'))).width,
-        facilityPlacement('hospital', TownResident.c024_nurse.id).size);
+        closeTo(facilityPlacement('hospital', TownResident.c024_nurse.id).size * 1.10, .01));
     expect(tester.getRect(doctor).center.dx,
         lessThan(tester.getRect(nurse).center.dx));
     expect(tester.getRect(doctor).bottom,
