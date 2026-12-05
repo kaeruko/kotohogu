@@ -11,7 +11,14 @@ const checkupOptions = <String, String>{
   'マンモグラフィ': '030_pig_nurse_007',
   'その他の検査': '030_pig_nurse_011',
 };
-const checkupClosingId = '030_pig_nurse_012';
+const checkupClosingIds = <String, String>{
+  '030_pig_nurse_002': '030_pig_nurse_013',
+  '030_pig_nurse_003': '030_pig_nurse_014',
+  '030_pig_nurse_005': '030_pig_nurse_015',
+  '030_pig_nurse_006': '030_pig_nurse_016',
+  '030_pig_nurse_007': '030_pig_nurse_017',
+  '030_pig_nurse_011': '030_pig_nurse_018',
+};
 
 /// A private, ephemeral conversation: neither the selection nor any medical
 /// result is written to progress, history, analytics or remote content.
@@ -45,7 +52,7 @@ class _CheckupEncouragementDialogState
           ConversationTurn(
             label: _nurse.label,
             avatar: const TownResidentAvatar(resident: _nurse, size: 48),
-            text: widget.textFor(checkupClosingId),
+            text: widget.textFor(checkupClosingIds[selectedId]!),
           ),
         ],
       );

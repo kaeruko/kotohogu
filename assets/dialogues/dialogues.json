@@ -8782,6 +8782,60 @@
       "once": false,
       "logic": "all",
       "conditions": []
+    },
+    {
+      "id": "030_pig_nurse_013",
+      "residentId": "030_pig_nurse",
+      "text": "もしポリープが見つかって、悪いものじゃないかと心配しているなら、検査結果を待つのもつらいわよねぇ。まだわからないことまで、全部悪いほうに考えなくてもいいのよ。",
+      "priority": -1000,
+      "once": false,
+      "logic": "all",
+      "conditions": []
+    },
+    {
+      "id": "030_pig_nurse_014",
+      "residentId": "030_pig_nurse",
+      "text": "胃炎や潰瘍が見つかったり、ピロリ菌の感染が疑われたりすることもあるわね。お薬で治療できるものもあるのよ。これからどうするか、先生とひとつずつ考えていきましょうね。",
+      "priority": -1000,
+      "once": false,
+      "logic": "all",
+      "conditions": []
+    },
+    {
+      "id": "030_pig_nurse_015",
+      "residentId": "030_pig_nurse",
+      "text": "もし異形成って言われたら、怖いわよねぇ。でも、異形成が必ずがんになるわけではないのよ。軽度なら自然に元に戻ることもあるの。必要な検査は受けながら、今からいちばん悪いことばかり考えなくてもいいのよ。",
+      "priority": -1000,
+      "once": false,
+      "logic": "all",
+      "conditions": []
+    },
+    {
+      "id": "030_pig_nurse_016",
+      "residentId": "030_pig_nurse",
+      "text": "子宮内膜増殖症なんて、聞き慣れない名前を聞いて不安になることもあるわよね。状態によって治療の方法も違うのよ。先のことは、先生とひとつずつ考えていけばいいのよ。",
+      "priority": -1000,
+      "once": false,
+      "logic": "all",
+      "conditions": []
+    },
+    {
+      "id": "030_pig_nurse_017",
+      "residentId": "030_pig_nurse",
+      "text": "石灰化やしこりが見つかっても、良性のものもあるのよ。精密検査と言われただけで、がんと決まったわけじゃないからね。必要な検査を受けて、結果がわかるまでは少しでも穏やかに過ごせるといいわねぇ。",
+      "priority": -1000,
+      "once": false,
+      "logic": "all",
+      "conditions": []
+    },
+    {
+      "id": "030_pig_nurse_018",
+      "residentId": "030_pig_nurse",
+      "text": "心配なことが見つかったとしても、今日、これからのことを全部考えなくてもいいのよ。怖くなったら、またわたしのところにいらっしゃいね。",
+      "priority": -1000,
+      "once": false,
+      "logic": "all",
+      "conditions": []
     }
   ]
 }
