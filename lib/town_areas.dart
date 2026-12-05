@@ -185,11 +185,12 @@ class TownVisit {
       return TownArea.plaza;
     }
     final destination = _destinations.putIfAbsent(residentId, () {
-      // Keep the library quiet: its regulars are fixed above, and only
-      // Oyasumi-kun may drop in for his existing conversation with Pochakun.
+      // Keep the library quiet: its regulars are fixed above. Oyasumi-kun
+      // and the book-loving professor may also drop in.
       final unlocked = unlockedTownAreas(lifetimePoints)
           .where((area) => area != TownArea.library ||
-              residentId == TownResident.c027_daydreamer.id)
+              residentId == TownResident.c027_daydreamer.id ||
+              residentId == TownResident.c008_professor.id)
           .toList();
       if (unlocked.isEmpty) throw StateError('No eligible unlocked town area');
       return unlocked[_random.nextInt(unlocked.length)];

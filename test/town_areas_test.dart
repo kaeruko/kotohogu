@@ -163,25 +163,29 @@ void main() {
     ), isNull);
   });
 
-  test('library is reserved for its regulars and an occasional Oyasumi visit', () {
+  test('library is reserved for its regulars and two occasional visitors', () {
     const regulars = [TownResident.c054_tanuki, TownResident.c020_yagi];
     const oyasumi = TownResident.c027_daydreamer;
+    const professor = TownResident.c008_professor;
     final otherWalkers = visibleTownResidents(TownResident.values)
-        .where((resident) => !regulars.contains(resident) && resident != oyasumi)
+        .where((resident) => !regulars.contains(resident) &&
+            resident != oyasumi && resident != professor)
         .toList();
     final visit = TownVisit(
       random: ScriptedTownRandom([
         4, // Oyasumi-kun may visit the library.
+        4, // The professor may visit the library.
         for (var i = 0; i < otherWalkers.length; i++) i % 4,
       ]),
       familyOutingOverride: false,
     );
     expect(residentCurrentArea(oyasumi, 390, visit: visit), TownArea.library);
-    final owned = [...regulars, oyasumi, ...otherWalkers];
+    expect(residentCurrentArea(professor, 390, visit: visit), TownArea.library);
+    final owned = [...regulars, oyasumi, professor, ...otherWalkers];
     final library = areaResidents(owned, TownArea.library,
         lifetimePoints: 390, visit: visit);
-    expect(library.toSet(), {...regulars, oyasumi});
-    expect(library.length, 3);
+    expect(library.toSet(), {...regulars, oyasumi, professor});
+    expect(library.length, 4);
     expect(areaResidents(owned, TownArea.library,
         lifetimePoints: 390, visit: visit), library);
     final ordinary = [
@@ -191,9 +195,18 @@ void main() {
     expect(ordinary.toSet(), {...otherWalkers, TownResident.c030_pig_nurse});
     expect(ordinary.length, otherWalkers.length + 1);
 
-    final quiet = TownVisit(random: ScriptedTownRandom([0]));
-    expect(areaResidents([...regulars, oyasumi], TownArea.library,
+    final quiet = TownVisit(random: ScriptedTownRandom([0, 1]));
+    expect(areaResidents([...regulars, oyasumi, professor], TownArea.library,
         lifetimePoints: 390, visit: quiet), regulars);
+    expect(residentCurrentArea(professor, 390, visit: quiet), TownArea.park);
+    final beforeUnlock = TownVisit(random: ScriptedTownRandom([3]));
+    expect(residentCurrentArea(professor, 389, visit: beforeUnlock),
+        TownArea.village);
+    expect(areaResidents(owned, TownArea.library,
+        lifetimePoints: 390, visit: visit, night: true,
+        nightAt: DateTime(2026, 12, 5, 22)).toSet(),
+        {TownResident.c054_tanuki, oyasumi},
+        reason: 'The professor and Pasokon-kun still visit the night cafe');
     final remote = TownVisit(random: ScriptedTownRandom([3]));
     expect(remote.destinationFor(residentId: 'remote_test',
         walkInTown: true, homeAreaId: 'library', lifetimePoints: 390),
