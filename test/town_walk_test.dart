@@ -664,7 +664,7 @@ void main() {
         TownArea.park => 1.25,
         TownArea.shopping => 1.10,
         TownArea.village => 1.12,
-        TownArea.library => 1.08,
+        TownArea.library => 1.40,
         TownArea.hospital => 1.10,
       };
       expect(sprite.width, closeTo(expectedSize * multiplier, .01),
