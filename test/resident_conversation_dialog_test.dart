@@ -159,7 +159,7 @@ void main() {
     expect(find.text(TownResident.rabbit.label), findsOneWidget);
     expect(find.text('ひとりのおはなし'), findsOneWidget);
     expect(find.text('つづきへ'), findsNothing);
-    expect(find.byKey(const ValueKey('dialogue-turn-count')), findsNothing);
+    expect(find.byKey(const ValueKey('dialogue-page-count')), findsNothing);
     await tester.tap(find.text('また話そう'));
     await tester.pumpAndSettle();
     expect(find.byType(ResidentConversationDialog), findsNothing);
@@ -265,12 +265,22 @@ void main() {
         {'026_farmer', '027_daydreamer'},
         chosenLine: longCatalog.entries.last, textScale: 1.7);
 
+    final counter = find.byKey(const ValueKey('dialogue-page-count'));
+    final totalPages =
+        int.parse(tester.widget<Text>(counter).data!.split(' / ').last);
+    expect(totalPages, greaterThan(2));
+    void expectPage(int page) {
+      expect(counter, findsOneWidget);
+      expect(tester.widget<Text>(counter).data, '$page / $totalPages');
+      expect(find.byKey(const ValueKey('dialogue-turn-count')), findsNothing);
+    }
+
     final firstRead = StringBuffer();
     var firstPages = 0;
     while (find.text('やすぞう').evaluate().isNotEmpty) {
       firstRead.write(tester.widget<Text>(
           find.byKey(const ValueKey('dialogue-visible-line'))).data);
-      expect(find.text('1 / 2'), findsOneWidget);
+      expectPage(firstPages + 1);
       await tester.tap(find.byKey(const ValueKey('dialogue-next-button')));
       await tester.pumpAndSettle();
       firstPages++;
@@ -282,6 +292,7 @@ void main() {
     final replyRead = StringBuffer();
     var replyPages = 0;
     while (find.text('つぎへ').evaluate().isNotEmpty) {
+      expectPage(firstPages + replyPages + 1);
       replyRead.write(tester.widget<Text>(
           find.byKey(const ValueKey('dialogue-visible-line'))).data);
       await tester.tap(find.byKey(const ValueKey('dialogue-next-button')));
@@ -289,6 +300,8 @@ void main() {
       replyPages++;
       expect(replyPages, lessThan(35));
     }
+    expectPage(firstPages + replyPages + 1);
+    expect(firstPages + replyPages + 1, totalPages);
     replyRead.write(tester.widget<Text>(
         find.byKey(const ValueKey('dialogue-visible-line'))).data);
     expect(replyRead.toString(), second);

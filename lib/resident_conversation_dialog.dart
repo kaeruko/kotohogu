@@ -155,17 +155,29 @@ class _PagedConversationDialogState extends State<PagedConversationDialog> {
       1,
       math.min(5, ((bodyHeight - footerAndBadge) / lineHeight).floor()),
     );
-    final pages = paginateResidentDialogue(
-      turn.text,
-      style: bodyStyle,
-      textDirection: direction,
-      textScaler: scaler,
-      maxWidth: textWidth,
-      maxLines: pageLines,
-    );
+    // Count the actual rendered pages across all speakers, using the same
+    // layout for both navigation and the single progress indicator.
+    final turnPages = [
+      for (final conversationTurn in widget.turns)
+        paginateResidentDialogue(
+          conversationTurn.text,
+          style: bodyStyle,
+          textDirection: direction,
+          textScaler: scaler,
+          maxWidth: textWidth,
+          maxLines: pageLines,
+        ),
+    ];
+    final pages = turnPages[_turnIndex];
     final currentPage = math.min(_pageIndex, pages.length - 1);
-    final isLast = currentPage == pages.length - 1 &&
-        _turnIndex == widget.turns.length - 1;
+    final totalPages =
+        turnPages.fold<int>(0, (sum, pages) => sum + pages.length);
+    final pageNumber = turnPages
+            .take(_turnIndex)
+            .fold<int>(0, (sum, pages) => sum + pages.length) +
+        currentPage +
+        1;
+    final isLast = pageNumber == totalPages;
 
     // The body itself may be tapped to advance, not only the button.
     return GestureDetector(
@@ -221,25 +233,12 @@ class _PagedConversationDialogState extends State<PagedConversationDialog> {
                 ),
               ),
               const SizedBox(height: 8),
-              Wrap(
-                alignment: WrapAlignment.end,
-                spacing: 16,
-                runSpacing: 4,
-                children: [
-                  if (widget.turns.length > 1)
-                    Text(
-                      '${_turnIndex + 1} / ${widget.turns.length}',
-                      key: const ValueKey('dialogue-turn-count'),
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
-                  if (pages.length > 1)
-                    Text(
-                      '${currentPage + 1} / ${pages.length} ページ',
-                      key: const ValueKey('dialogue-page-count'),
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
-                ],
-              ),
+              if (totalPages > 1)
+                Text(
+                  '$pageNumber / $totalPages',
+                  key: const ValueKey('dialogue-page-count'),
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
             ],
           ),
         ),
