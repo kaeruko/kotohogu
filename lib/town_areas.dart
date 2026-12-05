@@ -31,6 +31,16 @@ enum TownArea {
   final int? sourceWidth;
   final int? sourceHeight;
 
+  /// Normal outdoor cast limit; the clinic keeps its dedicated placement.
+  int? get residentLimit => switch (this) {
+    TownArea.plaza => 6,
+    TownArea.park => 5,
+    TownArea.shopping => 5,
+    TownArea.village => 4,
+    TownArea.library => 3,
+    TownArea.hospital => null,
+  };
+
   bool isUnlocked(int lifetimePoints, {Iterable<TownResident> owned = const []}) =>
       this == TownArea.hospital
           ? owned.contains(TownResident.cat)
@@ -61,10 +71,42 @@ const familyOutingDaughter = TownResident.c050_nailist;
 /// join without redrawing existing destinations. Re-entering town creates a
 /// new visit; area navigation, rebuilds and conversations keep this instance.
 class TownVisit {
-  TownVisit({math.Random? random, this.familyOutingOverride})
-      : _random = random ?? math.Random();
+  TownVisit({math.Random? random, math.Random? appearanceRandom,
+      this.familyOutingOverride})
+      : _random = random ?? math.Random(),
+        _appearanceRandom = appearanceRandom ?? math.Random();
 
   final math.Random _random;
+  final math.Random _appearanceRandom;
+  final _appearanceOrder = <TownArea, List<String>>{};
+  final _remoteCandidates = <TownArea, List<String>>{};
+
+  /// Keep the randomized order for this visit. New candidates join the end
+  /// rather than displacing residents already selected in ordinary play.
+  Set<String> limitAppearance(TownArea area, Iterable<String> candidates,
+      {Iterable<String> priority = const []}) {
+    final ids = candidates.toSet();
+    final limit = area.residentLimit;
+    if (limit == null) return ids;
+    final order = _appearanceOrder.putIfAbsent(area, () => <String>[]);
+    final newcomers = ids.where((id) => !order.contains(id)).toList()
+      ..shuffle(_appearanceRandom);
+    order.addAll(newcomers);
+    final selected = priority.where(ids.contains).toSet();
+    // A scripted cast is never split, even if it exceeds the ordinary cap.
+    for (final id in order) {
+      if (selected.length >= limit) break;
+      if (ids.contains(id)) selected.add(id);
+    }
+    return selected;
+  }
+
+  void setRemoteCandidates(TownArea area, Iterable<String> ids) {
+    _remoteCandidates[area] = List.unmodifiable(ids);
+  }
+
+  List<String> remoteCandidates(TownArea area) =>
+      _remoteCandidates[area] ?? const [];
   /// Deterministic override for tests. Production draws once per eligible visit.
   final bool? familyOutingOverride;
   final Map<String, TownArea> _destinations = {};
@@ -242,7 +284,22 @@ List<TownResident> nightCafeResidents(
   ]);
 }
 
-/// Allocate each owned walker to exactly one currently accessible area.
+/// Ordinary special placements take precedence over the random cast.
+Set<TownResident> priorityTownResidents(TownArea area,
+    Iterable<TownResident> candidates, {bool marcheOpen = false,
+    bool night = false}) => {
+  if (area == TownArea.plaza && marcheOpen) tonkoMarcheOwner,
+  if (area == TownArea.park && night) TownResident.c056_kakapo,
+  if (area == TownArea.library) ...[
+    TownResident.c054_tanuki, TownResident.c020_yagi,
+  ],
+  if (area == TownArea.shopping &&
+      candidates.contains(familyOutingDaughter)) ...[
+    familyOutingMother, familyOutingDaughter,
+  ],
+};
+
+/// Allocate walkers to eligible destinations, then select the visit's cast.
 /// The debug cast is deliberately different: it previews residents in their
 /// legacy catalog area for deterministic manual preview, even when locked.
 List<TownResident> areaResidents(
@@ -256,6 +313,7 @@ List<TownResident> areaResidents(
   bool suspendFamilyOuting = false,
   bool night = false,
   DateTime? nightAt,
+  bool applyLimit = true,
 }) {
   final cafeGuests = debugOverride == null
       ? nightCafeResidents(owned, lifetimePoints, nightAt: nightAt)
@@ -265,7 +323,7 @@ List<TownResident> areaResidents(
       visit.isFamilyOuting(
         owned, lifetimePoints, afterOyasumiClub: afterOyasumiClub,
         suspended: suspendFamilyOuting || cafeGuests.contains(familyOutingDaughter));
-  return List<TownResident>.unmodifiable([
+  final placed = <TownResident>[
     for (final resident in candidates)
       if (!cafeGuests.contains(resident) &&
           !(familyOuting && resident == familyOutingMother) &&
@@ -288,5 +346,10 @@ List<TownResident> areaResidents(
       familyOutingMother,
     if (familyOuting && area == TownArea.shopping)
       familyOutingDaughter,
-  ]);
+  ];
+  if (!applyLimit || debugOverride != null) return List.unmodifiable(placed);
+  final selected = visit.limitAppearance(area, placed.map((r) => r.id),
+      priority: priorityTownResidents(area, placed,
+          marcheOpen: marcheOpen, night: night).map((r) => r.id));
+  return List.unmodifiable(placed.where((r) => selected.contains(r.id)));
 }

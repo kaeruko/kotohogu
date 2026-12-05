@@ -5,6 +5,41 @@ import 'progress.dart';
 import 'resident_collection.dart';
 import 'town_areas.dart';
 
+/// One final cast calculation for the painted scene and townTogether.
+({List<TownResident> residents, Set<String> remoteIds}) townSceneCast(
+  TownArea area,
+  List<TownResident> ordinary, {
+  required TownVisit visit,
+  OyasumiScene? oyasumi,
+  TownTimedEvents? timedEvents,
+  bool debugPreview = false,
+  bool marcheOpen = false,
+}) {
+  final clubTakesOver = oyasumi?.takesOver(area) ?? false;
+  final scripted = oyasumi?.residents(area, ordinary) ?? ordinary;
+  final cast = timedEvents?.residents(area, scripted,
+      scriptedEventActive: clubTakesOver) ?? scripted;
+  final takeover = clubTakesOver || (timedEvents?.takesOver(area) ?? false);
+  final remote = takeover ? <String>{} : visit.remoteCandidates(area).toSet();
+  if (takeover || debugPreview || area.residentLimit == null) {
+    return (residents: cast, remoteIds: remote);
+  }
+  final priority = {
+    ...priorityTownResidents(area, cast, marcheOpen: marcheOpen,
+        night: oyasumi?.night ?? false),
+    for (final resident in cast)
+      if (timedEvents?.route(area, resident) != null ||
+          oyasumi?.route(area, resident) != null) resident,
+  };
+  final selected = visit.limitAppearance(area,
+      [...cast.map((r) => r.id), ...remote],
+      priority: priority.map((r) => r.id));
+  return (
+    residents: List.unmodifiable(cast.where((r) => selected.contains(r.id))),
+    remoteIds: remote.intersection(selected),
+  );
+}
+
 /// Where a conversation was started. This determines which residents may
 /// satisfy a `townTogether` dialogue condition.
 enum ConversationSite { town, salon, bakery, communityCenter, nightCafe, roster }
@@ -47,10 +82,12 @@ class TownRules {
       suspendFamilyOuting: timedEvents?.nailistOyasumiAfterWork ?? false,
       night: oyasumi?.night ?? false,
       nightAt: oyasumi?.nightAt,
+      applyLimit: false,
     );
-    final scripted = oyasumi?.residents(area, ordinary) ?? ordinary;
-    return timedEvents?.residents(area, scripted,
-        scriptedEventActive: oyasumi?.takesOver(area) ?? false) ?? scripted;
+    return townSceneCast(area, ordinary, visit: visit,
+        oyasumi: oyasumi, timedEvents: timedEvents,
+        debugPreview: debugTownResidents != null,
+        marcheOpen: marcheOpen).residents;
   }
 
   /// All speakers considered "together" for a particular conversation.

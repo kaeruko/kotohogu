@@ -11,6 +11,7 @@ import 'marche.dart';
 import 'local_content_preview.dart';
 import 'town_walk.dart';
 import 'town_areas.dart';
+import 'town_rules.dart';
 
 /// The tappable front-right house doorway in the 941x1672 village artwork.
 /// Keep this rect in source-image coordinates, not screen coordinates.
@@ -237,6 +238,7 @@ class _TownSceneState extends State<TownScene> {
 
   Widget _scene(BuildContext context, double width, double height) {
     final reduced = MediaQuery.disableAnimationsOf(context);
+    final visit = widget.visit ?? _standaloneVisit;
     final ordinaryResidents = areaResidents(
       widget.residents,
       widget.area,
@@ -248,17 +250,10 @@ class _TownSceneState extends State<TownScene> {
       suspendFamilyOuting: widget.timedEvents?.nailistOyasumiAfterWork ?? false,
       night: widget.oyasumi?.night ?? false,
       nightAt: widget.oyasumi?.nightAt,
+      applyLimit: false,
     );
-    final scripted = widget.oyasumi?.residents(widget.area, ordinaryResidents) ?? ordinaryResidents;
-    final clubTakesOver = widget.oyasumi?.takesOver(widget.area) ?? false;
-    final visibleResidents = widget.timedEvents?.residents(widget.area, scripted,
-        scriptedEventActive: clubTakesOver) ?? scripted;
-    final eventTakesOver = clubTakesOver ||
+    final eventTakesOver = (widget.oyasumi?.takesOver(widget.area) ?? false) ||
         (widget.timedEvents?.takesOver(widget.area) ?? false);
-    // Debug-only remote previews must not leak extra characters into the club.
-    final visibleVisitors = eventTakesOver
-        ? const <RemoteResident>[]
-        : widget.remoteVisitors;
     if (widget.remoteVisitors.isNotEmpty && widget.remoteContentBaseUri == null) {
       throw StateError('Remote visitors require a local content base URI');
     }
@@ -267,8 +262,20 @@ class _TownSceneState extends State<TownScene> {
       throw StateError('Duplicate remote visitor IDs');
     }
     if (widget.remoteVisitors.any(
-        (visitor) => visibleResidents.any((owned) => owned.id == visitor.id))) {
+        (visitor) => ordinaryResidents.any((owned) => owned.id == visitor.id))) {
       throw StateError('A remote visitor duplicates an existing walker');
+    }
+    visit.setRemoteCandidates(widget.area, widget.remoteVisitors.map((r) => r.id));
+    final cast = townSceneCast(widget.area, ordinaryResidents, visit: visit,
+        oyasumi: widget.oyasumi, timedEvents: widget.timedEvents,
+        debugPreview: widget.debugTownResidents != null,
+        marcheOpen: widget.marcheOpen);
+    final visibleResidents = cast.residents;
+    final visibleVisitors = widget.remoteVisitors
+        .where((r) => cast.remoteIds.contains(r.id)).toList();
+    if (visibleVisitors.any(
+        (visitor) => visibleResidents.any((owned) => owned.id == visitor.id))) {
+      throw StateError('A remote visitor duplicates an event walker');
     }
     // Paint Tonko in front of the stall, not behind its transparent sprite.
     final shopkeeperIndex = widget.area == TownArea.plaza &&
@@ -284,7 +291,6 @@ class _TownSceneState extends State<TownScene> {
 
     // The full conversation dialog requests this animation when closed.
     // Co-location is enough; no proximity polling or additional save flag.
-    final visit = widget.visit ?? _standaloneVisit;
     if (!reduced && !eventTakesOver &&
         visibleResidents.contains(TownResident.c026_farmer) &&
         visibleResidents.contains(TownResident.c027_daydreamer) &&

@@ -8,7 +8,7 @@ import 'package:future_lift/town_rules.dart';
 import 'support/town_random.dart';
 
 void main() {
-  test('every walker draws once from unlocked areas with no duplicates', () {
+  test('ordinary cast respects area limits with no redraw or duplicates', () {
     final owned = TownResident.values;
     final walkers = visibleTownResidents(owned);
     for (final points in [0, 89, 90, 179, 180, 299, 300]) {
@@ -24,17 +24,50 @@ void main() {
               lifetimePoints: points, visit: visit),
       };
       final appeared = placements.values.expand((r) => r).toList();
-      expect(appeared.toSet(), {...walkers, TownResident.c030_pig_nurse});
-      expect(appeared.length, walkers.length + 1);
+      expect(appeared.toSet().difference(
+          {...walkers, TownResident.c030_pig_nurse}), isEmpty);
+      expect(appeared.toSet().length, appeared.length);
+      expect(appeared.length, lessThan(walkers.length + 1));
       expect(random.calls, walkers.length - 5,
           reason: 'Clinic staff and three patients use fixed clinic positions');
       for (final area in TownArea.values) {
         if (!unlocked.contains(area) && area != TownArea.hospital) expect(placements[area], isEmpty);
+        if (area.residentLimit != null) {
+          expect(placements[area]!.length, lessThanOrEqualTo(area.residentLimit!));
+        }
         expect(areaResidents(owned, area,
             lifetimePoints: points, visit: visit), placements[area]);
       }
       expect(random.calls, walkers.length - 5, reason: 'No redraw during a visit');
     }
+  });
+
+  test('appearance order is stable, admits new residents only into free slots, and protects priority', () {
+    final visit = TownVisit(
+        appearanceRandom: ScriptedTownRandom([0, 0, 0, 0, 0, 0, 0]));
+    const area = TownArea.village;
+    const candidates = ['a', 'b', 'c', 'd', 'e', 'f'];
+    final first = visit.limitAppearance(area, candidates);
+    expect(first.length, 4);
+    expect(visit.limitAppearance(area, candidates.reversed), first);
+    expect(visit.limitAppearance(area, [...candidates, 'g']), first);
+    final priority = visit.limitAppearance(area, candidates, priority: ['a', 'f']);
+    expect(priority, containsAll(['a', 'f']));
+    expect(priority.length, 4);
+    expect(visit.limitAppearance(area, candidates), first);
+  });
+
+  test('remote residents share the limit and priority is retained', () {
+    final visit = TownVisit(
+        appearanceRandom: ScriptedTownRandom([0, 0, 0, 0, 0]));
+    const area = TownArea.library;
+    const ordinary = [TownResident.c054_tanuki, TownResident.c020_yagi,
+      TownResident.c027_daydreamer, TownResident.c008_professor];
+    visit.setRemoteCandidates(area, ['remote']);
+    final cast = townSceneCast(area, ordinary, visit: visit);
+    expect(cast.residents, containsAll(ordinary.take(2)));
+    expect(cast.residents.length + cast.remoteIds.length, 3);
+    expect(townSceneCast(area, ordinary, visit: visit).residents, cast.residents);
   });
 
   test('farmer scare starts only when conversation has finished', () {

@@ -79,7 +79,7 @@ void main() {
     }
   });
 
-  test('one outing allocates every outdoor resident without a global cap', () {
+  test('one outing limits ordinary residents per area without duplicates', () {
     final all = TownResident.values.toList();
     final walkers = visibleTownResidents(all);
     final visit = TownVisit(random: ScriptedTownRandom([
@@ -89,8 +89,14 @@ void main() {
       for (final area in TownArea.values)
         ...areaResidents(all, area, lifetimePoints: 300, visit: visit),
     ];
-    expect(together.toSet(), walkers.toSet());
-    expect(together.length, walkers.length);
+    expect(together.toSet().length, together.length);
+    expect(together.length, lessThan(walkers.length));
+    for (final area in TownArea.values) {
+      final members = areaResidents(all, area, lifetimePoints: 300, visit: visit);
+      if (area.residentLimit != null) {
+        expect(members.length, lessThanOrEqualTo(area.residentLimit!));
+      }
+    }
     expect(areaResidents(all, TownArea.village, lifetimePoints: 300,
         visit: visit, debugOverride: [TownResident.shiba, TownResident.c034_artist]),
         [TownResident.c034_artist]);
@@ -184,16 +190,18 @@ void main() {
     final owned = [...regulars, oyasumi, professor, ...otherWalkers];
     final library = areaResidents(owned, TownArea.library,
         lifetimePoints: 390, visit: visit);
-    expect(library.toSet(), {...regulars, oyasumi, professor});
-    expect(library.length, 4);
+    expect(library, containsAll(regulars));
+    expect(library.where((r) => r == oyasumi || r == professor).length, 1);
+    expect(library.length, 3);
     expect(areaResidents(owned, TownArea.library,
         lifetimePoints: 390, visit: visit), library);
     final ordinary = [
       for (final area in TownArea.values.where((a) => a != TownArea.library))
         ...areaResidents(owned, area, lifetimePoints: 390, visit: visit),
     ];
-    expect(ordinary.toSet(), {...otherWalkers, TownResident.c030_pig_nurse});
-    expect(ordinary.length, otherWalkers.length + 1);
+    expect(ordinary.toSet().difference(
+        {...otherWalkers, TownResident.c030_pig_nurse}), isEmpty);
+    expect(ordinary.toSet().length, ordinary.length);
 
     final quiet = TownVisit(random: ScriptedTownRandom([0, 1]));
     expect(areaResidents([...regulars, oyasumi, professor], TownArea.library,
