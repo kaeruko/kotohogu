@@ -16,7 +16,8 @@
 ## エリア別の背景サイズ
 
 背景画像はすべて同じピクセル寸法である必要はありません。
-`town_background.jpg`（中央ひろば）は768×1376、`park_background.png`（ふれあい公園）は937×1679、`street_background.png`（商店街）は937×1679、`village_background.png`（のんびり里）は941×1672です。
+`town_plaza_background.png`（中央ひろば）は937×1679、`park_background.png`（ふれあい公園）は768×1376、`street_background.png`（商店街）は941×1672、`village_background.png`（のんびり里）は941×1672、`library_background.png`（図書館）は937×1678です。ホームにはロゴ入りの `town_background.png` を使用します。
+夜の中央ひろばは `town_background_night.png`（937×1678）、夜の公園は `park_background_night.png`（941×1672）、洋菓子店は `bakery_background.png`（941×1672）、夜カフェは `night_cafe_background.png`（941×1670）です。おやすみクラブのv1配信設定では旧JPG名を互換性のため維持し、新版はPNGを明示的に表示します。
 `lib/town_areas.dart` の背景パスと原寸（幅・高さ）を組にして登録し、Flutterではその原寸のキャンバスごと `BoxFit.cover` で表示します。背景と住民の歩行座標が同じ変換を受けるため、縦横比が異なる画像でも住民だけずれることはありません。登録寸法が実際の素材と異なる場合は `test/town_areas_test.dart` が失敗します。ふれあい公園は累計90ことほぎで開放され、背景の上を住民が歩けます。
 
 ## 桜の美容室（のんびり里の玄関）
@@ -51,7 +52,7 @@
 ひとつのエリアで9人以上になったときは、歩行位置と表示サイズを人数に合わせて割り振ります。
 デバッグ住民選択も人数制限なし、ホームの住民列は横スクロールで全員表示します。
 なお、拍手演出の同時表示は別の仕様として従来どおり最大8人です。
-公園の背景 `park_background.png` は937×1679ピクセルです。
+公園の背景 `park_background.png` は768×1376ピクセルです。
 
 ## 公園の歩行・お気に入りスポット
 

@@ -9,7 +9,7 @@ class BakeryRoom extends StatefulWidget {
 
   final List<TownResident> ownedResidents;
 
-  static const backgroundAsset = 'assets/kotohogu/backaly_background.png';
+  static const backgroundAsset = 'assets/kotohogu/bakery_background.png';
   final Future<void> Function(TownResident)? onResident;
 
   @override
@@ -61,8 +61,8 @@ class _BakeryRoomState extends State<BakeryRoom> {
           child: FittedBox(
             fit: BoxFit.cover,
             child: SizedBox(
-              width: 937,
-              height: 1679,
+              width: 941,
+              height: 1672,
               child: Stack(
                 children: [
                   Positioned.fill(

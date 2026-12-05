@@ -30,9 +30,9 @@
     {
       "id": "bakery",
       "label": "洋菓子店",
-      "background": "assets/kotohogu/backaly_background.png",
-      "width": 937,
-      "height": 1679,
+      "background": "assets/kotohogu/bakery_background.png",
+      "width": 941,
+      "height": 1672,
       "owner": "047_patisie",
       "spriteSize": 235,
       "placements": [

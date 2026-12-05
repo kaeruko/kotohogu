@@ -22,7 +22,7 @@ void main() {
     expect(TownArea.park.backgroundAsset,
         'assets/kotohogu/park_background.png');
     expect(TownArea.plaza.backgroundAsset,
-        'assets/kotohogu/town_background.jpg');
+        'assets/kotohogu/town_plaza_background.png');
     expect(TownArea.shopping.backgroundAsset,
         'assets/kotohogu/street_background.png');
     expect(() => TownArea.fromId('invalid'), throwsFormatException);
@@ -524,18 +524,23 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  test('replacement night plaza and bakery PNGs match their canvases', () {
+    expect(_imageDimensions(File('assets/kotohogu/town_background_night.png').readAsBytesSync()), (937, 1678));
+    expect(_imageDimensions(File('assets/kotohogu/bakery_background.png').readAsBytesSync()), (941, 1672));
+  });
+
   test('night park PNG matches its 941x1672 scene canvas', () {
     final file = File('assets/kotohogu/park_background_night.png');
     expect(_imageDimensions(file.readAsBytesSync()), (941, 1672));
   });
 
-  test('shopping PNG uses its declared 768x1376 source dimensions', () {
+  test('shopping PNG uses its declared 941x1672 source dimensions', () {
     final file = File('assets/kotohogu/street_background.png');
     expect(file.existsSync(), isTrue);
     final dims = _imageDimensions(file.readAsBytesSync());
     expect(dims.$1, TownArea.shopping.sourceWidth);
     expect(dims.$2, TownArea.shopping.sourceHeight);
-    expect(dims, (768, 1376));
+    expect(dims, (941, 1672));
   });
 
   testWidgets('shopping and plaza sprites use matching source-size scale',

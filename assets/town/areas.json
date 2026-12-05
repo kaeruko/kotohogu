@@ -6,9 +6,9 @@
       "label": "中央ひろば",
       "description": "みんなが集まるまちの中心。",
       "unlockAt": 0,
-      "backgroundAsset": "assets/kotohogu/town_background.jpg",
-      "sourceWidth": 768,
-      "sourceHeight": 1376
+      "backgroundAsset": "assets/kotohogu/town_plaza_background.png",
+      "sourceWidth": 937,
+      "sourceHeight": 1679
     },
     {
       "id": "park",
@@ -25,8 +25,8 @@
       "description": "お店と仕事の話が聞こえてくる通り。",
       "unlockAt": 180,
       "backgroundAsset": "assets/kotohogu/street_background.png",
-      "sourceWidth": 768,
-      "sourceHeight": 1376
+      "sourceWidth": 941,
+      "sourceHeight": 1672
     },
     {
       "id": "village",
@@ -43,8 +43,8 @@
       "description": "本を読んだり、学んだり、静かに過ごせる場所。",
       "unlockAt": 390,
       "backgroundAsset": "assets/kotohogu/library_background.png",
-      "sourceWidth": 941,
-      "sourceHeight": 1671
+      "sourceWidth": 937,
+      "sourceHeight": 1678
     },
     {
       "id": "hospital",

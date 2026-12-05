@@ -360,7 +360,14 @@ class OyasumiScene {
     if (area == TownArea.park && night) {
       return 'assets/kotohogu/park_background_night.png';
     }
-    return takesOver(area) ? config['background'] as String : null;
+    if (!takesOver(area)) return null;
+    // The v1 remote event schema retains the legacy JPG identifier so older
+    // app versions can still consume the same event data. New builds always
+    // render the replacement PNG; this is a fixed mapping, not a fallback.
+    if (config['background'] != 'assets/kotohogu/town_background_night.jpg') {
+      throw StateError('Unsupported plaza night background: ${config[\'background\']}');
+    }
+    return 'assets/kotohogu/town_background_night.png';
   }
 
   List<TownResident> residents(

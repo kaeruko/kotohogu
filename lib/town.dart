@@ -186,10 +186,13 @@ class _TownSceneState extends State<TownScene> {
   @override
   Widget build(BuildContext context) {
     if (widget.fillViewport) {
-      // Both night backgrounds (plaza and park) use a 941x1672 canvas.
-      final nightBackground = widget.oyasumi?.background(widget.area) != null;
-      final sourceWidth = nightBackground ? 941 : widget.area.sourceWidth;
-      final sourceHeight = nightBackground ? 1672 : widget.area.sourceHeight;
+      final nightBackground = widget.oyasumi?.background(widget.area);
+      final (sourceWidth, sourceHeight) = switch (nightBackground) {
+        null => (widget.area.sourceWidth, widget.area.sourceHeight),
+        'assets/kotohogu/town_background_night.png' => (937, 1678),
+        'assets/kotohogu/park_background_night.png' => (941, 1672),
+        _ => throw StateError('Unknown night background: $nightBackground'),
+      };
       if (sourceWidth == null || sourceHeight == null ||
           sourceWidth <= 0 || sourceHeight <= 0) {
         throw StateError('No source image dimensions for ${widget.area.id}');

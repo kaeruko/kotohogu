@@ -804,7 +804,7 @@ void main() {
     final active = scene(20);
     expect(active.background(TownArea.park), nightAsset);
     expect(active.background(TownArea.plaza),
-        'assets/kotohogu/town_background_night.jpg');
+        'assets/kotohogu/town_background_night.png');
     expect(active.takesOver(TownArea.park), isFalse);
   });
 
@@ -1172,7 +1172,7 @@ void main() {
     );
     expect(
       (background.image as AssetImage).assetName,
-      'assets/kotohogu/town_background_night.jpg',
+      'assets/kotohogu/town_background_night.png',
     );
     await tester.tap(find.byTooltip(host.label));
     await tester.pump();

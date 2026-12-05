@@ -642,7 +642,7 @@ void main() {
     expect(background.image, isA<AssetImage>());
     expect(
       (background.image as AssetImage).assetName,
-      'assets/kotohogu/town_background.jpg',
+      'assets/kotohogu/town_plaza_background.png',
     );
     expect(background.fit, BoxFit.cover);
     await tester.tap(find.byKey(const ValueKey('resident-0')));
