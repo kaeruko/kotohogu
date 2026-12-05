@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import 'progress.dart';
 import 'resident_collection.dart';
 
-const dialogueSites = {'roster', 'town', 'salon', 'bakery', 'community_center'};
+const dialogueSites = {'roster', 'town', 'salon', 'bakery', 'community_center', 'night_cafe'};
 
 class DialogueCatalog {
   DialogueCatalog._(this.entries);

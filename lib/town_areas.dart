@@ -214,6 +214,25 @@ TownArea? residentCurrentArea(
   night: night,
 );
 
+/// The cafe owner and professor welcome everyone after the street opens.
+List<TownResident> nightCafeResidents(
+  Iterable<TownResident> owned, int lifetimePoints, {DateTime? nightAt}
+) {
+  if (nightAt == null || !TownArea.shopping.isUnlocked(lifetimePoints)) {
+    return const [];
+  }
+  final members = owned.toSet();
+  return List.unmodifiable([
+    TownResident.c017_barista,
+    TownResident.c008_professor,
+    if (members.contains(TownResident.c020_yagi)) TownResident.c020_yagi,
+    if (members.contains(TownResident.c050_nailist)) TownResident.c050_nailist,
+    if (members.contains(TownResident.c043_senior_cat)) TownResident.c043_senior_cat,
+    if (nightAt.hour == 22 && members.contains(TownResident.c056_kakapo))
+      TownResident.c056_kakapo,
+  ]);
+}
+
 /// Allocate each owned walker to exactly one currently accessible area.
 /// The debug cast is deliberately different: it previews residents in their
 /// legacy catalog area for deterministic manual preview, even when locked.
@@ -227,15 +246,20 @@ List<TownResident> areaResidents(
   bool afterOyasumiClub = false,
   bool suspendFamilyOuting = false,
   bool night = false,
+  DateTime? nightAt,
 }) {
+  final cafeGuests = debugOverride == null
+      ? nightCafeResidents(owned, lifetimePoints, nightAt: nightAt)
+      : const <TownResident>[];
   final candidates = visibleTownResidents(owned, debugOverride: debugOverride);
   final familyOuting = debugOverride == null &&
       visit.isFamilyOuting(
         owned, lifetimePoints, afterOyasumiClub: afterOyasumiClub,
-        suspended: suspendFamilyOuting);
+        suspended: suspendFamilyOuting || cafeGuests.contains(familyOutingDaughter));
   return List<TownResident>.unmodifiable([
     for (final resident in candidates)
-      if (!(familyOuting && resident == familyOutingMother) &&
+      if (!cafeGuests.contains(resident) &&
+          !(familyOuting && resident == familyOutingMother) &&
           (debugOverride != null
               // Debug-only selections retain legacy area assignments.
               ? resident.walkInTown && resident.homeAreaId == area.id

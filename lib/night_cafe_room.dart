@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import 'timed_events.dart';
+import 'resident_collection.dart';
+import 'town_areas.dart';
 
 /// A night-only indoor destination reached from the shopping street.
 class NightCafeRoom extends StatefulWidget {
@@ -10,11 +12,17 @@ class NightCafeRoom extends StatefulWidget {
     super.key,
     required this.schedule,
     required this.clock,
+    this.ownedResidents = const [],
+    this.lifetimePoints = 180,
+    this.onResident,
   });
 
   static const backgroundAsset = 'assets/kotohogu/night_cafe_background.png';
   final EventTimeWindow schedule;
   final DateTime Function() clock;
+  final List<TownResident> ownedResidents;
+  final int lifetimePoints;
+  final Future<void> Function(TownResident)? onResident;
 
   @override
   State<NightCafeRoom> createState() => _NightCafeRoomState();
@@ -24,6 +32,57 @@ class _NightCafeRoomState extends State<NightCafeRoom>
     with WidgetsBindingObserver {
   Timer? _closingTimer;
   bool _leaving = false;
+  bool _talking = false;
+
+  // Anchored to the original 941x1670 cafe artwork.
+  static const _positions = <TownResident, Offset>{
+    TownResident.c017_barista: Offset(435, 950),
+    TownResident.c008_professor: Offset(265, 365),
+    TownResident.c020_yagi: Offset(665, 320),
+    TownResident.c050_nailist: Offset(665, 600),
+    TownResident.c043_senior_cat: Offset(265, 550),
+    TownResident.c056_kakapo: Offset(265, 740),
+  };
+
+  List<TownResident> get _guests {
+    final now = widget.clock();
+    return nightCafeResidents(widget.ownedResidents, widget.lifetimePoints,
+        nightAt: widget.schedule.includes(now) ? now.toLocal() : null);
+  }
+
+  Future<void> _talk(TownResident resident) async {
+    final callback = widget.onResident;
+    if (_talking || _leaving || callback == null || !_guests.contains(resident)) return;
+    setState(() => _talking = true);
+    try {
+      await callback(resident);
+    } finally {
+      if (mounted) {
+        setState(() => _talking = false);
+        _checkClosing();
+      }
+    }
+  }
+
+  Widget _guest(TownResident resident) {
+    final point = _positions[resident]!;
+    return Positioned(
+      left: point.dx, top: point.dy, width: 130, height: 130,
+      child: Semantics(
+        label: '${resident.label}のおはなし',
+        button: widget.onResident != null,
+        child: Tooltip(
+          message: resident.label,
+          child: InkWell(
+            key: ValueKey('night-cafe-resident-${resident.id}'),
+            onTap: _talking || widget.onResident == null ? null : () => _talk(resident),
+            child: Image.asset(resident.idleAsset,
+                fit: BoxFit.contain, excludeFromSemantics: true),
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   void initState() {
@@ -41,9 +100,12 @@ class _NightCafeRoomState extends State<NightCafeRoom>
   }
 
   void _checkClosing() {
-    if (!mounted || _leaving || widget.schedule.includes(widget.clock())) {
+    if (!mounted || _leaving) return;
+    if (widget.schedule.includes(widget.clock())) {
+      setState(() {});
       return;
     }
+    if (_talking) return;
     if (ModalRoute.of(context)?.isCurrent != true) return;
     _returnToShopping();
   }
@@ -68,11 +130,27 @@ class _NightCafeRoomState extends State<NightCafeRoom>
     body: Stack(
       fit: StackFit.expand,
       children: [
-        Image.asset(
-          NightCafeRoom.backgroundAsset,
-          key: const ValueKey('night-cafe-background'),
-          fit: BoxFit.cover,
-          excludeFromSemantics: true,
+        ClipRect(
+          child: FittedBox(
+            fit: BoxFit.cover,
+            child: SizedBox(
+              width: 941,
+              height: 1670,
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: Image.asset(
+                      NightCafeRoom.backgroundAsset,
+                      key: const ValueKey('night-cafe-background'),
+                      fit: BoxFit.cover,
+                      excludeFromSemantics: true,
+                    ),
+                  ),
+                  for (final resident in _guests) _guest(resident),
+                ],
+              ),
+            ),
+          ),
         ),
         SafeArea(
           child: Align(

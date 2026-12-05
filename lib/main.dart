@@ -641,14 +641,14 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
     );
   }
 
-  Future<void> _showDialogue(TownResident resident, {bool inSalon = false, bool inBakery = false, bool inCommunityCenter = false}) async {
+  Future<void> _showDialogue(TownResident resident, {bool inSalon = false, bool inBakery = false, bool inCommunityCenter = false, bool inNightCafe = false}) async {
     if (controller.busy || controller.failure != null ||
         controller.progress == null) {
       return;
     }
     final scene = _clubScene(controller.progress!);
     final clubGroup = scene.group(resident,
-      inPlaza: !inSalon && !inBakery && !inCommunityCenter && _page == 2 && _townArea == TownArea.plaza);
+      inPlaza: !inSalon && !inBakery && !inCommunityCenter && !inNightCafe && _page == 2 && _townArea == TownArea.plaza);
     if (clubGroup != null) {
       await _showClubDialogue(scene, resident, clubGroup);
       return;
@@ -660,11 +660,14 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
       oyasumi: _clubScene(controller.progress!),
       timedEvents: _timedEvents(controller.progress!),
       debugTownResidents: _debugTownResidents);
-    final site = inCommunityCenter ? 'community_center' :
+    final site = inNightCafe ? 'night_cafe' :
+        inCommunityCenter ? 'community_center' :
         inBakery ? 'bakery' : inSalon ? 'salon' :
         _page == 2 ? 'town' : 'roster';
     final visibleIds = rules.conversationPeers(
-      inCommunityCenter
+      inNightCafe
+          ? ConversationSite.nightCafe
+          : inCommunityCenter
           ? ConversationSite.communityCenter
           : inBakery
           ? ConversationSite.bakery
@@ -673,10 +676,11 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
           : _page == 2
               ? ConversationSite.town
               : ConversationSite.roster,
-      area: !inSalon && !inBakery && !inCommunityCenter && _page == 2 ? _townArea : null,
+      area: !inSalon && !inBakery && !inCommunityCenter && !inNightCafe && _page == 2 ? _townArea : null,
       previewSalonUnowned: inSalon && developerToolsAvailable &&
           _salonUnlockMode == SalonUnlockDebugMode.forceOpen,
     );
+    if (inNightCafe && !visibleIds.contains(resident.id)) return;
     final previewDialogue = _debugTownResidents != null ||
         (inSalon && developerToolsAvailable &&
             _salonUnlockMode == SalonUnlockDebugMode.forceOpen);
@@ -686,7 +690,7 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
         dialogueProgress = dialogueProgress.markDialogueSeen(seenId);
       }
     }
-    final familyOuting = !inSalon && !inBakery && !inCommunityCenter &&
+    final familyOuting = !inSalon && !inBakery && !inCommunityCenter && !inNightCafe &&
         _page == 2 && _townArea == TownArea.shopping &&
         _debugTownResidents == null &&
         _townVisit.isFamilyOuting(
@@ -1490,6 +1494,8 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
               _showDialogue(resident, inSalon: true),
           onCommunityCenterResident: (resident) =>
               _showDialogue(resident, inCommunityCenter: true),
+          onNightCafeResident: (resident) =>
+              _showDialogue(resident, inNightCafe: true),
           marcheOpen: rules.marcheOpen,
           oyasumi: rules.oyasumi,
           clock: controller.clock,

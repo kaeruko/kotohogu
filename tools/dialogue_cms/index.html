@@ -105,7 +105,7 @@ nav button[aria-selected="false"]{background:#f7e9d1;color:#693d2c}
   <h2>表示プレビュー</h2>
   <p class="hint">仮の今日・ミッション達成数を入力して、どのセリフになるか確認できます。アプリの実データは変更しません。</p>
   <label>プレビューするキャラ</label><select id="previewResident"></select>
-  <label>会話する場所（仮設定）</label><select id="previewSite"><option value="roster">住民一覧</option><option value="town">屋外のまち</option><option value="salon">桜の美容室</option><option value="bakery">洋菓子店</option><option value="community_center">ことほぎ公民館</option></select>
+  <label>会話する場所（仮設定）</label><select id="previewSite"><option value="roster">住民一覧</option><option value="town">屋外のまち</option><option value="salon">桜の美容室</option><option value="bakery">洋菓子店</option><option value="community_center">ことほぎ公民館</option><option value="night_cafe">夜カフェ</option></select>
   <details><summary>所持している住民（仮設定）</summary>
     <p class="hint">美容室の開放条件などを検証します。実際のガチャ所持状況は変更しません。</p>
     <div id="previewOwned"></div>
@@ -246,7 +246,7 @@ function fresh(row){
 }
 function current(){if(selected===null)return null;return data.dialogues.find(e=>e.id===selected)||null}
 // BEGIN CMS DIALOGUE OVERVIEW HELPERS
-const siteLabels={"roster":"住民一覧","town":"屋外のまち","salon":"桜の美容室","bakery":"洋菓子店","community_center":"ことほぎ公民館"};
+const siteLabels={"roster":"住民一覧","town":"屋外のまち","salon":"桜の美容室","bakery":"洋菓子店","community_center":"ことほぎ公民館","night_cafe":"夜カフェ"};
 // Reading-only helpers: do not alter how the Flutter app selects dialogue.
 function dialogueCategoryMatches(entry, category) {
   if (category === "all") return true;
