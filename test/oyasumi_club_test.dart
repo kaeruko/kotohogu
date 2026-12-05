@@ -779,7 +779,7 @@ void main() {
       isFalse,
     );
   });
-  test('plaza and park backgrounds follow night hours independently of the club', () {
+  test('outdoor night backgrounds follow night hours independently of the club', () {
     const nightAsset = 'assets/kotohogu/park_background_night.png';
     const plazaNightAsset = 'assets/kotohogu/town_background_night.png';
     OyasumiScene at(int hour, {bool enabled = true}) => OyasumiScene(
@@ -796,12 +796,23 @@ void main() {
       expect(model.background(TownArea.plaza), plazaNightAsset);
       expect(model.takesOver(TownArea.plaza), isFalse);
       expect(model.residents(TownArea.plaza, [frog]), [frog]);
-      expect(model.background(TownArea.shopping), isNull);
+      expect(model.background(TownArea.shopping),
+          'assets/kotohogu/street_background_night.png');
+      expect(model.background(TownArea.village),
+          'assets/kotohogu/village_background_night.png');
+      expect(model.background(TownArea.library), isNull);
+      expect(model.background(TownArea.hospital), isNull);
+      expect(model.takesOver(TownArea.shopping), isFalse);
+      expect(model.takesOver(TownArea.village), isFalse);
+      expect(model.residents(TownArea.shopping, [frog]), [frog]);
+      expect(model.residents(TownArea.village, [frog]), [frog]);
       expect(model.takesOver(TownArea.park), isFalse);
       expect(model.residents(TownArea.park, [frog]), [frog]);
     }
     for (final hour in [6, 12, 17]) {
       expect(at(hour).background(TownArea.park), isNull);
+      expect(at(hour).background(TownArea.shopping), isNull);
+      expect(at(hour).background(TownArea.village), isNull);
       expect(at(hour).background(TownArea.plaza), isNull);
       expect(scene(20, hour: hour).background(TownArea.plaza), isNull);
     }
@@ -813,12 +824,22 @@ void main() {
       enabled: false,
     );
     expect(disabled.background(TownArea.plaza), plazaNightAsset);
+    expect(disabled.background(TownArea.shopping),
+        'assets/kotohogu/street_background_night.png');
+    expect(disabled.background(TownArea.village),
+        'assets/kotohogu/village_background_night.png');
     expect(disabled.takesOver(TownArea.plaza), isFalse);
     expect(disabled.residents(TownArea.plaza, [host, frog]), [host, frog]);
     final active = scene(20);
     expect(active.background(TownArea.park), nightAsset);
     expect(active.background(TownArea.plaza),
         'assets/kotohogu/town_background_night.png');
+    expect(active.background(TownArea.shopping),
+        'assets/kotohogu/street_background_night.png');
+    expect(active.background(TownArea.village),
+        'assets/kotohogu/village_background_night.png');
+    expect(active.takesOver(TownArea.shopping), isFalse);
+    expect(active.takesOver(TownArea.village), isFalse);
     expect(active.takesOver(TownArea.park), isFalse);
     expect(active.takesOver(TownArea.plaza), isTrue);
     expect(active.residents(TownArea.plaza, [TownResident.shiba]), active.cast);
@@ -875,20 +896,21 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('park scene swaps day and night artwork in place', (tester) async {
+  testWidgets('park, shopping and village swap day and night artwork in place',
+      (tester) async {
     tester.view.physicalSize = const Size(430, 930);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
-    Widget show(int hour) => MaterialApp(
+    Widget show(TownArea area, int hour) => MaterialApp(
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(context).copyWith(disableAnimations: true),
         child: child!,
       ),
       home: Scaffold(
         body: TownScene(
-          area: TownArea.park,
-          lifetimePoints: 90,
+          area: area,
+          lifetimePoints: area.unlockAt,
           residents: const [],
           oyasumi: OyasumiScene(
             saved: const OyasumiProgress(),
@@ -904,16 +926,19 @@ void main() {
       find.byKey(const ValueKey('town-background')),
     ).image as AssetImage).assetName;
 
-    await tester.pumpWidget(show(17));
-    await tester.pump();
-    expect(background(), 'assets/kotohogu/park_background.png');
-    await tester.pumpWidget(show(18));
-    await tester.pump();
-    expect(background(), 'assets/kotohogu/park_background_night.png');
-    await tester.pumpWidget(show(6));
-    await tester.pump();
-    expect(background(), 'assets/kotohogu/park_background.png');
-    expect(tester.takeException(), isNull);
+    for (final (area, name) in [
+      (TownArea.park, 'park'),
+      (TownArea.shopping, 'street'),
+      (TownArea.village, 'village'),
+    ]) {
+      for (final (hour, suffix) in [(17, ''), (18, '_night'), (6, '')]) {
+        await tester.pumpWidget(show(area, hour));
+        await tester.pump();
+        expect(background(), 'assets/kotohogu/${name}_background$suffix.png');
+        expect(tester.takeException(), isNull);
+      }
+    }
+    await tester.pumpWidget(const SizedBox());
   });
 
   test('exclusive cast and conversation peers use same event placement', () {

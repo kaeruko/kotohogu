@@ -204,6 +204,8 @@ class _TownSceneState extends State<TownScene> {
         null => (widget.area.sourceWidth, widget.area.sourceHeight),
         'assets/kotohogu/town_background_night.png' => (941, 1672),
         'assets/kotohogu/park_background_night.png' => (941, 1672),
+        'assets/kotohogu/street_background_night.png' => (941, 1672),
+        'assets/kotohogu/village_background_night.png' => (941, 1672),
         _ => throw StateError('Unknown night background: $nightBackground'),
       };
       if (sourceWidth == null || sourceHeight == null ||
