@@ -696,7 +696,8 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
         _townVisit.isFamilyOuting(
           controller.progress!.residents.owned, controller.progress!.points,
           afterOyasumiClub: controller.progress!.oyasumi.completed >= 3,
-          suspended: rules.timedEvents?.nailistOyasumiAfterWork ?? false) &&
+          suspended: (rules.timedEvents?.nailistOyasumiAfterWork ?? false) ||
+              rules.cafeGuests.contains(familyOutingDaughter)) &&
         (resident == familyOutingMother || resident == familyOutingDaughter);
     final afterWork = site == 'town' &&
         (rules.timedEvents?.nailistOyasumiAfterWork ?? false) &&
