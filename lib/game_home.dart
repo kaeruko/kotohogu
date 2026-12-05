@@ -17,6 +17,7 @@ class GameHome extends StatefulWidget {
     required this.onTown,
     required this.onResident,
     this.debugTownResidents,
+    this.night = false,
   });
   final Progress progress;
   final VoidCallback onMissions;
@@ -25,6 +26,7 @@ class GameHome extends StatefulWidget {
   final ValueChanged<TownResident> onResident;
   /// A temporary debug-only selection; null uses owned residents.
   final List<TownResident>? debugTownResidents;
+  final bool night;
 
   @override
   State<GameHome> createState() => _GameHomeState();
@@ -73,7 +75,10 @@ class _GameHomeState extends State<GameHome> {
         children: [
           Positioned.fill(
             child: Image.asset(
-              'assets/kotohogu/town_background.png',
+              widget.night
+                  ? 'assets/kotohogu/town_background_night.png'
+                  : 'assets/kotohogu/town_background.png',
+              key: const ValueKey('home-background'),
               fit: BoxFit.cover,
               excludeFromSemantics: true,
             ),

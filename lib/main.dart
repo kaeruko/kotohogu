@@ -234,7 +234,7 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
     controller.initialize();
     _scheduleMidnight();
     _clubClock = Timer.periodic(const Duration(seconds: 30), (_) {
-      if (mounted && _page == 2) setState(() {});
+      if (mounted && (_page == 0 || _page == 2)) setState(() {});
     });
   }
 
@@ -1154,6 +1154,7 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
                           onTown: () => _selectPage(2),
                           onResident: _showDialogue,
                           debugTownResidents: _debugTownResidents,
+                          night: _clubScene(progress).night,
                         ),
                         if (_tutorialReplay)
                           KotohogisuTutorial(

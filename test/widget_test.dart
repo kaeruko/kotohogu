@@ -144,10 +144,11 @@ void main() {
     WidgetTester tester,
     MemoryStore store, {
     bool showTutorial = false,
+    DateTime Function()? clock,
   }) async {
     final controller = ProgressController(
       store,
-      clock: () => DateTime(2026, 10, 9, 12),
+      clock: clock ?? () => DateTime(2026, 10, 9, 12),
     );
     final catalog = await tester.runAsync(DialogueCatalog.load);
     if (catalog == null) throw StateError('Dialogue asset did not load');
@@ -159,6 +160,36 @@ void main() {
     await tester.pumpAndSettle();
     return controller;
   }
+
+  testWidgets('home wallpaper follows the town night schedule while open',
+      (tester) async {
+    tester.view.physicalSize = const Size(430, 930);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    var now = DateTime(2026, 10, 9, 17, 59);
+    final controller = await launch(tester, MemoryStore(), clock: () => now);
+
+    String background() => (tester.widget<Image>(
+      find.byKey(const ValueKey('home-background')),
+    ).image as AssetImage).assetName;
+
+    expect(background(), 'assets/kotohogu/town_background.png');
+    for (final (time, asset) in [
+      (DateTime(2026, 10, 9, 18), 'town_background_night.png'),
+      (DateTime(2026, 10, 9, 23, 59), 'town_background_night.png'),
+      (DateTime(2026, 10, 10, 5, 59), 'town_background_night.png'),
+      (DateTime(2026, 10, 10, 6), 'town_background.png'),
+    ]) {
+      now = time;
+      await tester.pump(const Duration(seconds: 30));
+      await tester.pump();
+      expect(background(), 'assets/kotohogu/$asset');
+      expect(find.byKey(const ValueKey('open-town-scenery')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    }
+    await tester.pumpWidget(const SizedBox());
+    controller.dispose();
+  });
 
   testWidgets('menu can edit and persist the name across home and town', (tester) async {
     tester.view.physicalSize = const Size(360, 720);
