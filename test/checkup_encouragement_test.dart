@@ -37,6 +37,20 @@ void main() {
     await tester.tap(find.text('話す'));
     await tester.pumpAndSettle();
     expect(find.text('最近、何か検査を受けたの？'), findsOneWidget);
+    expect(find.byType(OutlinedButton), findsNWidgets(6));
+    for (final label in [
+      '大腸カメラ',
+      '胃カメラ',
+      '子宮頸がん検診',
+      '子宮体がん検査',
+      'マンモグラフィ',
+      'その他の検査',
+    ]) {
+      expect(find.text(label), findsOneWidget);
+    }
+    for (final label in ['血液検査', 'MRI', 'CT', '健康診断']) {
+      expect(find.text(label), findsNothing);
+    }
     await tester.tap(find.text('大腸カメラ'));
     await tester.pumpAndSettle();
     expect(find.text('下剤、大変だったね！'), findsOneWidget);

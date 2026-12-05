@@ -7,13 +7,9 @@ import 'resident_conversation_dialog.dart';
 const checkupOptions = <String, String>{
   '大腸カメラ': '030_pig_nurse_002',
   '胃カメラ': '030_pig_nurse_003',
-  '血液検査': '030_pig_nurse_004',
   '子宮頸がん検診': '030_pig_nurse_005',
   '子宮体がん検査': '030_pig_nurse_006',
   'マンモグラフィ': '030_pig_nurse_007',
-  'MRI': '030_pig_nurse_008',
-  'CT': '030_pig_nurse_009',
-  '健康診断': '030_pig_nurse_010',
   'その他の検査': '030_pig_nurse_011',
 };
 const checkupClosingId = '030_pig_nurse_012';
