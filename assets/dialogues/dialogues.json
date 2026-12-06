@@ -8811,6 +8811,34 @@
       "closing": "うん。あったかいのにする。"
     },
     {
+      "id": "050_nailist_037",
+      "residentId": "050_nailist",
+      "text": "ねーる、ここのフルーツゼリーだいすきなの〜！ ミルクゼリーとオレンジジュースのゼリーが入ってるんだよぉ。しろいのとオレンジの、いっしょにたべるとおいしいの♡",
+      "priority": 20,
+      "once": false,
+      "logic": "all",
+      "conditions": [
+        {
+          "type": "site",
+          "siteId": "night_cafe"
+        }
+      ]
+    },
+    {
+      "id": "050_nailist_038",
+      "residentId": "050_nailist",
+      "text": "ママとくるとね、いつもこのフルーツゼリーたべるの。きょうはねーるひとりでおやつなの！ ……ママにもたべさせてあげたいなぁ。",
+      "priority": 20,
+      "once": false,
+      "logic": "all",
+      "conditions": [
+        {
+          "type": "site",
+          "siteId": "night_cafe"
+        }
+      ]
+    },
+    {
       "id": "043_senior_cat_012",
       "residentId": "043_senior_cat",
       "text": "たまには夜のお茶もいいわねぇ。今日は窓の明かりを眺めていたいの。",
