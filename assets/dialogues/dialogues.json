@@ -9222,6 +9222,64 @@
       "closing": "ほほう！ 観測記録も見せてもらっていいかのう？"
     },
     {
+      "id": "008_professor_006",
+      "residentId": "008_professor",
+      "text": "パソコンくん、ケプラー宇宙望遠鏡の観測データから、深層学習を使って新しい惑星を2つ見つけたという論文があるんじゃよ。",
+      "priority": 40,
+      "once": true,
+      "logic": "all",
+      "conditions": [
+        {
+          "type": "site",
+          "siteId": "night_cafe"
+        },
+        {
+          "type": "townTogether",
+          "otherResidentId": "020_yagi"
+        },
+        {
+          "type": "townTogether",
+          "otherResidentId": "056_kakapo"
+        }
+      ],
+      "reply": {
+        "residentId": "020_yagi",
+        "text": "惑星が恒星の前を通ると、恒星が少し暗くなるんです。その明るさの変化から惑星らしい信号を見分けるAIですね。解析コードも公開されてますよ！"
+      },
+      "closing": "ほほう。かかぽくんの観測データにも、おもしろいものが隠れているかもしれんのう。"
+    },
+    {
+      "id": "056_kakapo_010",
+      "residentId": "056_kakapo",
+      "text": "かかぽの観測データもみてほしいぽ！ 新しい惑星がみつかったら、かかぽ星ってなまえにするぽ！",
+      "priority": 40,
+      "once": true,
+      "logic": "all",
+      "conditions": [
+        {
+          "type": "site",
+          "siteId": "night_cafe"
+        },
+        {
+          "type": "townTogether",
+          "otherResidentId": "020_yagi"
+        },
+        {
+          "type": "townTogether",
+          "otherResidentId": "008_professor"
+        },
+        {
+          "type": "seenDialogue",
+          "dialogueId": "008_professor_006"
+        }
+      ],
+      "reply": {
+        "residentId": "020_yagi",
+        "text": "いいよ！ まずはデータを見せてね。AIが惑星らしい信号を見つけても、本当に惑星なのか、はかせと一緒に確かめよう。"
+      },
+      "closing": "やったぽ！ 天文台から観測データもってくるぽ〜！"
+    },
+    {
       "id": "054_tanuki_025",
       "residentId": "054_tanuki",
       "text": "かかぽくんは、女の子にどうやってアプローチするの？",
