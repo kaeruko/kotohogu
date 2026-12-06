@@ -271,7 +271,7 @@
       "label": "ネイリスト",
       "profile": "桜の美容室で働く若いひつじのネイリスト。かわいいネイル、洋服、ヘアアクセサリーが大好きな、おしゃれで明るい女の子。お客さんが指先を見て笑顔になるのがうれしい。時々接客に疲れて家事や身だしなみが億劫になることもあるけれど、準備の手間を減らすなど、自分をいたわる小さな工夫を楽しんでいる。 おしゃべりさんの娘で、ママが大好き。仕事の合間にもママのことを思い出す。",
       "artFolder": "050_nailist",
-      "nextDialogueNumber": 37,
+      "nextDialogueNumber": 39,
       "inGacha": true,
       "walkInTown": false,
       "homeAreaId": "salon"
@@ -381,7 +381,7 @@
       "label": "かかぽ",
       "profile": "天文台で働く、夜行性のカカポ。星を観測したり、望遠鏡の手入れをしたり、観測記録をまとめたりするのがお仕事。空は飛べないけれど、木登りは得意。夜の公園で星を眺めるのが好きで、語尾に「ぽ」がつく。",
       "artFolder": "056_kakapo",
-      "nextDialogueNumber": 10,
+      "nextDialogueNumber": 11,
       "inGacha": true,
       "walkInTown": true,
       "homeAreaId": "park"
@@ -403,7 +403,7 @@
       "label": "なんでもはかせ",
       "profile": "本と眼鏡が目印のフクロウの博士。専門をひとつに絞らず、身近な疑問から研究論文まで何でも調べるのが大好き。知らないことに出会うとうれしくなる。夜カフェの常連で、パソコンくんと話が弾む。",
       "artFolder": "008_professor",
-      "nextDialogueNumber": 6,
+      "nextDialogueNumber": 7,
       "inGacha": true,
       "walkInTown": true,
       "homeAreaId": "shopping"
