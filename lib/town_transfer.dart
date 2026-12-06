@@ -204,9 +204,11 @@ class _TownTransferPageState extends State<TownTransferPage> {
                 OutlinedButton(
                   onPressed: _busy ? null : () => _run(() async {
                     await Clipboard.setData(ClipboardData(text: issued.code));
-                    if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('コードをコピーしました')),
-                    );
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('コードをコピーしました')),
+                      );
+                    }
                   }),
                   child: const Text('コードをコピー'),
                 ),

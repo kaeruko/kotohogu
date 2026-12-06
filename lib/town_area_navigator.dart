@@ -267,7 +267,7 @@ class _TownAreaNavigatorState extends State<TownAreaNavigator> {
               child: FilledButton.tonalIcon(
                 key: const ValueKey('shopping-night-cafe-entrance'),
                 onPressed: () {
-                  final schedule = cafeSchedule!;
+                  final schedule = cafeSchedule;
                   if (!schedule.includes(clock())) {
                     setState(() {});
                     return;
