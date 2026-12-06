@@ -42,6 +42,7 @@ class _NightCafeRoomState extends State<NightCafeRoom>
     TownResident.c050_nailist: Offset(665, 600.72),
     TownResident.c043_senior_cat: Offset(265, 550.66),
     TownResident.c056_kakapo: Offset(265, 740.89),
+    TownResident.c054_tanuki: Offset(90, 740.89),
   };
 
   List<TownResident> get _guests {

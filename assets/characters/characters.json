@@ -326,7 +326,7 @@
       "label": "ぽちゃくん",
       "profile": "",
       "artFolder": "054_tanuki",
-      "nextDialogueNumber": 25,
+      "nextDialogueNumber": 27,
       "inGacha": true,
       "walkInTown": true,
       "homeAreaId": "library"
@@ -403,7 +403,7 @@
       "label": "なんでもはかせ",
       "profile": "本と眼鏡が目印のフクロウの博士。専門をひとつに絞らず、身近な疑問から研究論文まで何でも調べるのが大好き。知らないことに出会うとうれしくなる。夜カフェの常連で、パソコンくんと話が弾む。",
       "artFolder": "008_professor",
-      "nextDialogueNumber": 5,
+      "nextDialogueNumber": 6,
       "inGacha": true,
       "walkInTown": true,
       "homeAreaId": "shopping"

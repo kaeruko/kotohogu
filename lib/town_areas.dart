@@ -314,6 +314,8 @@ List<TownResident> nightCafeResidents(
     if (members.contains(TownResident.c043_senior_cat)) TownResident.c043_senior_cat,
     if (nightAt.hour == 22 && members.contains(TownResident.c056_kakapo))
       TownResident.c056_kakapo,
+    if (nightAt.hour == 22 && members.contains(TownResident.c054_tanuki))
+      TownResident.c054_tanuki,
   ]);
 }
 

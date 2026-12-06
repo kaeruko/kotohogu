@@ -33,6 +33,21 @@ void main() {
     }
   });
 
+  test('Pochakun visits at 22:00 only when owned and leaves the library', () {
+    const owned = [TownResident.c054_tanuki, TownResident.c056_kakapo];
+    final breakTime = DateTime(2026, 12, 5, 22);
+    final late = DateTime(2026, 12, 5, 23);
+    expect(nightCafeResidents(owned, 180, nightAt: breakTime),
+        containsAll(owned));
+    expect(nightCafeResidents([], 180, nightAt: breakTime),
+        isNot(contains(TownResident.c054_tanuki)));
+    expect(nightCafeResidents(owned, 180, nightAt: late),
+        isNot(contains(TownResident.c054_tanuki)));
+    expect(areaResidents(owned, TownArea.library, lifetimePoints: 390,
+        visit: TownVisit(familyOutingOverride: false), night: true,
+        nightAt: breakTime), isNot(contains(TownResident.c054_tanuki)));
+  });
+
   testWidgets('cafe sprites can be tapped and Kakapo visits at 22:00', (tester) async {
     tester.view.physicalSize = const Size(430, 930);
     tester.view.devicePixelRatio = 1;
@@ -42,19 +57,26 @@ void main() {
     await tester.pumpWidget(MaterialApp(home: NightCafeRoom(
       schedule: EventTimeWindow.fromHours(18, 6), clock: () => now,
       ownedResidents: const [TownResident.c020_yagi, TownResident.c050_nailist,
-        TownResident.c043_senior_cat, TownResident.c056_kakapo],
+        TownResident.c043_senior_cat, TownResident.c056_kakapo,
+        TownResident.c054_tanuki],
       onResident: (resident) async { spoken.add(resident); },
     )));
     final staff = find.byKey(const ValueKey('night-cafe-resident-017_barista'));
     final kakapo = find.byKey(const ValueKey('night-cafe-resident-056_kakapo'));
     expect(staff, findsOneWidget);
     expect(kakapo, findsNothing);
+    final pocha = find.byKey(const ValueKey('night-cafe-resident-054_tanuki'));
+    expect(pocha, findsNothing);
     await tester.tap(staff);
     await tester.pump();
     expect(spoken, [TownResident.c017_barista]);
     now = DateTime(2026, 12, 5, 22);
     await tester.pump(const Duration(seconds: 30));
     expect(kakapo, findsOneWidget);
+    expect(pocha, findsOneWidget);
+    await tester.tap(pocha);
+    await tester.pump();
+    expect(spoken, [TownResident.c017_barista, TownResident.c054_tanuki]);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });

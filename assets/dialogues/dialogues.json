@@ -9169,6 +9169,79 @@
         "text": "ぼくのとなりにいるといいもふ。いっしょにじっとするもふ〜"
       },
       "closing": "それじゃつかまっちゃうぽ～～！！"
+    },
+    {
+      "id": "008_professor_005",
+      "residentId": "008_professor",
+      "text": "かかぽくん、昨夜は何を観測しておったのかね？",
+      "priority": 40,
+      "once": true,
+      "logic": "all",
+      "conditions": [
+        {
+          "type": "site",
+          "siteId": "night_cafe"
+        },
+        {
+          "type": "townTogether",
+          "otherResidentId": "056_kakapo"
+        }
+      ],
+      "reply": {
+        "residentId": "056_kakapo",
+        "text": "木星を観測してたぽ！ 木星のまわりのお月さまも見えたぽ〜。こんど天文台にあそびにきてぽ！"
+      },
+      "closing": "ほほう！ 観測記録も見せてもらっていいかのう？"
+    },
+    {
+      "id": "054_tanuki_025",
+      "residentId": "054_tanuki",
+      "text": "かかぽくんは、女の子にどうやってアプローチするの？",
+      "priority": 40,
+      "once": true,
+      "logic": "all",
+      "conditions": [
+        {
+          "type": "site",
+          "siteId": "night_cafe"
+        },
+        {
+          "type": "townTogether",
+          "otherResidentId": "056_kakapo"
+        }
+      ],
+      "reply": {
+        "residentId": "056_kakapo",
+        "text": "おっきな声で、ぼん、ぼんって鳴くぽ！ でも、ぜんぜん来ないぽ……。"
+      },
+      "closing": "……ぼくたち、仲良くなれそうだね。"
+    },
+    {
+      "id": "054_tanuki_026",
+      "residentId": "054_tanuki",
+      "text": "かかぽくんのマッチングアプリのプロフィール、ぼくが考えてあげるよ！",
+      "priority": 40,
+      "once": true,
+      "logic": "all",
+      "conditions": [
+        {
+          "type": "site",
+          "siteId": "night_cafe"
+        },
+        {
+          "type": "townTogether",
+          "otherResidentId": "056_kakapo"
+        },
+        {
+          "type": "seenDialogue",
+          "dialogueId": "054_tanuki_025"
+        }
+      ],
+      "reply": {
+        "residentId": "056_kakapo",
+        "text": "天文台勤務、木登りが得意、おうちもあるぽ！ でも女の子のカカポが登録してないぽ……。"
+      },
+      "closing": "いい条件なのに……そこからかぁ。"
     }
   ]
 }
