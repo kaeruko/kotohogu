@@ -1082,7 +1082,7 @@
       "title": "婚活仲間だぽ！",
       "area": "shopping",
       "unlockAt": 570,
-      "image": "story_kakapo_night_cafe.png",
+      "image": "story_020_kakapo_marriage_before.webp",
       "dialogue": [
         {
           "speaker": "054_tanuki",
@@ -1124,14 +1124,15 @@
           "speaker": "056_kakapo",
           "text": "うれしいぽ！ 次は婚活の作戦も考えるぽ〜"
         }
-      ]
+      ],
+      "resultImage": "story_020_kakapo_marriage_after.webp"
     },
     {
       "id": "episode_18",
       "title": "プロフィール写真だぽ！",
       "area": "shopping",
       "unlockAt": 600,
-      "image": "story_kakapo_night_cafe.png",
+      "image": "story_021_kakapo_profile_before.webp",
       "dialogue": [
         {
           "speaker": "054_tanuki",
@@ -1173,14 +1174,15 @@
           "speaker": "054_tanuki",
           "text": "だ、大丈夫？ コトホグルの写真にしようか……"
         }
-      ]
+      ],
+      "resultImage": "story_021_kakapo_profile_after.webp"
     },
     {
       "id": "episode_19",
       "title": "デートの練習だぽ！",
       "area": "shopping",
       "unlockAt": 630,
-      "image": "story_kakapo_night_cafe.png",
+      "image": "story_022_kakapo_date_before.webp",
       "dialogue": [
         {
           "speaker": "054_tanuki",
@@ -1222,14 +1224,15 @@
           "speaker": "056_kakapo",
           "text": "むずかしいぽ〜！"
         }
-      ]
+      ],
+      "resultImage": "story_022_kakapo_date_after.webp"
     },
     {
       "id": "episode_20",
       "title": "天文台で待ち合わせ",
       "area": "park",
       "unlockAt": 660,
-      "image": "story_kakapo_park.png",
+      "image": "story_023_kakapo_observatory_before.webp",
       "dialogue": [
         {
           "speaker": "056_kakapo",
@@ -1267,11 +1270,12 @@
           "speaker": "054_tanuki",
           "text": "ぼくも。それ、いちばんの難問だね……"
         }
-      ]
+      ],
+      "resultImage": "story_023_kakapo_observatory_after.webp"
     },
     {
       "id": "episode_21",
-      "title": "婚活作戦会議",
+      "title": "ぼくの織姫さまはどこぽ？",
       "area": "shopping",
       "unlockAt": 690,
       "image": "story_kakapo_night_cafe.png",
@@ -1282,43 +1286,79 @@
         },
         {
           "speaker": "054_tanuki",
-          "text": "ぼくもだよ。お互い、プロフィールを見直してみようか"
+          "text": "ぼくもだよ……"
         },
         {
           "speaker": "056_kakapo",
-          "text": "コトホグルで勝ったほうが、負けたほうのプロフィールを書き直すぽ！"
+          "text": "そういえば、織姫と彦星は、年に一度しか会えないぽ"
         },
         {
           "speaker": "054_tanuki",
-          "text": "えっ……変なこと書かないでよ？"
+          "text": "遠距離恋愛だねえ"
+        },
+        {
+          "speaker": "056_kakapo",
+          "text": "でも、年に一度は会えるぽ！ うらやましいぽ〜！"
+        },
+        {
+          "speaker": "054_tanuki",
+          "text": "……ぼくたちは年に一度もデートできてないもんね"
+        },
+        {
+          "speaker": "056_kakapo",
+          "text": "ぼくの織姫さま、どこにいるぽ……"
+        },
+        {
+          "speaker": "054_tanuki",
+          "text": "そうだ！ コトホグルで勝ったほうの恋がかなうように、星にお願いしようよ"
+        },
+        {
+          "speaker": "056_kakapo",
+          "text": "ぜったい勝つぽ〜！！"
         }
       ],
       "duel": {
         "player": "056_kakapo",
         "opponent": "054_tanuki"
       },
-      "clue": "また明日も一局",
-      "result": "プロフィールを見直すふたり。婚活はまだまだ続くけれど、夜の喫茶店には楽しみができた。",
+      "clue": "ふたつの星に、ふたつの願い",
+      "result": "まだ織姫さまには出会えないけれど、お互いの幸せを願う友達ができたふたり。今夜も星がやさしく見守っている。",
       "resultDialogue": [
         {
           "speaker": "056_kakapo",
-          "text": "ぽちゃくんのプロフィール、書いてみたぽ！"
+          "text": "勝ったぽ！ お星さま、かわいいお嫁さんに会わせてほしいぽ！"
         },
         {
           "speaker": "054_tanuki",
-          "text": "『みどりいろでふくふくした女の子がすきぽ！』……これ、かかぽくんの好みじゃないか！"
+          "text": "どんなお願いをするか、ずっと考えてたんだね"
         },
         {
           "speaker": "056_kakapo",
-          "text": "まちがえたぽ〜〜！！"
+          "text": "あっ！ ぽちゃくんにもかわいいお嫁さんができますようにぽ！"
         },
         {
           "speaker": "054_tanuki",
-          "text": "あはは、また明日も一局やろうね"
+          "text": "……ぼくの分までお願いしてくれるの？"
         },
         {
           "speaker": "056_kakapo",
-          "text": "もちろんぽ〜！"
+          "text": "婚活仲間だもんぽ！"
+        },
+        {
+          "speaker": "054_tanuki",
+          "text": "ありがとう。じゃあ、ぼくもかかぽくんの分をお願いするね"
+        },
+        {
+          "speaker": "056_kakapo",
+          "text": "これでふたりとも結婚できるぽ〜♡"
+        },
+        {
+          "speaker": "054_tanuki",
+          "text": "……明日もここで待ち合わせしようか"
+        },
+        {
+          "speaker": "056_kakapo",
+          "text": "するぽ〜！"
         }
       ]
     }
