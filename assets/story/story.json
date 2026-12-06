@@ -1076,6 +1076,247 @@
         }
       ],
       "resultImage": "story_019_neru_shopping_after.webp"
+    },
+    {
+      "id": "episode_17",
+      "title": "婚活仲間だぽ！",
+      "area": "shopping",
+      "unlockAt": 570,
+      "image": "story_kakapo_night_cafe.png",
+      "dialogue": [
+        {
+          "speaker": "054_tanuki",
+          "text": "かかぽくんは、どんな女の子がタイプなの？"
+        },
+        {
+          "speaker": "056_kakapo",
+          "text": "みどりいろで、ふくふくしてて、いっしょにお星さまを見てくれる子がいいぽ〜♡"
+        },
+        {
+          "speaker": "054_tanuki",
+          "text": "出会いはあるの？"
+        },
+        {
+          "speaker": "056_kakapo",
+          "text": "絶滅危惧種だから、そもそも女の子がすくないぽ……"
+        },
+        {
+          "speaker": "054_tanuki",
+          "text": "それはぼくより深刻だね……"
+        },
+        {
+          "speaker": "056_kakapo",
+          "text": "コトホグルでもして気晴らしするぽ！"
+        }
+      ],
+      "duel": {
+        "player": "056_kakapo",
+        "opponent": "054_tanuki"
+      },
+      "clue": "婚活仲間ができたぽ",
+      "result": "夜の喫茶店で、婚活仲間のふたりはコトホグルを楽しんだ。",
+      "resultDialogue": [
+        {
+          "speaker": "054_tanuki",
+          "text": "ふふ、いい勝負だったね。またやろうよ"
+        },
+        {
+          "speaker": "056_kakapo",
+          "text": "うれしいぽ！ 次は婚活の作戦も考えるぽ〜"
+        }
+      ]
+    },
+    {
+      "id": "episode_18",
+      "title": "プロフィール写真だぽ！",
+      "area": "shopping",
+      "unlockAt": 600,
+      "image": "story_kakapo_night_cafe.png",
+      "dialogue": [
+        {
+          "speaker": "054_tanuki",
+          "text": "かかぽくん、コトホグルが得意ってプロフィールに書いたら？"
+        },
+        {
+          "speaker": "056_kakapo",
+          "text": "得意ぽ！ まちでいちばん強いぽ！"
+        },
+        {
+          "speaker": "054_tanuki",
+          "text": "えっ、本当？ じゃあ勝負してみようよ"
+        }
+      ],
+      "duel": {
+        "player": "056_kakapo",
+        "opponent": "054_tanuki"
+      },
+      "clue": "得意なことを写真に",
+      "result": "一局のあと、ぽちゃくんはプロフィール用の写真を撮ることにした。",
+      "resultDialogue": [
+        {
+          "speaker": "054_tanuki",
+          "text": "なかなか強いね。写真はどうする？"
+        },
+        {
+          "speaker": "056_kakapo",
+          "text": "木登りしてるところがいいぽ！ かっこいいぽ！"
+        },
+        {
+          "speaker": "054_tanuki",
+          "text": "もうちょっと上を向いて……"
+        },
+        {
+          "speaker": "056_kakapo",
+          "text": "わっ、わわわっ！ ……いたいぽ〜〜！！"
+        },
+        {
+          "speaker": "054_tanuki",
+          "text": "だ、大丈夫？ コトホグルの写真にしようか……"
+        }
+      ]
+    },
+    {
+      "id": "episode_19",
+      "title": "デートの練習だぽ！",
+      "area": "shopping",
+      "unlockAt": 630,
+      "image": "story_kakapo_night_cafe.png",
+      "dialogue": [
+        {
+          "speaker": "054_tanuki",
+          "text": "女の子と二人きりになったら、何するの？"
+        },
+        {
+          "speaker": "056_kakapo",
+          "text": "ぼーーん、ぼーーん！"
+        },
+        {
+          "speaker": "054_tanuki",
+          "text": "……いっしょにパズルをするのはどう？"
+        },
+        {
+          "speaker": "056_kakapo",
+          "text": "練習するぽ！ ぽちゃくん、女の子役やってぽ！"
+        }
+      ],
+      "duel": {
+        "player": "056_kakapo",
+        "opponent": "054_tanuki"
+      },
+      "clue": "デートの予行演習",
+      "result": "ふたりはデートの練習としてコトホグルを対戦した。",
+      "resultDialogue": [
+        {
+          "speaker": "054_tanuki",
+          "text": "楽しかったです。また遊びましょうね♡"
+        },
+        {
+          "speaker": "056_kakapo",
+          "text": "ぼーーん、ぼーーん！"
+        },
+        {
+          "speaker": "054_tanuki",
+          "text": "そこは『ぼくも楽しかった』って言うんだよ"
+        },
+        {
+          "speaker": "056_kakapo",
+          "text": "むずかしいぽ〜！"
+        }
+      ]
+    },
+    {
+      "id": "episode_20",
+      "title": "天文台で待ち合わせ",
+      "area": "park",
+      "unlockAt": 660,
+      "image": "story_kakapo_park.png",
+      "dialogue": [
+        {
+          "speaker": "056_kakapo",
+          "text": "ここで木星を見せてあげるぽ！ こっちで木の実をたべるぽ"
+        },
+        {
+          "speaker": "054_tanuki",
+          "text": "へえ、すてきなデートコースだね。でも今日は曇ってるね……"
+        },
+        {
+          "speaker": "056_kakapo",
+          "text": "こんな日のデートも想定しておかないとだめぽ！ コトホグルするぽ！"
+        }
+      ],
+      "duel": {
+        "player": "056_kakapo",
+        "opponent": "054_tanuki"
+      },
+      "clue": "曇りの日も楽しいぽ",
+      "result": "星が見えない夜も、天文台でふたりはコトホグルを楽しんだ。",
+      "resultDialogue": [
+        {
+          "speaker": "054_tanuki",
+          "text": "曇りでも楽しかったよ"
+        },
+        {
+          "speaker": "056_kakapo",
+          "text": "ぽちゃくんも、彼女ができたら連れてきていいぽ！"
+        },
+        {
+          "speaker": "054_tanuki",
+          "text": "……うん。かかぽくんもね"
+        }
+      ]
+    },
+    {
+      "id": "episode_21",
+      "title": "婚活作戦会議",
+      "area": "shopping",
+      "unlockAt": 690,
+      "image": "story_kakapo_night_cafe.png",
+      "dialogue": [
+        {
+          "speaker": "056_kakapo",
+          "text": "今日もマッチングしなかったぽ……"
+        },
+        {
+          "speaker": "054_tanuki",
+          "text": "ぼくもだよ。お互い、プロフィールを見直してみようか"
+        },
+        {
+          "speaker": "056_kakapo",
+          "text": "コトホグルで勝ったほうが、負けたほうのプロフィールを書き直すぽ！"
+        },
+        {
+          "speaker": "054_tanuki",
+          "text": "えっ……変なこと書かないでよ？"
+        }
+      ],
+      "duel": {
+        "player": "056_kakapo",
+        "opponent": "054_tanuki"
+      },
+      "clue": "また明日も一局",
+      "result": "プロフィールを見直すふたり。婚活はまだまだ続くけれど、夜の喫茶店には楽しみができた。",
+      "resultDialogue": [
+        {
+          "speaker": "056_kakapo",
+          "text": "ぽちゃくんのプロフィール、書いてみたぽ！"
+        },
+        {
+          "speaker": "054_tanuki",
+          "text": "『みどりいろでふくふくした女の子がすきぽ！』……これ、かかぽくんの好みじゃないか！"
+        },
+        {
+          "speaker": "056_kakapo",
+          "text": "まちがえたぽ〜〜！！"
+        },
+        {
+          "speaker": "054_tanuki",
+          "text": "あはは、また明日も一局やろうね"
+        },
+        {
+          "speaker": "056_kakapo",
+          "text": "もちろんぽ〜！"
+        }
+      ]
     }
   ],
   "chapters": [
@@ -1108,6 +1349,12 @@
       "id": "neru_mama",
       "title": "ねるとママのおやくそく",
       "startEpisodeId": "episode_14",
+      "duelStage": "crossRoom"
+    },
+    {
+      "id": "kakapo_pochakun",
+      "title": "かかぽとぽちゃくんの婚活",
+      "startEpisodeId": "episode_17",
       "duelStage": "crossRoom"
     }
   ]
