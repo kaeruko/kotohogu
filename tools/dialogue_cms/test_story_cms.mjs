@@ -69,13 +69,16 @@ test("adding chapter duels through the editor preserves the published episodes",
         if (match) return match;
       }
     }
-    const select = find(nodes.get(parent));
+    const select = find(parent instanceof Element ? parent : nodes.get(parent));
+    assert.ok(select, label);
     assert.ok(select.children.some(option => option.value === value), label);
     select.value = value;
     select.onchange();
   }
   nodes.get("addDuelChapter").onclick();
-  select("list", "この章の対戦", "endgame");
+  const newChapter = nodes.get("list").children.filter(node => node.className === "chapter-header").at(-1);
+  assert.ok(newChapter);
+  select(newChapter, "この章の対戦", "endgame");
   select("fields", "主人公", "001_shiba");
   select("fields", "対戦相手", "038_lion_lady");
   nodes.get("addDuelEpisode").onclick();

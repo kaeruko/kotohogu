@@ -20,6 +20,8 @@ const functions=new Function('residents','missions',html.slice(i+start.length,j)
 const {dialogueCategoryMatches,conditionDescription,dialogueRuleText}=functions(residents,missions);
 const rows=dialogue.dialogues;
 const byId=new Map(rows.map(row=>[row.id,row]));
+const expectedSiteLabels={roster:'住民一覧',town:'屋外のまち',salon:'桜の美容室',
+  bakery:'洋菓子店',community_center:'ことほぎ公民館',night_cafe:'夜カフェ'};
 
 test('all local dialogue types have a readable rule summary',()=>{
   assert.ok(rows.length>200);
@@ -32,7 +34,12 @@ test('all local dialogue types have a readable rule summary',()=>{
     if(row.firstGreeting)assert.match(description,/初対面/);
     if(row.conditions.some(c=>c.type==='site')){
       assert.equal(dialogueCategoryMatches(row,'site'),true);
-      assert.match(description,/ことほぎ公民館で話しかけたときだけ/);
+      for(const condition of row.conditions.filter(c=>c.type==='site')){
+        assert.ok(Object.hasOwn(expectedSiteLabels,condition.siteId),row.id+' unknown site '+condition.siteId);
+        const expected=expectedSiteLabels[condition.siteId]+'で話しかけたときだけ';
+        assert.equal(conditionDescription(condition),expected,row.id);
+        assert.ok(description.includes(expected),row.id);
+      }
     }
     if(row.priority===-1000){
       assert.equal(dialogueCategoryMatches(row,'facility'),true);

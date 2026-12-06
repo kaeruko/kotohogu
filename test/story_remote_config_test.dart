@@ -37,14 +37,14 @@ void main() {
       parseHostedStory(jsonEncode(story), base, residents);
 
   test(
-    'the hosted seventeen-episode story pins its cast and artwork',
+    'the hosted story pins its cast and artwork',
     () {
       final json = storyDocument();
       final catalog = parse(json);
       expect(catalog.baseUri, base);
       expect(catalog.title, json['title']);
-      expect(catalog.episodes.length, 17);
       expect(catalog.episodes.length, _episodes(json).length);
+      expect(catalog.episodes.length, greaterThanOrEqualTo(22));
       expect(catalog.episodes.first.id, storyEpisodes.first.id);
       final first = catalog.episodes.first.dialogue.first.$1;
       final speaker = _episodes(json).first['dialogue'][0]['speaker'] as String;
@@ -80,7 +80,7 @@ void main() {
 
   test('each episode keeps its solved dialogue aligned with bundled data', () {
     final hostedEpisodes = parse(storyDocument()).episodes;
-    expect(hostedEpisodes.length, 17);
+    expect(hostedEpisodes.length, greaterThanOrEqualTo(storyEpisodes.length));
     expect(storyEpisodes.length, 14);
     for (var index = 0; index < storyEpisodes.length; index++) {
       final hosted = hostedEpisodes[index].resultDialogue;
@@ -113,9 +113,10 @@ void main() {
 
   test('stamp arc ends before the Mosædo story begins', () {
     final catalog = parse(storyDocument());
-    expect(catalog.episodes.length, 17);
-    expect(catalog.episodes.map((e) => e.unlockAt), [0, 90, 120, 150, 180, 210, 240, 270, 300, 330, 360, 390, 420, 450, 480, 510, 540]);
-    expect(catalog.episodes.map((e) => e.title), [
+    expect(catalog.episodes.length, greaterThanOrEqualTo(22));
+    final published = catalog.episodes.take(22).toList();
+    expect(published.map((e) => e.unlockAt), [0, 90, 120, 150, 180, 210, 240, 270, 300, 330, 360, 390, 420, 450, 480, 510, 540, 570, 600, 630, 660, 690]);
+    expect(published.map((e) => e.title), [
       'たいそうのはんこカード？',
       '木の下になにがある？',
       'ひみつのごほうび',
@@ -133,12 +134,17 @@ void main() {
       'ねるのネイルサロン',
       'まま、ねるかわいい？',
       'ママとおでかけ',
+      '婚活仲間だぽ！',
+      'プロフィール写真だぽ！',
+      'デートの練習だぽ！',
+      '天文台で待ち合わせ',
+      'ぼくの織姫さまはどこぽ？',
     ]);
     expect(catalog.episodes.first.clue, 'おおきな きのした');
     expect(catalog.episodes[1].clue, 'ほんとうにはんこカード！');
-    expect(catalog.chapters.map((chapter) => chapter.title),
-        ['しばぽめ', 'モサエド', 'およめさん', 'おやすみクラブ', 'おしゃれさんの美容室', 'ねるとママのおやくそく']);
-    expect(catalog.chapters.map((chapter) => chapter.startIndex), [0, 3, 5, 8, 11, 14]);
+    expect(catalog.chapters.take(7).map((chapter) => chapter.title),
+        ['しばぽめ', 'モサエド', 'およめさん', 'おやすみクラブ', 'おしゃれさんの美容室', 'ねるとママのおやくそく', 'かかぽとぽちゃくんの婚活']);
+    expect(catalog.chapters.take(7).map((chapter) => chapter.startIndex), [0, 3, 5, 8, 11, 14, 17]);
     expect(catalog.chapters.take(storyChapters.length).map((chapter) => chapter.id),
         storyChapters.map((chapter) => chapter.id));
     final ending = catalog.episodes[2].resultDialogue;
@@ -184,7 +190,7 @@ void main() {
     expect(salon[0].dialogue.any((t) => t.$1.label == 'おしゃべりさん'), isTrue);
     expect(salon[1].dialogue.any((t) => t.$1.label == 'ネイリスト'), isTrue);
     expect(salon[2].resultDialogue.any((t) => t.$2.contains('正解は一つじゃない')), isTrue);
-    for (final (i, episode) in catalog.episodes.indexed) {
+    for (final (i, episode) in published.indexed) {
       expect(episode.size, i < 11 ? 4 : 6);
     }
   });
@@ -192,8 +198,13 @@ void main() {
 
   test('chapter six uses a single duel rule with three distinct boards', () {
     final catalog = parse(storyDocument());
-    final chapter = catalog.chapters.last;
-    final episodes = catalog.episodes.skip(14).toList();
+    final chapterIndex = catalog.chapters.indexWhere((c) => c.id == 'neru_mama');
+    expect(chapterIndex, greaterThanOrEqualTo(0));
+    final chapter = catalog.chapters[chapterIndex];
+    final end = chapterIndex + 1 < catalog.chapters.length
+        ? catalog.chapters[chapterIndex + 1].startIndex
+        : catalog.episodes.length;
+    final episodes = catalog.episodes.sublist(chapter.startIndex, end);
     expect(chapter.id, 'neru_mama');
     expect(chapter.startIndex, 14);
     expect(chapter.duelStage, StoryDuelStage.crossRoom);
@@ -219,6 +230,27 @@ void main() {
       'story_019_neru_shopping_after.webp',
     ]);
     expect(episodes.every((episode) => episode.image != episode.resultImage), isTrue);
+  });
+
+  test('chapter seven preserves the five kakapo and pochakun duels', () {
+    final catalog = parse(storyDocument());
+    final chapterIndex = catalog.chapters.indexWhere((c) => c.id == 'kakapo_pochakun');
+    expect(chapterIndex, greaterThanOrEqualTo(0));
+    final chapter = catalog.chapters[chapterIndex];
+    final end = chapterIndex + 1 < catalog.chapters.length
+        ? catalog.chapters[chapterIndex + 1].startIndex
+        : catalog.episodes.length;
+    final episodes = catalog.episodes.sublist(chapter.startIndex, end);
+    expect(chapter.startIndex, 17);
+    expect(chapter.duelStage, StoryDuelStage.crossRoom);
+    expect(episodes.length, greaterThanOrEqualTo(5));
+    final published = episodes.take(5).toList();
+    expect(published.map((e) => e.duel!.stage), everyElement(StoryDuelStage.crossRoom));
+    expect(published.map((e) => e.duel!.variant), [0, 1, 2, 3, 4]);
+    expect(published.map((e) => e.duel!.player.label), everyElement('かかぽ'));
+    expect(published.map((e) => e.duel!.opponent.label), everyElement('ぽちゃくん'));
+    expect(published.map((e) => e.puzzle).toSet().length, 5);
+    expect(published.map((e) => e.solution).toSet().length, 5);
   });
 
   test('text edits retain a signature and structural edits create a new edition', () {

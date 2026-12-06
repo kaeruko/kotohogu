@@ -14,6 +14,13 @@ on:
       - 'tools/dialogue_cms/server.py'
       - 'tools/dialogue_cms/characters.py'
       - 'tools/dialogue_cms/areas.py'
+      - 'tools/dialogue_cms/test_*.py'
+      - 'tools/aws/test_*.py'
+      - 'test/local_content_preview_test.dart'
+      - 'test/local_town_visitors_test.dart'
+      - 'test/local_town_integration_test.dart'
+      - 'test/story_remote_config_test.dart'
+      - '.github/workflows/publish-content.yml'
   workflow_dispatch:
 
 permissions:
