@@ -156,19 +156,88 @@ bool _loopFits(String areaId, TownWalkRoute route, double dx, double dy) =>
         _insideWalkPolygon(p, route.x + dx + route.width, route.y + dy + route.height));
 
 final _regionRouteCache = <(String, double, double), List<TownWalkRoute>>{};
+final _spacedRouteCache =
+    <(String, double, double, int, (int, TownWalkRoute)?), List<TownWalkRoute>>{};
+
+/// Minimum separation between entire loops in image-width units.
+double _routeGapSquared(TownWalkRoute a, TownWalkRoute b, double aspect) {
+  final dx = math.max(0.0,
+      math.max(a.x - (b.x + b.width), b.x - (a.x + a.width)));
+  final dy = math.max(0.0,
+      math.max(a.y - (b.y + b.height), b.y - (a.y + a.height))) * aspect;
+  return dx * dx + dy * dy;
+}
+
+/// Keep walking loops apart for the whole animation, including pauses.
+List<TownWalkRoute> _spacedRoutes(
+  List<TownWalkRoute> candidates,
+  int count,
+  double aspect,
+  (int, TownWalkRoute)? reserved,
+) {
+  final freeCount = count - (reserved == null ? 0 : 1);
+  final chosen = <TownWalkRoute>[];
+  final used = List<bool>.filled(candidates.length, false);
+  final gaps = [
+    for (final route in candidates)
+      reserved == null
+          ? double.infinity
+          : _routeGapSquared(route, reserved.$2, aspect),
+  ];
+  final uniqueCount = math.min(freeCount, candidates.length);
+  for (var n = 0; n < uniqueCount; n++) {
+    // Preserve the central solo route; otherwise repeatedly choose the
+    // route farthest from every occupied loop.
+    var best = n == 0 && reserved == null && freeCount == 1
+        ? candidates.length ~/ 2 : -1;
+    if (best < 0) {
+      for (var i = 0; i < candidates.length; i++) {
+        if (!used[i] && (best < 0 || gaps[i] > gaps[best])) best = i;
+      }
+    }
+    final route = candidates[best];
+    chosen.add(route);
+    used[best] = true;
+    for (var i = 0; i < candidates.length; i++) {
+      if (!used[i]) {
+        gaps[i] = math.min(gaps[i], _routeGapSquared(candidates[i], route, aspect));
+      }
+    }
+  }
+  // A finite walkable area cannot guarantee separate loops in unlimited
+  // debug crowds. Preserve all residents even when there are fewer routes.
+  for (var n = uniqueCount; n < freeCount; n++) {
+    chosen.add(candidates[((n - uniqueCount + .5) *
+        candidates.length / (freeCount - uniqueCount)).floor()]);
+  }
+  chosen.sort((a, b) {
+    final x = a.x.compareTo(b.x);
+    return x != 0 ? x : a.y.compareTo(b.y);
+  });
+  if (reserved != null) chosen.insert(reserved.$1, reserved.$2);
+  return List<TownWalkRoute>.unmodifiable(chosen);
+}
 
 TownWalkRoute boundedTownWalkRoute(
   String areaId, String residentId, int slot, {
   required int totalSlots,
   required double footOffsetX,
   required double footOffsetY,
+  (int, TownWalkRoute)? reserved,
 }) {
   townWalkOrigin(slot, totalSlots: totalSlots);
+  if (reserved != null) {
+    townWalkOrigin(reserved.$1, totalSlots: totalSlots);
+    if (!reserved.$2.stay) {
+      throw ArgumentError('Reserved town route must be stationary');
+    }
+  }
   if (!townWalkRegions.containsKey(areaId) ||
       !footOffsetX.isFinite || !footOffsetY.isFinite ||
       footOffsetX < 0 || footOffsetY < 0) {
     throw ArgumentError('Invalid walking region or foot offset: $areaId');
   }
+  if (reserved != null && slot == reserved.$1) return reserved.$2;
   // A favorite spot is eligible only if its complete route is permitted.
   final favorite = areaId == 'park' ? parkResidentRoutes[residentId] : null;
   if (favorite != null &&
@@ -195,8 +264,15 @@ TownWalkRoute boundedTownWalkRoute(
     }
     return List<TownWalkRoute>.unmodifiable(routes);
   });
-  // Spread residents across the available routes without a population cap.
-  return candidates[((slot + .5) * candidates.length / totalSlots).floor()];
+  final layoutKey = (areaId, footOffsetX, footOffsetY, totalSlots, reserved);
+  if (_spacedRouteCache.length >= 32 && !_spacedRouteCache.containsKey(layoutKey)) {
+    _spacedRouteCache.clear();
+  }
+  // Both offsets originate from the same base sprite size.
+  final aspect = footOffsetX > 0 && footOffsetY > 0
+      ? 2 * footOffsetX / footOffsetY : 1.0;
+  return _spacedRouteCache.putIfAbsent(layoutKey,
+      () => _spacedRoutes(candidates, totalSlots, aspect, reserved))[slot];
 }
 
 const _walkStepMs = 150;

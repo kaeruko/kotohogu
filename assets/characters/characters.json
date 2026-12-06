@@ -392,7 +392,7 @@
       "label": "バリスタ",
       "profile": "夜だけ開く喫茶店を営むシカ。お客さんがそれぞれのペースで過ごせるように、静かに迎える。コーヒーやお茶をいれるのが好きで、夜にはカフェインの入っていない飲み物も用意している。",
       "artFolder": "017_barista",
-      "nextDialogueNumber": 4,
+      "nextDialogueNumber": 6,
       "inGacha": true,
       "walkInTown": false,
       "homeAreaId": "shopping"

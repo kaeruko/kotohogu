@@ -8676,6 +8676,34 @@
       ]
     },
     {
+      "id": "017_barista_004",
+      "residentId": "017_barista",
+      "text": "うちのザイカレーは辛いですけど、クセになる味なんですよ。",
+      "priority": 0,
+      "once": false,
+      "logic": "all",
+      "conditions": [
+        {
+          "type": "site",
+          "siteId": "night_cafe"
+        }
+      ]
+    },
+    {
+      "id": "017_barista_005",
+      "residentId": "017_barista",
+      "text": "クープジャマイカンヌ、おすすめですよ。僕も大好きなんです。",
+      "priority": 0,
+      "once": false,
+      "logic": "all",
+      "conditions": [
+        {
+          "type": "site",
+          "siteId": "night_cafe"
+        }
+      ]
+    },
+    {
       "id": "008_professor_001",
       "residentId": "008_professor",
       "text": "わしはなんでもはかせじゃ。知らないことがあると、調べずにはいられなくてのう。",

@@ -285,6 +285,8 @@ class _TownSceneState extends State<TownScene> {
             widget.debugTownResidents == null
         ? visibleResidents.indexOf(tonkoMarcheOwner)
         : -1;
+    final reserved = shopkeeperIndex < 0
+        ? null : (shopkeeperIndex, plazaMarcheStaffRoute);
     final count = visibleResidents.length + visibleVisitors.length;
     final size = (width * (count <= townWalkSlots.length
         ? .14
@@ -308,7 +310,7 @@ class _TownSceneState extends State<TownScene> {
             totalSlots: count,
             route: boundedTownWalkRoute(widget.area.id, resident.id, index,
                 totalSlots: count, footOffsetX: size / 2 / width,
-                footOffsetY: size / height),
+                footOffsetY: size / height, reserved: reserved),
           );
       _farmerScareStartPose = currentPose(sloth, slothIndex);
       _farmerScareRight =
@@ -317,6 +319,19 @@ class _TownSceneState extends State<TownScene> {
       _farmerScareArea = widget.area;
       _farmerScareStartTick = _ticks;
     }
+
+    // Paint all walkers in foot-depth order, with stable element identity.
+    final walkers = <(double, int, Positioned)>[
+      for (var index = 0; index < visibleResidents.length; index++)
+        _resident(visibleResidents[index], index, count, width, height,
+            size, reduced, reserved),
+      for (var index = 0; index < visibleVisitors.length; index++)
+        _visitor(visibleVisitors[index], visibleResidents.length + index,
+            count, width, height, size, reduced, reserved),
+    ]..sort((a, b) {
+        final depth = a.$1.compareTo(b.$1);
+        return depth != 0 ? depth : a.$2.compareTo(b.$2);
+      });
 
     return Stack(
       children: [
@@ -329,29 +344,6 @@ class _TownSceneState extends State<TownScene> {
             excludeFromSemantics: true,
           ),
         ),
-        // Total slots include visitors, but each collection must be indexed
-        // using its own length. Otherwise two owned + one remote attempts to
-        // read visibleResidents[2] and throws RangeError.
-        for (var index = 0; index < visibleResidents.length; index++)
-          if (index != shopkeeperIndex) _resident(
-            visibleResidents[index],
-            index,
-            count,
-            width,
-            height,
-            size,
-            reduced,
-          ),
-        for (var index = 0; index < visibleVisitors.length; index++)
-          _visitor(
-            visibleVisitors[index],
-            visibleResidents.length + index,
-            count,
-            width,
-            height,
-            size,
-            reduced,
-          ),
         if (widget.area == TownArea.plaza && widget.marcheOpen && !eventTakesOver)
           Positioned(
             left: width * plazaMarcheRect.left / 768,
@@ -378,16 +370,7 @@ class _TownSceneState extends State<TownScene> {
               ),
             ),
           ),
-        if (shopkeeperIndex >= 0)
-          _resident(
-            visibleResidents[shopkeeperIndex],
-            shopkeeperIndex,
-            count,
-            width,
-            height,
-            size,
-            reduced,
-          ),
+        for (final walker in walkers) walker.$3,
         if (widget.area == TownArea.village &&
             widget.showSalonEntranceMarker && widget.onEnterSalon != null)
           Positioned(
@@ -522,7 +505,7 @@ class _TownSceneState extends State<TownScene> {
     );
   }
 
-  Widget _resident(
+  (double, int, Positioned) _resident(
     TownResident resident,
     int index,
     int totalSlots,
@@ -530,6 +513,7 @@ class _TownSceneState extends State<TownScene> {
     double height,
     double size,
     bool reduced,
+    (int, TownWalkRoute)? reserved,
   ) {
     // At night Tonko is a club guest; tapping her must not open the stall.
     final isShopkeeper = widget.area == TownArea.plaza &&
@@ -558,7 +542,7 @@ class _TownSceneState extends State<TownScene> {
         ? plazaMarcheStaffRoute
         : clinicPlacement != null ? null : boundedTownWalkRoute(
             widget.area.id, resident.id, index, totalSlots: totalSlots,
-            footOffsetX: size / 2 / width, footOffsetY: size / height));
+            footOffsetX: size / 2 / width, footOffsetY: size / height, reserved: reserved));
     final origin = route == null
         ? townWalkOrigin(index, totalSlots: totalSlots)
         : (route.x, route.y);
@@ -631,7 +615,8 @@ class _TownSceneState extends State<TownScene> {
     // Only the sweat emoji follows Oyasumi-kun while he scurries away.
     final sweating = resident == TownResident.c027_daydreamer &&
         scareAge != null && scareAge >= 450 && scareAge < 1800;
-    return Positioned(
+    return (footY, index, Positioned(
+      key: ValueKey('town-resident-${resident.id}'),
       left: footX - scaledSize / 2,
       top: footY - scaledSize,
       child: Stack(
@@ -681,10 +666,10 @@ class _TownSceneState extends State<TownScene> {
             ),
         ],
       ),
-    );
+    ));
   }
 
-  Widget _visitor(
+  (double, int, Positioned) _visitor(
     RemoteResident resident,
     int index,
     int totalSlots,
@@ -692,6 +677,7 @@ class _TownSceneState extends State<TownScene> {
     double height,
     double size,
     bool reduced,
+    (int, TownWalkRoute)? reserved,
   ) {
     final baseUri = widget.remoteContentBaseUri;
     if (baseUri == null) {
@@ -699,7 +685,7 @@ class _TownSceneState extends State<TownScene> {
     }
     final regionRoute = boundedTownWalkRoute(widget.area.id, resident.id, index,
         totalSlots: totalSlots, footOffsetX: size / 2 / width,
-        footOffsetY: size / height);
+        footOffsetY: size / height, reserved: reserved);
     final origin = (regionRoute.x, regionRoute.y);
     final pose = reduced
         ? TownWalkPose(x: origin.$1, y: origin.$2, direction: null, frame: 0)
@@ -736,7 +722,8 @@ class _TownSceneState extends State<TownScene> {
         ),
       ),
     );
-    return Positioned(
+    return (footY, index, Positioned(
+      key: ValueKey('town-visitor-${resident.id}'),
       left: footX - scale / 2,
       top: footY - scale,
       child: Semantics(
@@ -753,7 +740,7 @@ class _TownSceneState extends State<TownScene> {
           ),
         ),
       ),
-    );
+    ));
   }
 
 }
