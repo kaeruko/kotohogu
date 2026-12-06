@@ -9115,6 +9115,60 @@
         "text": "まあ、かわいいわねぇ。ふたりで半分こしましょうか。"
       },
       "closing": "うん！"
+    },
+    {
+      "id": "056_kakapo_008",
+      "residentId": "056_kakapo",
+      "text": "シェフ！ ぼ、ぼくは絶滅危惧種だぽ！ およめさんもまだいないぽ！",
+      "priority": 40,
+      "once": true,
+      "logic": "all",
+      "conditions": [
+        {
+          "type": "site",
+          "siteId": "town"
+        },
+        {
+          "type": "townTogether",
+          "otherResidentId": "009_chef"
+        }
+      ],
+      "reply": {
+        "residentId": "009_chef",
+        "text": "何の話だにゃ？ 丸々としてて、よく食べてるんだにゃ〜って思っただけだにゃ。"
+      },
+      "closing": "やきとりにされちゃうぽ！ にげるぽー！"
+    },
+    {
+      "id": "056_kakapo_009",
+      "residentId": "056_kakapo",
+      "text": "おやすみくん！ シェフがぼくをねらってるぽ！",
+      "priority": 40,
+      "once": true,
+      "logic": "all",
+      "conditions": [
+        {
+          "type": "site",
+          "siteId": "town"
+        },
+        {
+          "type": "townTogether",
+          "otherResidentId": "009_chef"
+        },
+        {
+          "type": "townTogether",
+          "otherResidentId": "027_daydreamer"
+        },
+        {
+          "type": "seenDialogue",
+          "dialogueId": "056_kakapo_008"
+        }
+      ],
+      "reply": {
+        "residentId": "027_daydreamer",
+        "text": "かかぽくん、シェフのおみせでごはんたべるもふ〜。"
+      },
+      "closing": "おやすみくん！！ そこはあぶないぽ！！"
     }
   ]
 }

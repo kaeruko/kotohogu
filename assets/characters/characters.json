@@ -381,7 +381,7 @@
       "label": "かかぽ",
       "profile": "天文台で働く、夜行性のカカポ。星を観測したり、望遠鏡の手入れをしたり、観測記録をまとめたりするのがお仕事。空は飛べないけれど、木登りは得意。夜の公園で星を眺めるのが好きで、語尾に「ぽ」がつく。",
       "artFolder": "056_kakapo",
-      "nextDialogueNumber": 8,
+      "nextDialogueNumber": 10,
       "inGacha": true,
       "walkInTown": true,
       "homeAreaId": "park"
