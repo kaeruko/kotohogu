@@ -15,29 +15,29 @@
       "residents": [
         {
           "residentId": "042_senior_dog",
-          "x": 0.48,
-          "y": 0.66,
+          "x": 0.51,
+          "y": 0.73,
           "stay": true,
           "stepInPlace": true
         },
         {
           "residentId": "001_shiba",
-          "x": 0.34,
-          "y": 0.66,
+          "x": 0.38,
+          "y": 0.73,
           "stay": true,
           "stepInPlace": true
         },
         {
           "residentId": "052_pome",
-          "x": 0.61,
-          "y": 0.66,
+          "x": 0.64,
+          "y": 0.73,
           "stay": true,
           "stepInPlace": true
         },
         {
           "residentId": "041_pig_middle",
-          "x": 0.17,
-          "y": 0.66,
+          "x": 0.25,
+          "y": 0.73,
           "stay": true,
           "stepInPlace": true
         }

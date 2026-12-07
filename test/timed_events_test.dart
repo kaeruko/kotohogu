@@ -40,10 +40,14 @@ void main() {
     }
     final all = TownTimedEvents(now: DateTime(2026, 10, 23, 8, 59),
         owned: [gonsuke, shiba, pome, tonko]);
-    expect(all.route(TownArea.park, gonsuke)!.x, .48);
-    expect(all.route(TownArea.park, shiba)!.x, .34);
-    expect(all.route(TownArea.park, pome)!.x, .61);
-    expect(all.route(TownArea.park, tonko)!.x, .17);
+    expect(all.route(TownArea.park, gonsuke)!.x, .51);
+    expect(all.route(TownArea.park, gonsuke)!.y, .73);
+    expect(all.route(TownArea.park, shiba)!.x, .38);
+    expect(all.route(TownArea.park, shiba)!.y, .73);
+    expect(all.route(TownArea.park, pome)!.x, .64);
+    expect(all.route(TownArea.park, pome)!.y, .73);
+    expect(all.route(TownArea.park, tonko)!.x, .25);
+    expect(all.route(TownArea.park, tonko)!.y, .73);
     expect(all.residents(TownArea.plaza, [tonko]), isEmpty);
     expect(unowned.route(TownArea.park, tonko), isNull);
     final withoutHost = TownTimedEvents(
