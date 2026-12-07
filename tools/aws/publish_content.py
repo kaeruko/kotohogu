@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "dialogue_cms"))
 from server import runtime_catalog, runtime_sprite_path  # noqa: E402
 from events import load as load_oyasumi_event  # noqa: E402
+from timed_events import runtime_document as load_timed_events  # noqa: E402
 from characters import DIRECTIONS  # noqa: E402
 from story import (load_story, story_images,
                    story_image_bytes, story_image_mime)  # noqa: E402
@@ -76,6 +77,8 @@ def prepare(stage):
     # The club rules, dialogue, positions and future chapters share one pinned release.
     _record(stage, Path("api/runtime/oyasumi"),
             encode_json(load_oyasumi_event()), records)
+    _record(stage, Path("api/runtime/timed-events"),
+            encode_json(load_timed_events()), records)
     people = {row["id"] for row in catalog["characters"]}
     story = load_story(people)
     _record(stage, STORY_PATH, encode_json(story), records)
@@ -199,6 +202,8 @@ def publish(args):
                prefix + "api/runtime/catalog", "application/json", IMMUTABLE)
         upload(args, bucket, stage / "api" / "runtime" / "oyasumi",
                prefix + "api/runtime/oyasumi", "application/json", IMMUTABLE)
+        upload(args, bucket, stage / "api" / "runtime" / "timed-events",
+               prefix + "api/runtime/timed-events", "application/json", IMMUTABLE)
         upload(args, bucket, stage / STORY_PATH,
                prefix + STORY_PATH.as_posix(), "application/json", IMMUTABLE)
         for image in (stage / STORY_IMAGES).iterdir():

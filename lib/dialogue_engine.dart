@@ -54,6 +54,16 @@ class DialogueCatalog {
     return DialogueCatalog._(List.unmodifiable(entries));
   }
 
+  // Explicit event-only payload; ordinary resident defaults are not required.
+  static DialogueCatalog fromEventRows(List<dynamic> rows) {
+    final entries = rows.map(DialogueEntry.parse).toList();
+    if (entries.map((e) => e.id).toSet().length != entries.length ||
+        entries.any((e) => e.priority != -1000 || e.once || e.firstGreeting)) {
+      throw const FormatException('Invalid event-only dialogue catalog');
+    }
+    return DialogueCatalog._(List.unmodifiable(entries));
+  }
+
   DialogueEntry select({
     required TownResident resident,
     required Progress progress,

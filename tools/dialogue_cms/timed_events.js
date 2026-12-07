@@ -120,6 +120,14 @@ function renderEditor() {
   });
   renderParticipants(event);
   renderHost(event);
+  const field = $("exerciseRules");
+  $("exerciseRulesPanel").hidden = event.id !== "morning_exercises";
+  field.value = event.dialogueRules ? JSON.stringify(event.dialogueRules, null, 2) : "";
+  field.oninput = markDirty;
+  field.onchange = () => {
+    try { event.dialogueRules = JSON.parse(field.value); field.setCustomValidity(""); }
+    catch (error) { field.setCustomValidity(error.message); showError(error); }
+  };
 }
 async function load() {
   [config, {characters: characters}] = await Promise.all([
@@ -182,9 +190,12 @@ function initialize() {
   $("reload").onclick = () => { if (dirty && !confirm("未保存の変更を破棄しますか？")) return; load().catch(showError); };
   $("save").onclick = async () => {
     try {
+      if (current()?.id === "morning_exercises") {
+        current().dialogueRules = JSON.parse($("exerciseRules").value);
+      }
       await request("/api/timed-events", {method:"PUT",
         headers:{"Content-Type":"application/json"},body:JSON.stringify(config)});
-      dirty = false; $("status").textContent = "保存しました。アプリは再ビルドすると反映されます。";
+      dirty = false; $("status").textContent = "保存しました。対応版アプリはAWS配信後の再読み込みで反映されます。";
     } catch(error) { showError(error); }
   };
   $("preview").onclick = preview;

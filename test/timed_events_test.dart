@@ -178,7 +178,7 @@ void main() {
   });
 
   test('a new exercise participant without dedicated lines fails fast', () {
-    final custom = TownTimedEvents(
+    expect(() => TownTimedEvents(
       now: DateTime(2026, 10, 23, 7),
       owned: [gonsuke, TownResident.rabbit],
       config: {
@@ -196,9 +196,7 @@ void main() {
           ],
         }],
       },
-    );
-    expect(() => custom.exclusiveDialogueIds(TownArea.park, TownResident.rabbit),
-        throwsStateError);
+    ), throwsFormatException);
   });
 
   test('overnight start-day weekdays and boundaries', () {

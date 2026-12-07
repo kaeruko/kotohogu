@@ -330,3 +330,7 @@ GitHub Actionsでは、Flutterの解析・テスト・WebビルドやPythonの�
 ---
 
 **自分を大切にした今日を、まちのみんなと祝おう。**
+
+### 朝の体操などの時限イベントの配信
+
+対応版アプリは同じ不変リリースの `api/runtime/timed-events` から開催時刻・出演者・位置・足踏み・朝の体操専用セリフと同席条件を読み込みます。`assets/events/timed_events.json` と `assets/dialogues/dialogues.json` を更新して main にpushすると Publish AWS content が配信します。起動し直すか、まちの再読み込みボタンで反映されます。既存のアプリには対応版への更新が一度必要です。配信失敗時は内蔵設定に戻りません。参加者はアプリに登録済みの住民に限ります。通常の住民会話・新規キャラの特殊演出は別仕様です。

@@ -7,6 +7,8 @@ on:
       - 'assets/characters/**'
       - 'assets/dialogues/dialogues.json'
       - 'assets/events/oyasumi_club.json'
+      - 'assets/events/timed_events.json'
+      - 'tools/dialogue_cms/timed_events.py'
       - 'assets/story/**'
       - 'tools/dialogue_cms/events.py'
       - 'tools/dialogue_cms/story.py'
@@ -20,6 +22,9 @@ on:
       - 'test/local_town_visitors_test.dart'
       - 'test/local_town_integration_test.dart'
       - 'test/story_remote_config_test.dart'
+      - 'test/timed_events_test.dart'
+      - 'lib/timed_events.dart'
+      - 'lib/google_drive_content_source.dart'
       - '.github/workflows/publish-content.yml'
   workflow_dispatch:
 
@@ -81,7 +86,8 @@ jobs:
             test/local_content_preview_test.dart \
             test/local_town_visitors_test.dart \
             test/local_town_integration_test.dart \
-            test/story_remote_config_test.dart
+            test/story_remote_config_test.dart \
+            test/timed_events_test.dart
 
       - name: Assume the AWS content publishing role
         uses: aws-actions/configure-aws-credentials@v6.3.0
@@ -127,6 +133,7 @@ jobs:
           current="$RUNNER_TEMP/current.json"
           manifest="$RUNNER_TEMP/manifest.json"
           story="$RUNNER_TEMP/story.json"
+          timed="$RUNNER_TEMP/timed-events.json"
           for attempt in {1..6}; do
             curl --fail --silent --show-error \
               --retry 3 --retry-all-errors --retry-delay 2 \
@@ -155,7 +162,10 @@ jobs:
           curl --fail --silent --show-error \
             --retry 6 --retry-all-errors --retry-delay 5 \
             "https://$CONTENT_DOMAIN/releases/$RELEASE_ID/api/runtime/story" -o "$story"
-          python3 - "$current" "$manifest" "$RELEASE_ID" "$story" <<'PY'
+          curl --fail --silent --show-error \
+            --retry 6 --retry-all-errors --retry-delay 5 \
+            "https://$CONTENT_DOMAIN/releases/$RELEASE_ID/api/runtime/timed-events" -o "$timed"
+          python3 - "$current" "$manifest" "$RELEASE_ID" "$story" "$timed" <<'PY'
           import hashlib
           import json
           import sys
@@ -179,6 +189,9 @@ jobs:
           story = [obj for obj in manifest["objects"] if obj["path"] == "api/runtime/story"]
           if len(story) != 1 or story[0]["sha256"] != hashlib.sha256(Path(sys.argv[4]).read_bytes()).hexdigest():
               raise SystemExit("public Sudoku story does not match the manifest")
+          timed = [obj for obj in manifest["objects"] if obj["path"] == "api/runtime/timed-events"]
+          if len(timed) != 1 or timed[0]["sha256"] != hashlib.sha256(Path(sys.argv[5]).read_bytes()).hexdigest():
+              raise SystemExit("public timed events do not match the manifest")
           PY
           {
             echo "### AWS content published"

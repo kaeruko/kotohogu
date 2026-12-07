@@ -38,7 +38,8 @@ def validate(doc):
     event_ids = set()
     for event in rows:
         base_fields = {'id', 'label', 'areaId', 'schedule', 'mode', 'requiresOwned', 'residents'}
-        if not isinstance(event, dict) or set(event) not in (base_fields, base_fields | {'hostResidentId'}):
+        if (not isinstance(event, dict) or not base_fields <= set(event) or
+                set(event) - base_fields - {'hostResidentId', 'dialogueRules'}):
             raise ValueError('イベントの項目が不正です')
         event_id = event['id']
         if not isinstance(event_id, str) or not re.fullmatch(r'[a-z][a-z0-9_]*', event_id) or event_id in event_ids:
@@ -78,7 +79,38 @@ def validate(doc):
             host = event['hostResidentId']
             if type(host) is not str or host not in seen or event['mode'] == 'exclude':
                 raise ValueError('中心となる住民はイベント出演者から選択してください')
-    # Reject overlap in the same area; runtime checks also fail fast if edited externally.
+        if event_id == 'morning_exercises':
+            if event['areaId'] != 'park' or event['mode'] != 'replace':
+                raise ValueError('Morning exercises require park and replace')
+            rules = event.get('dialogueRules')
+            if not isinstance(rules, dict) or set(rules) != seen:
+                raise ValueError('Missing or unknown exercise dialogue speaker')
+            dialogue_ids = set()
+            for speaker, entries in rules.items():
+                if not isinstance(entries, list) or not entries:
+                    raise ValueError(f'Missing exercise dialogue: {speaker}')
+                unconditional = False
+                for rule in entries:
+                    if (not isinstance(rule, dict) or
+                            set(rule) != {'id', 'withResidents', 'withoutResidents'} or
+                            not isinstance(rule['id'], str) or not rule['id'] or
+                            rule['id'] in dialogue_ids):
+                        raise ValueError(f'Invalid or duplicate exercise dialogue: {speaker}')
+                    dialogue_ids.add(rule['id'])
+                    for key in ('withResidents', 'withoutResidents'):
+                        peers = rule[key]
+                        if (not isinstance(peers, list) or
+                                any(not isinstance(peer, str) or peer not in seen or peer == speaker
+                                    for peer in peers) or len(set(peers)) != len(peers)):
+                            raise ValueError(f'Invalid exercise dialogue peers: {rule["id"]}')
+                    if set(rule['withResidents']) & set(rule['withoutResidents']):
+                        raise ValueError(f'Contradictory exercise dialogue: {rule["id"]}')
+                    unconditional |= not rule['withResidents'] and not rule['withoutResidents']
+                if not unconditional:
+                    raise ValueError(f'Missing unconditional exercise dialogue: {speaker}')
+        elif 'dialogueRules' in event:
+            raise ValueError(f'Unsupported dialogue rules: {event_id}')
+    # Reject overlap in the same area.
     monday = datetime(2026, 10, 19)
     for offset in range(7):
         day = monday + timedelta(days=offset)
@@ -104,8 +136,34 @@ def generated(doc):
             "final Map<String, dynamic> timedEventsConfig = jsonDecode(" + encoded + ") as Map<String, dynamic>;\n")
 
 
+def runtime_document(doc=None):
+    """Full, validated dialogue rows and their scheduling rules in one release."""
+    config = load() if doc is None else validate(doc)
+    rows = json.loads((ROOT / 'assets/dialogues/dialogues.json').read_text(encoding='utf-8'))['dialogues']
+    by_id = {row['id']: row for row in rows}
+    if len(by_id) != len(rows):
+        raise ValueError('Duplicate dialogue ID')
+    selected = []
+    for event in config['events']:
+        for speaker, rules in event.get('dialogueRules', {}).items():
+            for rule in rules:
+                row = by_id.get(rule['id'])
+                if (row is None or row['residentId'] != speaker or row['priority'] != -1000
+                        or row['once'] or row.get('firstGreeting', False) or row['logic'] != 'all'):
+                    raise ValueError(f'Invalid or missing exercise dialogue: {rule["id"]}')
+                for condition in row['conditions']:
+                    if condition['type'] == 'site' and condition['siteId'] == 'town':
+                        continue
+                    if (condition['type'] == 'townTogether' and
+                            condition['otherResidentId'] in rule['withResidents']):
+                        continue
+                    raise ValueError(f'Unmet exercise dialogue condition: {rule["id"]}')
+                selected.append(row)
+    return {'config': config, 'dialogues': selected}
+
+
 def save(doc):
-    validate(doc)
+    runtime_document(doc)
     commit_files({DATA: json.dumps(doc, ensure_ascii=False, indent=2) + '\n', DART: generated(doc)})
 
 
