@@ -276,7 +276,7 @@ void main() {
       final ids = event.exclusiveDialogueIds(TownArea.park, resident)!;
       final allIds = {...ids,
         ...?withoutTonko.exclusiveDialogueIds(TownArea.park, resident)};
-      expect(ids, hasLength(2));
+      expect(ids, hasLength(resident == TownResident.c042_senior_dog ? 2 : 3));
       for (final id in allIds) {
         final line = live.selectById(
           id: id, resident: resident, progress: progress, now: now,
@@ -285,7 +285,22 @@ void main() {
         expect(line.priority, -1000);
         expect(line.once, false);
         expect(line.firstGreeting, false);
-        expect(line.conditions, isEmpty);
+        if (const {'041_pig_middle_057', '001_shiba_010', '052_pome_034'}
+            .contains(id)) {
+          expect(line.conditions, hasLength(3));
+          for (final missing in [TownResident.shiba, TownResident.c052_pome,
+              TownResident.c041_pig_middle].where((r) => r != resident)) {
+            expect(() => live.selectById(id: id, resident: resident,
+                progress: progress, now: now,
+                townResidentIds: peers.difference({missing.id}), site: 'town'),
+                throwsStateError);
+          }
+          expect(() => live.selectById(id: id, resident: resident,
+              progress: progress, now: now, townResidentIds: peers,
+              site: 'roster'), throwsStateError);
+        } else {
+          expect(line.conditions, isEmpty);
+        }
         expect(line.text, isNotEmpty);
       }
       // Even without any read history, the normal selector is unaware of

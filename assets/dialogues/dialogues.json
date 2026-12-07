@@ -9364,6 +9364,81 @@
       "once": false,
       "logic": "all",
       "conditions": []
+    },
+    {
+      "id": "041_pig_middle_057",
+      "residentId": "041_pig_middle",
+      "text": "体操して、細くなったらかわいいお洋服きて、すてきなかれしもできて……うふふ♡",
+      "priority": -1000,
+      "once": false,
+      "logic": "all",
+      "conditions": [
+        {
+          "type": "site",
+          "siteId": "town"
+        },
+        {
+          "type": "townTogether",
+          "otherResidentId": "001_shiba"
+        },
+        {
+          "type": "townTogether",
+          "otherResidentId": "052_pome"
+        }
+      ],
+      "reply": {
+        "residentId": "001_shiba",
+        "text": "とんこちゃん、はりきりすぎわん！ ばてちゃうわん！"
+      },
+      "closing": "あらぁ、わたしだってまだまだ恋がしたいのよぉ"
+    },
+    {
+      "id": "001_shiba_010",
+      "residentId": "001_shiba",
+      "text": "とんこちゃん、足踏みがどんどん速くなってるわん！",
+      "priority": -1000,
+      "once": false,
+      "logic": "all",
+      "conditions": [
+        {
+          "type": "site",
+          "siteId": "town"
+        },
+        {
+          "type": "townTogether",
+          "otherResidentId": "041_pig_middle"
+        },
+        {
+          "type": "townTogether",
+          "otherResidentId": "052_pome"
+        }
+      ]
+    },
+    {
+      "id": "052_pome_034",
+      "residentId": "052_pome",
+      "text": "こいってなにぽむ？ わんぷろよりたのしいぽむ？",
+      "priority": -1000,
+      "once": false,
+      "logic": "all",
+      "conditions": [
+        {
+          "type": "site",
+          "siteId": "town"
+        },
+        {
+          "type": "townTogether",
+          "otherResidentId": "041_pig_middle"
+        },
+        {
+          "type": "townTogether",
+          "otherResidentId": "001_shiba"
+        }
+      ],
+      "reply": {
+        "residentId": "041_pig_middle",
+        "text": "ふふふ、ぽむぽむにはまだ早いわねぇ"
+      }
     }
   ]
 }

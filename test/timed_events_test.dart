@@ -118,9 +118,9 @@ void main() {
     );
     for (final (resident, expected) in [
       (gonsuke, ['042_senior_dog_025', '042_senior_dog_026']),
-      (shiba, ['001_shiba_009', '001_shiba_008']),
-      (pome, ['052_pome_033', '052_pome_004']),
-      (tonko, ['041_pig_middle_055', '041_pig_middle_056']),
+      (shiba, ['001_shiba_009', '001_shiba_008', '001_shiba_010']),
+      (pome, ['052_pome_033', '052_pome_004', '052_pome_034']),
+      (tonko, ['041_pig_middle_055', '041_pig_middle_056', '041_pig_middle_057']),
     ]) {
       expect(everyone.exclusiveDialogueIds(TownArea.park, resident), expected);
       expect(everyone.exclusiveDialogueIds(TownArea.plaza, resident), isNull);
@@ -144,6 +144,18 @@ void main() {
         ['001_shiba_007', '001_shiba_008']);
     expect(withoutTonko.exclusiveDialogueIds(TownArea.park, pome),
         ['052_pome_003', '052_pome_004']);
+
+    for (final missing in [shiba, pome]) {
+      final partial = TownTimedEvents(now: DateTime(2026, 10, 23, 7),
+          owned: [gonsuke, tonko, if (missing != shiba) shiba,
+            if (missing != pome) pome]);
+      expect(partial.exclusiveDialogueIds(TownArea.park, tonko),
+          ['041_pig_middle_055', '041_pig_middle_056']);
+      final present = missing == shiba ? pome : shiba;
+      expect(partial.exclusiveDialogueIds(TownArea.park, present),
+          hasLength(2));
+      expect(partial.exclusiveDialogueIds(TownArea.park, missing), isNull);
+    }
 
     for (final hour in [5, 9, 15]) {
       final normal = TownTimedEvents(

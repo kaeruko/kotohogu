@@ -223,6 +223,13 @@ class TownTimedEvents {
     TownResident.c052_pome: ['052_pome_033', '052_pome_004'],
   };
 
+  // The romance scene is available only with all three friends present.
+  static const _morningExerciseRomanceIds = <TownResident, String>{
+    TownResident.c041_pig_middle: '041_pig_middle_057',
+    TownResident.shiba: '001_shiba_010',
+    TownResident.c052_pome: '052_pome_034',
+  };
+
   List<String>? exclusiveDialogueIds(TownArea area, TownResident resident) {
     final event = eventFor(area);
     if (event?.id != 'morning_exercises' ||
@@ -237,6 +244,11 @@ class TownTimedEvents {
       throw StateError(
         'Missing exercise dialogue IDs for event ${event.id}, ${resident.id}',
       );
+    }
+    final cast = _ownedCast(event);
+    if (cast.toSet().containsAll(_morningExerciseRomanceIds.keys) &&
+        _morningExerciseRomanceIds.containsKey(resident)) {
+      return List.unmodifiable([...ids, _morningExerciseRomanceIds[resident]!]);
     }
     return ids;
   }
