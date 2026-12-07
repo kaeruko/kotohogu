@@ -33,6 +33,13 @@
           "y": 0.66,
           "stay": true,
           "stepInPlace": true
+        },
+        {
+          "residentId": "041_pig_middle",
+          "x": 0.17,
+          "y": 0.66,
+          "stay": true,
+          "stepInPlace": true
         }
       ],
       "hostResidentId": "042_senior_dog"

@@ -27,6 +27,9 @@ class TimedEventTests(unittest.TestCase):
             (['052_pome'], ['042_senior_dog', '052_pome']),
             (['001_shiba', '052_pome'],
                 ['042_senior_dog', '001_shiba', '052_pome']),
+            (['041_pig_middle'], ['042_senior_dog', '041_pig_middle']),
+            (['001_shiba', '052_pome', '041_pig_middle'],
+                ['042_senior_dog', '001_shiba', '052_pome', '041_pig_middle']),
         ]:
             owned = timed_events.preview({**common,
                 'owned': ['042_senior_dog', *friends],

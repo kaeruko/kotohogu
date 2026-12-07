@@ -214,6 +214,7 @@ class TownTimedEvents {
     ],
     TownResident.shiba: ['001_shiba_007', '001_shiba_008'],
     TownResident.c052_pome: ['052_pome_003', '052_pome_004'],
+    TownResident.c041_pig_middle: ['041_pig_middle_055', '041_pig_middle_056'],
   };
 
   List<String>? exclusiveDialogueIds(TownArea area, TownResident resident) {

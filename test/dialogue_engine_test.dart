@@ -267,7 +267,7 @@ void main() {
         .complete(Mission.outside)
         .complete(Mission.movement);
     final cast = [TownResident.c042_senior_dog, TownResident.shiba,
-        TownResident.c052_pome];
+        TownResident.c052_pome, TownResident.c041_pig_middle];
     final event = TownTimedEvents(now: now, owned: cast);
     final peers = cast.map((resident) => resident.id).toSet();
     for (final resident in cast) {

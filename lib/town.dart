@@ -273,6 +273,9 @@ class _TownSceneState extends State<TownScene> {
         debugPreview: widget.debugTownResidents != null,
         marcheOpen: widget.marcheOpen);
     final visibleResidents = cast.residents;
+    // Keep the tea stall artwork visible, but it is unattended during exercises.
+    final tonkoAtExercises = widget.timedEvents?.exclusiveDialogueIds(
+        TownArea.park, tonkoMarcheOwner) != null;
     final visibleVisitors = widget.remoteVisitors
         .where((r) => cast.remoteIds.contains(r.id)).toList();
     if (visibleVisitors.any(
@@ -351,7 +354,7 @@ class _TownSceneState extends State<TownScene> {
             width: width * plazaMarcheRect.width / 768,
             height: height * plazaMarcheRect.height / 1376,
             child: Semantics(
-              button: widget.onVisitMarche != null,
+              button: !tonkoAtExercises && widget.onVisitMarche != null,
               label: 'とんこの薬草茶房',
               child: Tooltip(
                 message: 'とんこの薬草茶房',
@@ -359,7 +362,7 @@ class _TownSceneState extends State<TownScene> {
                   type: MaterialType.transparency,
                   child: InkWell(
                     key: const ValueKey('plaza-marche-entrance'),
-                    onTap: widget.onVisitMarche,
+                    onTap: tonkoAtExercises ? null : widget.onVisitMarche,
                     child: Image.asset(
                       'assets/kotohogu/marche.png',
                       fit: BoxFit.contain,

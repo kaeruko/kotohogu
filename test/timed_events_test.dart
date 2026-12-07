@@ -9,6 +9,7 @@ void main() {
   final gonsuke = TownResident.c042_senior_dog;
   final shiba = TownResident.shiba;
   final pome = TownResident.c052_pome;
+  final tonko = TownResident.c041_pig_middle;
 
   test('morning exercises: Gonsuke hosts owned friends only', () {
     final unowned = TownTimedEvents(
@@ -24,6 +25,8 @@ void main() {
       ([gonsuke, shiba], [gonsuke, shiba]),
       ([gonsuke, pome], [gonsuke, pome]),
       ([gonsuke, shiba, pome], [gonsuke, shiba, pome]),
+      ([gonsuke, tonko], [gonsuke, tonko]),
+      ([gonsuke, shiba, pome, tonko], [gonsuke, shiba, pome, tonko]),
     ]) {
       final morning = TownTimedEvents(
           now: DateTime(2026, 10, 23, 7), owned: owned);
@@ -36,17 +39,26 @@ void main() {
       }
     }
     final all = TownTimedEvents(now: DateTime(2026, 10, 23, 8, 59),
-        owned: [gonsuke, shiba, pome]);
+        owned: [gonsuke, shiba, pome, tonko]);
     expect(all.route(TownArea.park, gonsuke)!.x, .48);
     expect(all.route(TownArea.park, shiba)!.x, .34);
     expect(all.route(TownArea.park, pome)!.x, .61);
+    expect(all.route(TownArea.park, tonko)!.x, .17);
+    expect(all.residents(TownArea.plaza, [tonko]), isEmpty);
+    expect(unowned.route(TownArea.park, tonko), isNull);
+    final withoutHost = TownTimedEvents(
+        now: DateTime(2026, 10, 23, 7), owned: [tonko]);
+    expect(withoutHost.residents(TownArea.park, [tonko]), isEmpty);
+    expect(withoutHost.residents(TownArea.plaza, [tonko]), [tonko]);
 
     for (final date in [
       DateTime(2026, 10, 23, 5, 59),
       DateTime(2026, 10, 23, 9),
     ]) {
       final daytime = TownTimedEvents(now: date,
-          owned: [gonsuke, shiba, pome]);
+          owned: [gonsuke, shiba, pome, tonko]);
+      expect(daytime.residents(TownArea.plaza, [tonko]), [tonko]);
+      expect(daytime.route(TownArea.park, tonko), isNull);
       expect(daytime.eventFor(TownArea.park), isNull);
       expect(daytime.residents(TownArea.park, [shiba]), [shiba]);
       expect(daytime.stepsInPlace(TownArea.park, shiba), false);
@@ -102,12 +114,13 @@ void main() {
   test('only active, owned morning participants have exclusive exercise dialogue', () {
     final everyone = TownTimedEvents(
       now: DateTime(2026, 10, 23, 7),
-      owned: [gonsuke, shiba, pome],
+      owned: [gonsuke, shiba, pome, tonko],
     );
     for (final (resident, expected) in [
       (gonsuke, ['042_senior_dog_025', '042_senior_dog_026']),
       (shiba, ['001_shiba_007', '001_shiba_008']),
       (pome, ['052_pome_003', '052_pome_004']),
+      (tonko, ['041_pig_middle_055', '041_pig_middle_056']),
     ]) {
       expect(everyone.exclusiveDialogueIds(TownArea.park, resident), expected);
       expect(everyone.exclusiveDialogueIds(TownArea.plaza, resident), isNull);
@@ -122,6 +135,7 @@ void main() {
     final withoutPome = TownTimedEvents(
       now: DateTime(2026, 10, 23, 7), owned: [gonsuke, shiba]);
     expect(withoutPome.exclusiveDialogueIds(TownArea.park, pome), isNull);
+    expect(withoutPome.exclusiveDialogueIds(TownArea.park, tonko), isNull);
     expect(withoutPome.exclusiveDialogueIds(TownArea.park, shiba), isNotNull);
 
     for (final hour in [5, 9, 15]) {
