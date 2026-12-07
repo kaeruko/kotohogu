@@ -12,7 +12,10 @@ void main() {
       for (final entry in catalog.entries)
         if (entry.residentId == TownResident.c054_tanuki.id) entry.id: entry,
     };
-    expect(lines, hasLength(23));
+    // Existing library dialogue must survive additional cafe conversations.
+    for (var number = 1; number <= 26; number++) {
+      expect(lines, contains('054_tanuki_${number.toString().padLeft(3, '0')}'));
+    }
     for (var number = 3; number <= 12; number++) {
       final id = '054_tanuki_${number.toString().padLeft(3, '0')}';
       expect(lines, contains(id));

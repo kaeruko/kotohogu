@@ -263,8 +263,29 @@ void main() {
   test('appending preserves published matches, unread clues and current save data', () {
     final catalog = parse(jsonEncode(append(StoryDuelStage.firstFlag)));
     for (var i = 0; i < old.episodes.length; i++) {
-      expect(catalog.episodes[i].duel, same(old.episodes[i].duel));
-      expect(catalog.episodes[i].duelPuzzle, old.episodes[i].duelPuzzle);
+      final previous = old.episodes[i];
+      final current = catalog.episodes[i];
+      final before = previous.duel;
+      final after = current.duel;
+      if (before == null) {
+        expect(after, isNull);
+      } else {
+        expect(after, isNotNull);
+        expect(after!.stage, before.stage);
+        expect(after.variant, before.variant);
+        expect(after.rival, before.rival);
+        for (final (actual, expected) in [
+          (after.player, before.player), (after.opponent, before.opponent),
+        ]) {
+          expect(actual.label, expected.label);
+          expect(actual.portrait, expected.portrait);
+          if (expected.portrait == null) {
+            expect(actual.localPortrait, expected.localPortrait);
+          }
+        }
+      }
+      expect(current.duelPuzzle, previous.duelPuzzle);
+      expect(current.solution, previous.solution);
     }
     final turns = old.episodes[2].dialogue.length;
     for (final extras in [

@@ -7,8 +7,8 @@
       "description": "みんなが集まるまちの中心。",
       "unlockAt": 0,
       "backgroundAsset": "assets/kotohogu/town_plaza_background.png",
-      "sourceWidth": 941,
-      "sourceHeight": 1672
+      "sourceWidth": 937,
+      "sourceHeight": 1679
     },
     {
       "id": "park",

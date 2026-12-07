@@ -8,7 +8,7 @@ import 'resident_collection.dart';
 /// The user's selected area is UI-only; no progress save migration is required.
 enum TownArea {
   // BEGIN CMS TOWN AREAS
-  plaza("plaza", "中央ひろば", "みんなが集まるまちの中心。", 0, "assets/kotohogu/town_plaza_background.png", 941, 1672),
+  plaza("plaza", "中央ひろば", "みんなが集まるまちの中心。", 0, "assets/kotohogu/town_plaza_background.png", 937, 1679),
   park("park", "ふれあい公園", "お散歩やおしゃべりを楽しむ場所。", 90, "assets/kotohogu/park_background.png", 941, 1672),
   shopping("shopping", "ことほぎ商店街", "お店と仕事の話が聞こえてくる通り。", 180, "assets/kotohogu/street_background.png", 941, 1672),
   village("village", "のんびり里", "畑とおうちで、それぞれのペースで暮らす場所。", 300, "assets/kotohogu/village_background.png", 941, 1672),
@@ -26,7 +26,7 @@ enum TownArea {
   final int unlockAt;
   /// No fallback to another area's artwork when this is null.
   final String? backgroundAsset;
-  /// Intrinsic pixels for the matching background asset (941 x 1672).
+  /// Intrinsic pixels for the matching background asset.
   /// The artwork and its walkers must share this source coordinate system.
   final int? sourceWidth;
   final int? sourceHeight;

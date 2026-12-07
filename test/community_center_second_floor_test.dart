@@ -6,6 +6,8 @@ import 'package:future_lift/community_center_room.dart';
 import 'package:future_lift/community_center_second_floor.dart';
 import 'package:future_lift/online_duel_page.dart';
 import 'package:future_lift/resident_collection.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 void main() {
   test('second floor uses the renamed balcony artwork', () {
@@ -20,6 +22,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
+    SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty();
     await tester.pumpWidget(const MaterialApp(home: CommunityCenterRoom()));
     Finder key(String value) => find.byKey(ValueKey(value));
     Future<void> tap(String value) async {

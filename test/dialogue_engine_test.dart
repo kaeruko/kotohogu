@@ -94,10 +94,10 @@ void main() {
     }
   });
 
-  test('Koyomi shares a staged gene-testing story and talks with neighbors', () async {
+  test('Ochaneko shares a staged gene-testing story and talks with neighbors', () async {
     const resident = TownResident.c043_senior_cat;
     expect(resident.id, '043_senior_cat');
-    expect(resident.label, 'こよみさん');
+    expect(resident.label, 'おちゃねこ');
     expect(resident.inGacha, isTrue);
 
     final catalog = await DialogueCatalog.load();

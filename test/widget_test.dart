@@ -1064,7 +1064,14 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('footer-menu')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('menu-debug')));
+    final debugEntry = find.byKey(const ValueKey('menu-debug'));
+    await tester.scrollUntilVisible(debugEntry, 160,
+        scrollable: find.descendant(
+          of: find.byKey(const ValueKey('main-menu-page')),
+          matching: find.byType(Scrollable),
+        ));
+    await tester.pumpAndSettle();
+    await tester.tap(debugEntry);
     await tester.pumpAndSettle();
     final addCurrency = find.byKey(const ValueKey('debug-add-ticket-10'));
     await tester.ensureVisible(addCurrency);
@@ -1209,12 +1216,18 @@ void main() {
     await tester.pumpAndSettle();
     expect(controller.progress!.points, 0);
     await tester.tap(find.byKey(const ValueKey('first-care-strength')));
-    await tester.pumpAndSettle();
+    // Celebration applauds continuously until dismissed; settle afterwards.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1400));
+    expect(find.byType(Celebration), findsOneWidget);
     expect(controller.progress!.points, 10);
     expect(controller.progress!.completed, contains(Mission.strength));
     expect(controller.progress!.seenDialogues, contains('tutorial_kotohogisu_v2'));
     expect(find.byKey(const ValueKey('first-care-points-explanation')), findsOneWidget);
-    await tester.tap(find.text('ありがとうを受け取る'));
+    final close = find.byKey(const ValueKey('close-celebration'));
+    await tester.ensureVisible(close);
+    await tester.pump();
+    await tester.tap(close);
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('first-care-guide')), findsNothing);
     await tester.pumpWidget(const SizedBox());

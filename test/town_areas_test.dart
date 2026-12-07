@@ -71,7 +71,8 @@ void main() {
         continue;
       }
       final pixels = decoded[area]!;
-      expect(pixels, (941, 1672), reason: '${area.id} standardized canvas');
+      expect(pixels, area == TownArea.plaza ? (937, 1679) : (941, 1672),
+          reason: '${area.id} source canvas');
       expect(pixels.$1, area.sourceWidth,
           reason: '${area.id} background width');
       expect(pixels.$2, area.sourceHeight,
@@ -213,8 +214,13 @@ void main() {
     expect(areaResidents(owned, TownArea.library,
         lifetimePoints: 390, visit: visit, night: true,
         nightAt: DateTime(2026, 12, 5, 22)).toSet(),
+        {oyasumi},
+        reason: 'The professor, Pasokon-kun and Pochakun visit the night cafe at 22:00');
+    expect(areaResidents(owned, TownArea.library,
+        lifetimePoints: 390, visit: visit, night: true,
+        nightAt: DateTime(2026, 12, 5, 23)).toSet(),
         {TownResident.c054_tanuki, oyasumi},
-        reason: 'The professor and Pasokon-kun still visit the night cafe');
+        reason: 'Pochakun returns to the library after his 22:00 cafe visit');
     final remote = TownVisit(random: ScriptedTownRandom([3]));
     expect(remote.destinationFor(residentId: 'remote_test',
         walkInTown: true, homeAreaId: 'library', lifetimePoints: 390),
@@ -563,7 +569,7 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  test('all adopted map and facility backgrounds use 941x1672', () {
+  test('all adopted map and facility backgrounds match their source canvas', () {
     for (final name in [
       'town_background.png', 'town_plaza_background.png',
       'town_background_night.png', 'park_background.png',
@@ -576,7 +582,8 @@ void main() {
       'salon_background.jpg',
     ]) {
       expect(_imageDimensions(File('assets/kotohogu/$name').readAsBytesSync()),
-          (941, 1672), reason: name);
+          name == 'town_plaza_background.png' ? (937, 1679) : (941, 1672),
+          reason: name);
     }
   });
 
