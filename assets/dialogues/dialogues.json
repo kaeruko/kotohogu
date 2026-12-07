@@ -9346,6 +9346,24 @@
       "once": false,
       "logic": "all",
       "conditions": []
+    },
+    {
+      "id": "001_shiba_009",
+      "residentId": "001_shiba",
+      "text": "とんこさんも来てくれたわん！みんなで体操すると、いつもよりにぎやかだわん！",
+      "priority": -1000,
+      "once": false,
+      "logic": "all",
+      "conditions": []
+    },
+    {
+      "id": "052_pome_033",
+      "residentId": "052_pome",
+      "text": "あたらしいおともだちがふえたぽむ〜！とんこちゃん、いっしょにたいそうするぽむ！",
+      "priority": -1000,
+      "once": false,
+      "logic": "all",
+      "conditions": []
     }
   ]
 }

@@ -270,10 +270,14 @@ void main() {
         TownResident.c052_pome, TownResident.c041_pig_middle];
     final event = TownTimedEvents(now: now, owned: cast);
     final peers = cast.map((resident) => resident.id).toSet();
+    final withoutTonko = TownTimedEvents(now: now,
+        owned: cast.where((r) => r != TownResident.c041_pig_middle));
     for (final resident in cast) {
       final ids = event.exclusiveDialogueIds(TownArea.park, resident)!;
+      final allIds = {...ids,
+        ...?withoutTonko.exclusiveDialogueIds(TownArea.park, resident)};
       expect(ids, hasLength(2));
-      for (final id in ids) {
+      for (final id in allIds) {
         final line = live.selectById(
           id: id, resident: resident, progress: progress, now: now,
           townResidentIds: peers, site: 'town',
@@ -291,7 +295,7 @@ void main() {
           resident: resident, progress: progress, now: now,
           townResidentIds: peers, site: 'town',
         );
-        expect(ids, isNot(contains(ordinary.id)));
+        expect(allIds, isNot(contains(ordinary.id)));
       }
     }
   });

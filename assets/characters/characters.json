@@ -8,7 +8,7 @@
       "artFolder": "001_shiba",
       "inGacha": true,
       "walkInTown": true,
-      "nextDialogueNumber": 9,
+      "nextDialogueNumber": 10,
       "profile": "",
       "homeAreaId": "plaza"
     },
@@ -293,7 +293,7 @@
       "label": "ぽむぽむ",
       "profile": "ちいさくてふわふわ、じぶんをほめるのがとってもじょうずなポメラニアン。しばちゃんとわんぷろするのが大好き。朝の体操では「いち、に、ぽむ、ぽむ！」。おくつをかじったり、歯みがきをいやがったりするいたずらっ子だけど、ちゃんとごめんなさいもできる。こわいときはしばちゃんのうしろにかくれる。元気がない子には、むずかしいことを言わず、となりにくっついている。自分だけじゃなく、みんなの小さな「できた！」をほめてくれる子。",
       "artFolder": "052_pome",
-      "nextDialogueNumber": 33,
+      "nextDialogueNumber": 34,
       "inGacha": true,
       "walkInTown": true,
       "homeAreaId": "plaza"

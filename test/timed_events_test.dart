@@ -118,8 +118,8 @@ void main() {
     );
     for (final (resident, expected) in [
       (gonsuke, ['042_senior_dog_025', '042_senior_dog_026']),
-      (shiba, ['001_shiba_007', '001_shiba_008']),
-      (pome, ['052_pome_003', '052_pome_004']),
+      (shiba, ['001_shiba_009', '001_shiba_008']),
+      (pome, ['052_pome_033', '052_pome_004']),
       (tonko, ['041_pig_middle_055', '041_pig_middle_056']),
     ]) {
       expect(everyone.exclusiveDialogueIds(TownArea.park, resident), expected);
@@ -136,7 +136,14 @@ void main() {
       now: DateTime(2026, 10, 23, 7), owned: [gonsuke, shiba]);
     expect(withoutPome.exclusiveDialogueIds(TownArea.park, pome), isNull);
     expect(withoutPome.exclusiveDialogueIds(TownArea.park, tonko), isNull);
-    expect(withoutPome.exclusiveDialogueIds(TownArea.park, shiba), isNotNull);
+    expect(withoutPome.exclusiveDialogueIds(TownArea.park, shiba),
+        ['001_shiba_007', '001_shiba_008']);
+    final withoutTonko = TownTimedEvents(
+      now: DateTime(2026, 10, 23, 7), owned: [gonsuke, shiba, pome]);
+    expect(withoutTonko.exclusiveDialogueIds(TownArea.park, shiba),
+        ['001_shiba_007', '001_shiba_008']);
+    expect(withoutTonko.exclusiveDialogueIds(TownArea.park, pome),
+        ['052_pome_003', '052_pome_004']);
 
     for (final hour in [5, 9, 15]) {
       final normal = TownTimedEvents(

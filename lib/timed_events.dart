@@ -217,13 +217,22 @@ class TownTimedEvents {
     TownResident.c041_pig_middle: ['041_pig_middle_055', '041_pig_middle_056'],
   };
 
+  // Welcome Tonko only when she is actually part of the active exercise cast.
+  static const _morningExerciseWithTonkoIds = <TownResident, List<String>>{
+    TownResident.shiba: ['001_shiba_009', '001_shiba_008'],
+    TownResident.c052_pome: ['052_pome_033', '052_pome_004'],
+  };
+
   List<String>? exclusiveDialogueIds(TownArea area, TownResident resident) {
     final event = eventFor(area);
     if (event?.id != 'morning_exercises' ||
         !_ownedCast(event!).contains(resident)) {
       return null;
     }
-    final ids = morningExerciseDialogueIds[resident];
+    final withTonko = _ownedCast(event).contains(TownResident.c041_pig_middle);
+    final ids = withTonko && _morningExerciseWithTonkoIds.containsKey(resident)
+        ? _morningExerciseWithTonkoIds[resident]
+        : morningExerciseDialogueIds[resident];
     if (ids == null || ids.isEmpty) {
       throw StateError(
         'Missing exercise dialogue IDs for event ${event.id}, ${resident.id}',
