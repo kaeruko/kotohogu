@@ -231,6 +231,7 @@ class ResidentCollection {
     this.debugTicketsGranted = 0,
     this.bonusDraws = 0,
     this.expiredKotohogi = 0,
+    this.debugRemovedDraws = 0,
   }) : counts = Map.unmodifiable(counts);
   factory ResidentCollection.initial(int points) => ResidentCollection(
     baselinePoints: points,
@@ -244,6 +245,9 @@ class ResidentCollection {
   final int bonusDraws;
   /// Credits forfeited because the balance would exceed 999.
   final int expiredKotohogi;
+  /// Removed debug residents still count as historical draws (no refund).
+  final int debugRemovedDraws;
+  static const initialResidentIds = {'001_shiba', '002_usagi'};
   /// Native residents keep their existing event-specific enum identity.
   /// Server-only resident IDs are tracked in the same ledger and rendered
   /// through the CloudFront model rather than converting unknown IDs.
@@ -256,7 +260,8 @@ class ResidentCollection {
     for (final id in counts.keys)
       if (!TownResident.values.any((native) => native.id == id)) id,
   ];
-  int get draws => counts.values.fold(0, (a, b) => a + b) - 2 - bonusDraws;
+  int get draws => counts.values.fold(0, (a, b) => a + b) +
+      debugRemovedDraws - 2 - bonusDraws;
   /// Spendable kotohogi derived from the legacy ticket ledger.
   ///
   /// Each saved draw costs 30; previously earned partial amounts remain.
@@ -281,6 +286,7 @@ class ResidentCollection {
       debugTicketsGranted: debugTicketsGranted,
       bonusDraws: bonusDraws,
       expiredKotohogi: expiredKotohogi + excess,
+      debugRemovedDraws: debugRemovedDraws,
     );
   }
   ResidentCollection acquire(TownResident resident, int points) =>
@@ -302,6 +308,7 @@ class ResidentCollection {
       debugTicketsGranted: debugTicketsGranted,
       bonusDraws: bonusDraws,
       expiredKotohogi: expiredKotohogi,
+      debugRemovedDraws: debugRemovedDraws,
     );
   }
 
@@ -319,6 +326,7 @@ class ResidentCollection {
       debugTicketsGranted: debugTicketsGranted,
       bonusDraws: bonusDraws + 1,
       expiredKotohogi: expiredKotohogi,
+      debugRemovedDraws: debugRemovedDraws,
     );
   }
 
@@ -332,6 +340,27 @@ class ResidentCollection {
       debugTicketsGranted: debugTicketsGranted + amount,
       bonusDraws: bonusDraws,
       expiredKotohogi: expiredKotohogi,
+      debugRemovedDraws: debugRemovedDraws,
+    );
+  }
+
+  ResidentCollection removeForDebug(String id) {
+    if (!developerToolsAvailable) {
+      throw StateError('Ownership editing is debug-only.');
+    }
+    if (initialResidentIds.contains(id)) {
+      throw ArgumentError.value(id, 'id', 'Cannot remove initial residents.');
+    }
+    final count = counts[id];
+    if (count == null) throw StateError('Resident is not owned: $id');
+    final next = Map<String, int>.of(counts)..remove(id);
+    return ResidentCollection(
+      baselinePoints: baselinePoints,
+      counts: next,
+      debugTicketsGranted: debugTicketsGranted,
+      bonusDraws: bonusDraws,
+      expiredKotohogi: expiredKotohogi,
+      debugRemovedDraws: debugRemovedDraws + count,
     );
   }
 
@@ -341,17 +370,19 @@ class ResidentCollection {
     if (debugTicketsGranted > 0) 'debugTicketsGranted': debugTicketsGranted,
     if (bonusDraws > 0) 'bonusDraws': bonusDraws,
     if (expiredKotohogi > 0) 'expiredKotohogi': expiredKotohogi,
+    if (debugRemovedDraws > 0) 'debugRemovedDraws': debugRemovedDraws,
   };
   static ResidentCollection decode(dynamic raw, int points) {
     if (raw is! Map<String, dynamic> ||
         raw.keys.toSet().difference({
           'baselinePoints', 'counts', 'debugTicketsGranted', 'bonusDraws',
-          'expiredKotohogi',
+          'expiredKotohogi', 'debugRemovedDraws',
         }).isNotEmpty ||
         raw.length != 2 +
             (raw.containsKey('debugTicketsGranted') ? 1 : 0) +
             (raw.containsKey('bonusDraws') ? 1 : 0) +
-            (raw.containsKey('expiredKotohogi') ? 1 : 0) ||
+            (raw.containsKey('expiredKotohogi') ? 1 : 0) +
+            (raw.containsKey('debugRemovedDraws') ? 1 : 0) ||
         raw['baselinePoints'] is! int ||
         raw['counts'] is! Map<String, dynamic> ||
         (raw.containsKey('debugTicketsGranted') &&
@@ -360,7 +391,10 @@ class ResidentCollection {
         (raw.containsKey('bonusDraws') &&
             (raw['bonusDraws'] is! int ||
                 (raw['bonusDraws'] as int) <= 0)) ||
-        (raw.containsKey('expiredKotohogi') &&
+        (raw.containsKey('debugRemovedDraws') &&
+             (raw['debugRemovedDraws'] is! int ||
+                 (raw['debugRemovedDraws'] as int) <= 0)) ||
+         (raw.containsKey('expiredKotohogi') &&
             (raw['expiredKotohogi'] is! int ||
                 (raw['expiredKotohogi'] as int) <= 0))) {
       throw const FormatException('Invalid resident collection schema.');
@@ -409,7 +443,9 @@ class ResidentCollection {
       }
       counts[entry.key] = entry.value as int;
     }
-    final total = counts.values.fold<int>(0, (a, b) => a + b) - 2;
+    final removed = raw.containsKey('debugRemovedDraws')
+        ? raw['debugRemovedDraws'] as int : 0;
+    final total = counts.values.fold<int>(0, (a, b) => a + b) + removed - 2;
     if (free > total ~/ 11 || free > total || total < 0) {
       throw const FormatException('Invalid free draw count.');
     }
@@ -419,6 +455,7 @@ class ResidentCollection {
       debugTicketsGranted: extras,
       bonusDraws: free,
       expiredKotohogi: expired,
+      debugRemovedDraws: removed,
     );
     if (result.availableKotohogi(points) < 0) {
       throw FormatException(

@@ -173,9 +173,7 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
   final Map<String, int> _clubRotations = {};
   // Local, per-resident rotation of the explicit morning-exercise lines.
   final Map<TownResident, int> _morningExerciseDialogueRotations = {};
-  // A debug-only resident cast does not write read history to the real save.
-  // Track it for this preview session so first greetings and one-time stories
-  // are not selected on every tap.
+  // The independent salon preview keeps a temporary read history.
   final Set<String> _previewSeenDialogues = {};
   Timer? _clubClock;
   Map<String, dynamic> get _clubConfig {
@@ -194,7 +192,6 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
     saved: progress.oyasumi, owned: progress.residents.owned,
     now: controller.clock(),
     earnedKotohogi: progress.points,
-    enabled: _debugTownResidents == null,
     parkCleanerStarted: progress.seenDialogues.contains(
       OyasumiScene.parkCleanerUnlockId,
     ),
@@ -203,14 +200,9 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
   );
   TownTimedEvents _timedEvents(Progress progress) => TownTimedEvents(
     now: controller.clock(), owned: progress.residents.owned,
-    enabled: _debugTownResidents == null,
     config: widget.remoteContentLoader == null ? null :
         _activeHostedContent!.timedEvents.config,
   );
-  /// Debug-only town cast kept in memory; never written to the save file.
-  List<TownResident>? _debugTownResidents;
-  /// Debug-only, opt-in showcase of not-yet-owned remote residents.
-  bool _showUnownedPreviewVisitors = false;
   /// In-memory only; recreated as normal whenever the app restarts.
   SalonUnlockDebugMode _salonUnlockMode = SalonUnlockDebugMode.normal;
   static Future<DialogueCatalog>? _cachedDialogueCatalog;
@@ -468,8 +460,7 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
   /// Leaving debug previews must not strand the player in a locked area
   /// with all its navigation controls hidden.
   void _returnToUnlockedTownArea() {
-    if (_debugTownResidents != null ||
-        _salonUnlockMode != SalonUnlockDebugMode.normal ||
+    if (_salonUnlockMode != SalonUnlockDebugMode.normal ||
         controller.progress == null) {
       return;
     }
@@ -481,47 +472,13 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
     }
   }
 
-  void _setDebugTownEnabled(bool enabled) {
-    if (!developerToolsAvailable || controller.busy || controller.progress == null ||
-        controller.failure != null) {
-      return;
-    }
+  Future<void> _setDebugResidentOwned(String id, bool owned) async {
+    final changed = await controller.setResidentOwnedForDebug(id, owned,
+        catalog: _activeHostedContent?.catalog);
+    if (!changed || !mounted) return;
     setState(() {
-      _previewSeenDialogues.clear();
-      _debugTownResidents = enabled
-          ? visibleTownResidents(controller.progress!.residents.owned)
-          : null;
-      if (enabled) _showUnownedPreviewVisitors = false;
+      _townVisit = TownVisit(random: widget.townRandom);
       _returnToUnlockedTownArea();
-    });
-  }
-
-  void _setUnownedPreviewVisitors(bool enabled) {
-    if (!developerToolsAvailable || controller.busy || controller.failure != null ||
-        controller.progress == null) {
-      return;
-    }
-    setState(() {
-      _showUnownedPreviewVisitors = enabled;
-      if (enabled) _debugTownResidents = null;
-      _returnToUnlockedTownArea();
-    });
-  }
-
-  void _setDebugTownResident(TownResident resident, bool selected) {
-    if (!developerToolsAvailable || controller.busy || controller.failure != null) return;
-    final current = _debugTownResidents;
-    if (current == null) {
-      throw StateError('Enable the debug town selection first.');
-    }
-    if (current.contains(resident) == selected) return;
-    setState(() {
-      _previewSeenDialogues.clear();
-      _debugTownResidents = List<TownResident>.unmodifiable(
-        selected
-            ? [...current, resident]
-            : current.where((value) => value != resident),
-      );
     });
   }
 
@@ -710,8 +667,7 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
     final rules = TownRules(
       controller.progress!, visit: _townVisit,
       oyasumi: _clubScene(controller.progress!),
-      timedEvents: _timedEvents(controller.progress!),
-      debugTownResidents: _debugTownResidents);
+      timedEvents: _timedEvents(controller.progress!));
     final site = inNightCafe ? 'night_cafe' :
         inCommunityCenter ? 'community_center' :
         inBakery ? 'bakery' : inSalon ? 'salon' :
@@ -733,9 +689,8 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
           _salonUnlockMode == SalonUnlockDebugMode.forceOpen,
     );
     if (inNightCafe && !visibleIds.contains(resident.id)) return;
-    final previewDialogue = _debugTownResidents != null ||
-        (inSalon && developerToolsAvailable &&
-            _salonUnlockMode == SalonUnlockDebugMode.forceOpen);
+    final previewDialogue = inSalon && developerToolsAvailable &&
+        _salonUnlockMode == SalonUnlockDebugMode.forceOpen;
     var dialogueProgress = controller.progress!;
     if (previewDialogue) {
       for (final seenId in _previewSeenDialogues) {
@@ -744,7 +699,6 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
     }
     final familyOuting = !inSalon && !inBakery && !inCommunityCenter && !inNightCafe &&
         _page == 2 && _townArea == TownArea.shopping &&
-        _debugTownResidents == null &&
         _townVisit.isFamilyOuting(
           controller.progress!.residents.owned, controller.progress!.points,
           afterOyasumiClub: controller.progress!.oyasumi.completed >= 3,
@@ -852,7 +806,6 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
             visit: _townVisit,
             oyasumi: _clubScene(controller.progress!),
             timedEvents: _timedEvents(controller.progress!),
-            debugTownResidents: _debugTownResidents,
           ).conversationPeers(ConversationSite.town, area: _townArea)
         : {resident.id};
     final line = scene.dialogue(
@@ -925,9 +878,7 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
         now: controller.clock(),
         dailyRotation: _marcheDailyDialogueRotation,
       );
-      // Debug-only resident previews never alter real saved read history.
-      if (_debugTownResidents == null &&
-          !current.seenDialogues.contains(line.id)) {
+      if (!current.seenDialogues.contains(line.id)) {
         final persisted = await controller.recordDialogueSeen(line.id);
         if (!persisted || !mounted) return;
       }
@@ -1158,7 +1109,6 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
                           onMissions: () => _selectPage(1),
                           onTown: () => _selectPage(2),
                           onResident: _showDialogue,
-                          debugTownResidents: _debugTownResidents,
                           night: _clubScene(progress).night,
                         ),
                         if (_tutorialReplay)
@@ -1255,12 +1205,8 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
                         onAddTickets: controller.grantTicketsForDebug,
                         onAdvanceOyasumi: controller.advanceOyasumiForDebug,
                         onResetOyasumi: controller.resetOyasumiForDebug,
-                        debugTownResidents: _debugTownResidents,
-                        onDebugTownEnabled: _setDebugTownEnabled,
-                        onDebugTownResidentChanged: _setDebugTownResident,
-                        showUnownedPreviewVisitors: _showUnownedPreviewVisitors,
-                        onUnownedPreviewVisitorsChanged: widget.remoteContentLoader == null
-                            ? null : _setUnownedPreviewVisitors,
+                        hostedCatalog: _activeHostedContent?.catalog,
+                        onResidentOwnedChanged: _setDebugResidentOwned,
                         salonUnlockMode: _salonUnlockMode,
                         onSalonUnlockModeChanged: _setSalonUnlockMode,
                         busy: controller.busy || _celebrating,
@@ -1515,8 +1461,7 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
       Progress progress, HostedTownContent? hosted) {
     final rules = TownRules(
       progress, visit: _townVisit,
-      oyasumi: _clubScene(progress), timedEvents: _timedEvents(progress),
-      debugTownResidents: _debugTownResidents);
+      oyasumi: _clubScene(progress), timedEvents: _timedEvents(progress));
     final visitors = hosted == null
         ? const <RemoteResident>[]
         : localVisitorsForArea(
@@ -1526,8 +1471,6 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
             visit: _townVisit,
             owned: progress.residents.owned,
             ownedRemoteIds: progress.residents.remotelyOwnedIds,
-            debugTownSelectionActive: _debugTownResidents != null,
-            debugRemotePreviewEnabled: developerToolsAvailable && _showUnownedPreviewVisitors,
           );
     return Stack(
       fit: StackFit.expand,
@@ -1539,14 +1482,12 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
           onAreaChanged: (area) => setState(() => _townArea = area),
           lifetimePoints: progress.points,
           residents: progress.residents.owned,
-          debugTownResidents: _debugTownResidents,
           afterOyasumiClub: progress.oyasumi.completed >= 3,
           remoteVisitors: visitors,
           remoteContentBaseUri: hosted?.baseUri,
           onRemoteVisitor: hosted == null ? null : (resident) {
             final isOwned = progress.residents.counts.containsKey(resident.id);
-            if (!isOwned &&
-                (!developerToolsAvailable || !_showUnownedPreviewVisitors)) {
+            if (!isOwned) {
               throw StateError('Unowned resident dialogue blocked: ${resident.id}');
             }
             return _showLocalVisitor(hosted, resident, isOwned: isOwned);

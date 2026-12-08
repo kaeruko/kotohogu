@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'dev_tools.dart';
 import 'home_skin.dart';
+import 'local_content_preview.dart';
 import 'progress.dart';
 import 'resident_collection.dart';
 
@@ -18,11 +19,8 @@ class DebugMenuScreen extends StatelessWidget {
     required this.onAddTickets,
     required this.onAdvanceOyasumi,
     required this.onResetOyasumi,
-    required this.debugTownResidents,
-    required this.onDebugTownEnabled,
-    required this.onDebugTownResidentChanged,
-    this.showUnownedPreviewVisitors = false,
-    this.onUnownedPreviewVisitorsChanged,
+    this.hostedCatalog,
+    required this.onResidentOwnedChanged,
     required this.salonUnlockMode,
     required this.onSalonUnlockModeChanged,
     required this.busy,
@@ -39,13 +37,8 @@ class DebugMenuScreen extends StatelessWidget {
   final Future<bool> Function(int) onAddTickets;
   final Future<bool> Function() onAdvanceOyasumi;
   final Future<bool> Function() onResetOyasumi;
-  /// Null means the normal owned-resident display is used.
-  final List<TownResident>? debugTownResidents;
-  final ValueChanged<bool> onDebugTownEnabled;
-  final void Function(TownResident, bool) onDebugTownResidentChanged;
-  /// Debug-only, off by default; never affects saved collection.
-  final bool showUnownedPreviewVisitors;
-  final ValueChanged<bool>? onUnownedPreviewVisitorsChanged;
+  final RemoteContentCatalog? hostedCatalog;
+  final Future<void> Function(String, bool) onResidentOwnedChanged;
   final SalonUnlockDebugMode salonUnlockMode;
   final ValueChanged<SalonUnlockDebugMode> onSalonUnlockModeChanged;
   final bool busy;
@@ -279,72 +272,59 @@ class DebugMenuScreen extends StatelessWidget {
                 const Divider(),
                 const SizedBox(height: 8),
                 const Text(
-                  'まちに出す住民（デバッグ）',
-                  style: TextStyle(
-                    color: wood,
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  '所持キャラクターの編集（デバッグ）',
+                  style: TextStyle(color: wood, fontSize: 20,
+                      fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 8),
                 const Text(
-                  '未所持の住民も人数制限なく選べます。ホームとまちに反映され、'
-                  '所持状況やガチャの結果は変わりません。'
-                  '\nアプリを終了すると設定は消えます。',
+                  'チェックするとガチャで獲得した状態になり、外すと所持を解除します。'
+                  'ことほぎ残高は変わりません。通常のイベント・施設・会話条件が適用されます。'
+                  '\n変更はセーブされます。解除すると重複分も削除されます。初期の2人は解除できません。',
                   style: TextStyle(color: wood, height: 1.6),
                 ),
-                SwitchListTile(
+                ExpansionTile(
                   key: const ValueKey('debug-town-enable'),
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('好きな住民を表示する'),
-                  subtitle: const Text('OFFで通常の所持キャラ表示に戻す'),
-                  value: debugTownResidents != null,
-                  onChanged: busy ? null : onDebugTownEnabled,
+                  title: const Text('所持キャラクターを選ぶ'),
+                  subtitle: Text('所持：${progress.residents.counts.length} 匹'),
+                  children: [
+                    for (final resident in TownResident.values)
+                      if (progress.residents.counts.containsKey(resident.id) ||
+                          (hostedCatalog == null
+                              ? TownResident.gachaPool.contains(resident)
+                              : hostedCatalog!.gachaPool.any((r) => r.id == resident.id)))
+                        CheckboxListTile(
+                          key: ValueKey('debug-town-resident-${resident.id}'),
+                          contentPadding: EdgeInsets.zero,
+                          controlAffinity: ListTileControlAffinity.leading,
+                          secondary: TownResidentAvatar(resident: resident, size: 48),
+                          title: Text(resident.label),
+                          subtitle: Text(resident.id),
+                          value: progress.residents.counts.containsKey(resident.id),
+                          onChanged: busy ||
+                              ResidentCollection.initialResidentIds.contains(resident.id)
+                              ? null : (checked) async {
+                                if (checked != null) {
+                                  await onResidentOwnedChanged(resident.id, checked);
+                                }
+                              },
+                        ),
+                    for (final resident in hostedCatalog?.characters ?? const <RemoteResident>[])
+                      if (!TownResident.values.any((r) => r.id == resident.id) &&
+                          (resident.inGacha || progress.residents.counts.containsKey(resident.id)))
+                        CheckboxListTile(
+                          key: ValueKey('debug-town-resident-${resident.id}'),
+                          title: Text(resident.label),
+                          subtitle: Text('${resident.id}（配信）'),
+                          value: progress.residents.counts.containsKey(resident.id),
+                          onChanged: busy ? null : (checked) async {
+                            if (checked != null) {
+                              await onResidentOwnedChanged(resident.id, checked);
+                            }
+                          },
+                        ),
+                  ],
                 ),
-                if (debugTownResidents case final selected?) ...[
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 6),
-                    child: Text(
-                      '選択中：${selected.length} 匹',
-                      key: const ValueKey('debug-town-count'),
-                      style: const TextStyle(
-                        color: wood,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                  for (final resident in TownResident.values)
-                    CheckboxListTile(
-                      key: ValueKey('debug-town-resident-${resident.id}'),
-                      contentPadding: EdgeInsets.zero,
-                      controlAffinity: ListTileControlAffinity.leading,
-                      secondary: TownResidentAvatar(resident: resident, size: 48),
-                      title: Text(resident.label),
-                      subtitle: Text(resident.id),
-                      value: selected.contains(resident),
-                      onChanged: busy ? null : (checked) {
-                              if (checked != null) {
-                                onDebugTownResidentChanged(resident, checked);
-                              }
-                            },
-                    ),
-                ],
-                if (developerToolsAvailable &&
-                    onUnownedPreviewVisitorsChanged != null) ...[
-                  const SizedBox(height: 14),
-                  SwitchListTile(
-                    key: const ValueKey('debug-unowned-preview-enable'),
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('未所持の配信住民をお試し表示'),
-                    subtitle: const Text(
-                      'OFFが通常表示（仲間だけ）。ONは開発テスト専用で、'
-                      'ガチャの所持状況は変わりません。'
-                      '\n「好きな住民を表示する」とは同時に使えません。',
-                    ),
-                    value: showUnownedPreviewVisitors,
-                    onChanged: busy ? null : onUnownedPreviewVisitorsChanged,
-                  ),
-                ],
                 const SizedBox(height: 20),
                 const Divider(),
                 const SizedBox(height: 8),

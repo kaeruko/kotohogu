@@ -272,6 +272,16 @@ class Progress {
     debugResets: debugResets,
   );
 
+  /// Remove ownership without refunding historical draws or changing history.
+  Progress removeResidentForDebug(String id) => Progress(
+    playerName: playerName, day: day, lastCompletedDay: lastCompletedDay,
+    points: points, residents: residents.removeForDebug(id),
+    completed: completed, weeklyCompleted: weeklyCompleted,
+    monthlyCompleted: monthlyCompleted, history: history,
+    missionCounts: missionCounts, seenDialogues: seenDialogues,
+    oyasumi: oyasumi, story: story, debugResets: debugResets,
+  );
+
   /// The remote resident was validated against a pinned CDN catalog before
   /// any points or collection data are mutated.
   Progress acquireResidentId(String residentId) => Progress(
@@ -922,6 +932,45 @@ class ProgressController extends ChangeNotifier {
     } catch (error, stack) {
       failure = ProgressFailure('移住相談会10回分の抽選・保存', error, stack);
       return null;
+    } finally {
+      _finishOperation();
+    }
+  }
+
+  /// Use the real acquisition ledger, with one explicit test ticket per grant.
+  Future<bool> setResidentOwnedForDebug(String id, bool owned,
+      {RemoteContentCatalog? catalog}) async {
+    if (!developerToolsAvailable) {
+      throw StateError('Ownership editing is debug-only.');
+    }
+    if (ResidentCollection.initialResidentIds.contains(id) && !owned) {
+      throw ArgumentError.value(id, 'id', 'Cannot remove initial residents.');
+    }
+    if (busy || failure != null || progress == null) return false;
+    final allowed = catalog == null
+        ? TownResident.gachaPool.any((resident) => resident.id == id)
+        : catalog.gachaPool.any((resident) => resident.id == id);
+    if (owned && !allowed) {
+      throw ArgumentError.value(id, 'id', 'Resident is not in the gacha pool.');
+    }
+    if (progress!.residents.counts.containsKey(id) == owned) return false;
+    busy = true;
+    notifyListeners();
+    try {
+      final today = progress!.onDay(clock());
+      final next = owned
+          ? today.grantTicketsForDebug(1).acquireResidentId(id)
+          : today.removeResidentForDebug(id);
+      if (next.residents.availableKotohogi(next.points) !=
+          today.residents.availableKotohogi(today.points)) {
+        throw StateError('Debug ownership change altered the wallet.');
+      }
+      await store.save(next);
+      progress = next;
+      return true;
+    } catch (error, stack) {
+      failure = ProgressFailure('デバッグ用住民所持の保存', error, stack);
+      return false;
     } finally {
       _finishOperation();
     }

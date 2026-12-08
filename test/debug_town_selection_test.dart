@@ -13,7 +13,6 @@ import 'package:future_lift/main.dart';
 import 'package:future_lift/progress.dart';
 import 'package:future_lift/resident_collection.dart';
 import 'package:future_lift/story_data.dart';
-import 'package:future_lift/town.dart';
 import 'package:future_lift/town_area_navigator.dart';
 import 'package:future_lift/town_areas.dart';
 
@@ -47,250 +46,106 @@ void main() {
     );
   });
 
-  testWidgets('debug cast remembers one-time conversations until preview reset',
-      (tester) async {
-    tester.view.physicalSize = const Size(430, 1000);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-
-    const aunt = TownResident.c051_dog_aunt;
-    final catalog = DialogueCatalog.fromJson(jsonEncode({
-      'version': 1,
-      'dialogues': [
-        for (final resident in TownResident.values)
-          {
-            'id': 'fallback_${resident.id}',
-            'residentId': resident.id,
-            'text': 'ふつうのおしゃべり',
-            'priority': 0,
-            'once': false,
-            'logic': 'all',
-            'conditions': [],
-          },
-        {
-          'id': 'aunt_first',
-          'residentId': aunt.id,
-          'text': 'はじめまして！',
-          'priority': 0,
-          'once': true,
-          'firstGreeting': true,
-          'logic': 'all',
-          'conditions': [],
-        },
-        {
-          'id': 'aunt_health',
-          'residentId': aunt.id,
-          'text': '健康診断のお話',
-          'priority': 30,
-          'once': true,
-          'logic': 'all',
-          'conditions': [],
-        },
-      ],
-    }));
+  test('debug ownership preserves wallet, draw history and normal event rules', () async {
+    final now = DateTime(2026, 10, 23, 7);
     final store = MemoryStore();
-    final controller = ProgressController(
-      store, clock: () => DateTime(2026, 10, 23, 12));
-    await tester.pumpWidget(FutureLiftApp(
-      controller: controller,
-      dialogueCatalog: catalog,
-      enableTutorial: false,
-    ));
-    await tester.pumpAndSettle();
-    final raw = store.raw;
-    final writes = store.writes;
-
-    await tester.tap(find.byKey(const ValueKey('footer-menu')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('menu-debug')));
-    await tester.pumpAndSettle();
-    final toggle = find.byKey(const ValueKey('debug-town-enable'));
-    await tester.scrollUntilVisible(toggle, 160);
-    await tester.pumpAndSettle();
-    await tester.tap(toggle);
-    await tester.pumpAndSettle();
-    final auntToggle = find.byKey(
-        const ValueKey('debug-town-resident-051_dog_aunt'));
-    await tester.scrollUntilVisible(auntToggle, 160);
-    await tester.pumpAndSettle();
-    await tester.tap(auntToggle);
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byKey(const ValueKey('footer-home')));
-    await tester.pumpAndSettle();
-    final sprite = find.byKey(
-        const ValueKey('home-resident-sprite-051_dog_aunt'));
-    expect(sprite, findsOneWidget);
-
-    Future<void> read(String text) async {
-      await tester.tap(sprite);
-      await tester.pumpAndSettle();
-      expect(find.text(text), findsOneWidget);
-      await tester.tap(find.text('また話そう'));
-      await tester.pumpAndSettle();
+    final controller = ProgressController(store, clock: () => now);
+    await controller.initialize();
+    const gonsuke = TownResident.c042_senior_dog;
+    const tonko = TownResident.c041_pig_middle;
+    const salon = TownResident.c035_beaty;
+    final before = controller.progress!;
+    final wallet = before.residents.availableKotohogi(before.points);
+    for (final resident in [gonsuke, tonko, salon]) {
+      expect(await controller.setResidentOwnedForDebug(resident.id, true), isTrue);
     }
-    await read('はじめまして！');
-    await read('健康診断のお話');
-    await read('ふつうのおしゃべり');
-    await read('ふつうのおしゃべり');
-    expect(controller.progress!.seenDialogues, isEmpty);
-    expect(store.raw, raw);
-    expect(store.writes, writes);
-
-    // Switching preview off and back on intentionally starts a fresh read
-    // session, without changing permanent saved history.
-    await tester.tap(find.byKey(const ValueKey('footer-menu')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('menu-debug')));
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(toggle, 160);
-    await tester.pumpAndSettle();
-    await tester.tap(toggle);
-    await tester.pumpAndSettle();
-    await tester.tap(toggle);
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(auntToggle, 160);
-    await tester.pumpAndSettle();
-    await tester.tap(auntToggle);
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('footer-home')));
-    await tester.pumpAndSettle();
-    await read('はじめまして！');
-    expect(store.writes, writes);
-    expect(tester.takeException(), isNull);
-    await tester.pumpWidget(const SizedBox());
+    final owned = controller.progress!.residents.owned;
+    expect(isSalonUnlocked(owned), isTrue);
+    final events = TownTimedEvents(now: now, owned: owned);
+    expect(events.route(TownArea.park, tonko), isNotNull);
+    expect(events.stepsInPlace(TownArea.park, tonko), isTrue);
+    expect(controller.progress!.residents.availableKotohogi(before.points), wallet);
+    final draws = controller.progress!.residents.draws;
+    expect(await controller.setResidentOwnedForDebug(tonko.id, false), isTrue);
+    expect(controller.progress!.residents.draws, draws);
+    expect(controller.progress!.residents.availableKotohogi(before.points), wallet);
+    expect(Progress.decode(store.raw!).residents.owned, isNot(contains(tonko)));
+    expect(Progress.decode(store.raw!).residents.debugRemovedDraws, 1);
+    expect(await controller.setResidentOwnedForDebug(tonko.id, true), isTrue);
+    expect(Progress.decode(store.raw!).residents.owned, contains(tonko));
+    expect(controller.progress!.residents.availableKotohogi(before.points), wallet);
+    await expectLater(controller.setResidentOwnedForDebug('001_shiba', false),
+        throwsArgumentError);
+    expect(controller.progress!.points, before.points);
+    expect(controller.progress!.seenDialogues, before.seenDialogues);
+    controller.dispose();
   });
 
-  testWidgets('debug cast changes home and town without writing save data',
+  test('ownership changes commit only after a successful save', () async {
+    final store = MemoryStore();
+    final controller = ProgressController(store,
+        clock: () => DateTime(2026, 10, 23, 7));
+    await controller.initialize();
+    final original = controller.progress!;
+    final error = StateError('write failed');
+    store.saveError = error;
+    expect(await controller.setResidentOwnedForDebug('041_pig_middle', true),
+        isFalse);
+    expect(controller.progress, same(original));
+    expect(controller.failure!.error, same(error));
+    controller.dispose();
+  });
+
+  testWidgets('debug ownership editor saves real ownership and normal dialogue history',
       (tester) async {
     tester.view.physicalSize = const Size(430, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-
-    final store = MemoryStore();
     final catalog = DialogueCatalog.fromJson(jsonEncode({
       'version': 1,
       'dialogues': [
         for (final resident in TownResident.values)
-          {
-            'id': 'fallback_${resident.id}',
-            'residentId': resident.id,
-            'text': 'こんにちは、${resident.label}です。',
-            'priority': 0,
-            'once': false,
-            'logic': 'all',
-            'conditions': [],
-          },
+          {'id': 'fallback_${resident.id}', 'residentId': resident.id,
+           'text': 'こんにちは！', 'priority': 0, 'once': false,
+           'logic': 'all', 'conditions': []},
+        {'id': 'aunt_first', 'residentId': '051_dog_aunt',
+         'text': 'はじめまして！', 'priority': 0, 'once': true,
+         'firstGreeting': true, 'logic': 'all', 'conditions': []},
       ],
     }));
-    final controller = ProgressController(
-      store,
-      clock: () => DateTime(2026, 10, 15, 12),
-    );
-    await tester.pumpWidget(FutureLiftApp(
-      controller: controller,
-      dialogueCatalog: catalog,
-      enableTutorial: false,
-    ));
+    final store = MemoryStore();
+    final controller = ProgressController(store,
+        clock: () => DateTime(2026, 10, 23, 12));
+    await tester.pumpWidget(FutureLiftApp(controller: controller,
+        dialogueCatalog: catalog, enableTutorial: false));
     await tester.pumpAndSettle();
-    final originalSave = store.raw;
-    final originalWrites = store.writes;
-
     await tester.tap(find.byKey(const ValueKey('footer-menu')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('menu-debug')));
     await tester.pumpAndSettle();
-    final toggle = find.byKey(const ValueKey('debug-town-enable'));
-    await tester.scrollUntilVisible(toggle, 200);
+    final editor = find.byKey(const ValueKey('debug-town-enable'));
+    await tester.scrollUntilVisible(editor, 160);
+    await tester.tap(editor);
     await tester.pumpAndSettle();
-    await tester.tap(toggle);
+    final aunt = find.byKey(const ValueKey('debug-town-resident-051_dog_aunt'));
+    await tester.scrollUntilVisible(aunt, 160);
+    await tester.tap(aunt);
     await tester.pumpAndSettle();
-
-    final selectedBefore = tester.widget<DebugMenuScreen>(
-      find.byType(DebugMenuScreen),
-    ).debugTownResidents;
-    expect(selectedBefore, [TownResident.shiba, TownResident.rabbit]);
-
-    final daydreamer = find.byKey(
-      const ValueKey('debug-town-resident-027_daydreamer'),
-    );
-    await tester.scrollUntilVisible(daydreamer, 160);
-    await tester.pumpAndSettle();
-    await tester.tap(daydreamer);
-    await tester.pumpAndSettle();
-    expect(
-      tester.widget<DebugMenuScreen>(find.byType(DebugMenuScreen))
-          .debugTownResidents,
-      [TownResident.shiba, TownResident.rabbit, TownResident.c027_daydreamer],
-    );
-
+    expect(Progress.decode(store.raw!).residents.owned,
+        contains(TownResident.c051_dog_aunt));
     await tester.tap(find.byKey(const ValueKey('footer-home')));
     await tester.pumpAndSettle();
-    expect(
-      tester.widget<GameHome>(find.byType(GameHome)).debugTownResidents,
-      contains(TownResident.c027_daydreamer),
-    );
-    expect(
-      find.byKey(const ValueKey('home-resident-sprite-027_daydreamer')),
-      findsOneWidget,
-    );
-
-    await tester.tap(find.byKey(const ValueKey('footer-town')));
+    expect(tester.widget<GameHome>(find.byType(GameHome)).debugTownResidents, isNull);
+    await tester.tap(find.byKey(const ValueKey('home-resident-sprite-051_dog_aunt')));
     await tester.pumpAndSettle();
-    final town = tester.widget<TownScene>(find.byType(TownScene));
-    expect(town.debugTownResidents,
-        [TownResident.shiba, TownResident.rabbit, TownResident.c027_daydreamer]);
-    expect(find.byKey(const ValueKey('resident-2')), findsNothing);
-    // A resident stays in the assigned home area even in debug preview.
-    await tester.tap(find.byKey(const ValueKey('town-area-next')));
-    await tester.pumpAndSettle();
-    expect(tester.widget<TownAreaNavigator>(find.byType(TownAreaNavigator)).area,
-        TownArea.park);
-    expect(tester.widget<TownScene>(find.byType(TownScene)).area,
-        TownArea.park);
-    final daydreamerInTown = find.byTooltip(TownResident.c027_daydreamer.label);
-    expect(daydreamerInTown, findsOneWidget);
-    // A debug-only dialogue must not modify seen IDs or ownership.
-    await tester.tap(daydreamerInTown);
-    await tester.pumpAndSettle();
-    expect(find.text('こんにちは、おやすみくんです。'), findsOneWidget);
+    expect(find.text('はじめまして！'), findsOneWidget);
     await tester.tap(find.text('また話そう'));
     await tester.pumpAndSettle();
-    expect(store.raw, originalSave);
-    expect(store.writes, originalWrites);
-    expect(controller.progress!.seenDialogues, isEmpty);
-    expect(controller.progress!.residents.owned,
-        [TownResident.shiba, TownResident.rabbit]);
-
-    await tester.tap(find.byKey(const ValueKey('footer-menu')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('menu-debug')));
-    await tester.pumpAndSettle();
-    final restore = find.byKey(const ValueKey('debug-town-enable'));
-    await tester.scrollUntilVisible(restore, 200);
-    await tester.pumpAndSettle();
-    await tester.tap(restore);
-    await tester.pumpAndSettle();
-    expect(
-      tester.widget<DebugMenuScreen>(find.byType(DebugMenuScreen))
-          .debugTownResidents,
-      isNull,
-    );
-    await tester.tap(find.byKey(const ValueKey('footer-town')));
-    await tester.pumpAndSettle();
-    final restoredTown =
-        tester.widget<TownAreaNavigator>(find.byType(TownAreaNavigator));
-    expect(restoredTown.debugTownResidents, isNull);
-    expect(restoredTown.area, TownArea.plaza,
-        reason: 'Leaving debug mode returns from the locked village');
-    expect(find.byKey(const ValueKey('resident-0')), findsOneWidget);
-    expect(find.byKey(const ValueKey('town-area-next')), findsNothing);
-    expect(find.text('まだ行けないエリアだよ'), findsNothing);
-    expect(store.raw, originalSave);
-    expect(store.writes, originalWrites);
+    expect(Progress.decode(store.raw!).seenDialogues, contains('aunt_first'));
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });
+
   testWidgets('salon debug mode is session only and keeps saves untouched',
       (tester) async {
     tester.view.physicalSize = const Size(430, 1000);
@@ -417,7 +272,7 @@ void main() {
   });
 
 
-  testWidgets('unowned remote residents need an explicit debug toggle', (tester) async {
+  testWidgets('remote-only residents can be granted real ownership', (tester) async {
     tester.view.physicalSize = const Size(430, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -482,50 +337,27 @@ void main() {
       ),
     ));
     await tester.pumpAndSettle();
-    final originalSave = store.raw;
-    final originalWrites = store.writes;
-
-    // Live remote data is loaded, but it is not a license to spawn visitors.
     await tester.tap(find.byKey(const ValueKey('footer-town')));
     await tester.pumpAndSettle();
     expect(tester.widget<TownAreaNavigator>(
-      find.byType(TownAreaNavigator)).remoteVisitors, isEmpty);
-
+        find.byType(TownAreaNavigator)).remoteVisitors, isEmpty);
     await tester.tap(find.byKey(const ValueKey('footer-menu')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('menu-debug')));
     await tester.pumpAndSettle();
-    final toggle = find.byKey(const ValueKey('debug-unowned-preview-enable'));
-    await tester.scrollUntilVisible(toggle, 160);
+    final editor = find.byKey(const ValueKey('debug-town-enable'));
+    await tester.scrollUntilVisible(editor, 160);
+    await tester.tap(editor);
     await tester.pumpAndSettle();
-    expect(tester.widget<DebugMenuScreen>(
-      find.byType(DebugMenuScreen)).showUnownedPreviewVisitors, isFalse);
-    await tester.tap(toggle);
+    final owl = find.byKey(const ValueKey('debug-town-resident-038_owl'));
+    await tester.scrollUntilVisible(owl, 160);
+    await tester.tap(owl);
     await tester.pumpAndSettle();
-    expect(tester.widget<DebugMenuScreen>(
-      find.byType(DebugMenuScreen)).showUnownedPreviewVisitors, isTrue);
-
-    await tester.tap(find.byKey(const ValueKey('footer-town')));
-    await tester.pumpAndSettle();
-    final preview = tester.widget<TownAreaNavigator>(
-      find.byType(TownAreaNavigator));
-    expect(preview.remoteVisitors.map((visitor) => visitor.id), ['038_owl']);
-    expect(preview.residents, [TownResident.shiba, TownResident.rabbit]);
-
-    await tester.tap(find.byKey(const ValueKey('footer-menu')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('menu-debug')));
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(toggle, 160);
-    await tester.pumpAndSettle();
-    await tester.tap(toggle);
-    await tester.pumpAndSettle();
+    expect(Progress.decode(store.raw!).residents.remotelyOwnedIds, ['038_owl']);
     await tester.tap(find.byKey(const ValueKey('footer-town')));
     await tester.pumpAndSettle();
     expect(tester.widget<TownAreaNavigator>(
-      find.byType(TownAreaNavigator)).remoteVisitors, isEmpty);
-    expect(store.raw, originalSave);
-    expect(store.writes, originalWrites);
+        find.byType(TownAreaNavigator)).remoteVisitors.map((r) => r.id), ['038_owl']);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });
