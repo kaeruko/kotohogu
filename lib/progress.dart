@@ -636,9 +636,22 @@ class Progress {
       story: data.containsKey('story')
           ? StoryProgress.fromJson(data['story'])
           : const StoryProgress.empty(),
-      seenDialogues: version >= 5 ? Set<String>.from(data['seenDialogues'] as List) : {},
+      seenDialogues: version >= 5
+          ? _migrateCoachDialogueHistory(Set<String>.from(data['seenDialogues'] as List))
+          : {},
       debugResets: debugResets,
     );
+  }
+
+  // Preserve one-time achievement history when Kamo inherits the old lessons.
+  static Set<String> _migrateCoachDialogueHistory(Set<String> seen) {
+    const replacements = {
+      '037_tora_008': '057_kamo_012',
+      '037_tora_009': '057_kamo_013',
+      '037_tora_010': '057_kamo_014',
+    };
+    return {...seen, for (final entry in replacements.entries)
+      if (seen.contains(entry.key)) entry.value};
   }
 
   static Set<Mission> _missions(

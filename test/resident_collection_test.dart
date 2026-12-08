@@ -225,16 +225,45 @@ void main() {
     expect(await controller.grantTicketsForDebug(1), isFalse);
   });
 
+  test('retired coach holdings and achievement history transfer to Kamo', () {
+    const coach = TownResident.c037_tora;
+    const kamo = TownResident.c057_kamo;
+    expect(coach.archived, isTrue);
+    expect(TownResident.gachaPool, isNot(contains(coach)));
+    expect(TownResident.gachaPool, contains(kamo));
+    for (final alreadyOwnsKamo in [false, true]) {
+      var old = funded(points: 120)
+          .acquireResident(coach).acquireResident(coach)
+          .markDialogueSeen('037_tora_008')
+          .markDialogueSeen('037_tora_010');
+      if (alreadyOwnsKamo) old = old.acquireResident(kamo);
+      final migrated = Progress.decode(old.encode());
+      expect(migrated.residents.counts.containsKey(coach.id), isFalse);
+      expect(migrated.residents.counts[kamo.id], alreadyOwnsKamo ? 3 : 2);
+      expect(migrated.residents.draws, old.residents.draws);
+      expect(migrated.residents.availableKotohogi(migrated.points),
+          old.residents.availableKotohogi(old.points));
+      expect(migrated.points, old.points);
+      expect(migrated.seenDialogues, containsAll([
+        '037_tora_008', '037_tora_010', '057_kamo_012', '057_kamo_014',
+      ]));
+      expect(migrated.seenDialogues, isNot(contains('057_kamo_013')));
+      expect(migrated.seenDialogues, isNot(contains('057_kamo_001')));
+      expect(Progress.decode(migrated.encode()).encode(), migrated.encode());
+    }
+  });
+
   test('all registered residents never stop draws or ticket earning', () {
     // One ticket for each new resident plus one for the repeat draw.
-    final drawPoints = (TownResident.values.length - 1) * 30;
+    final active = TownResident.values.where((r) => !r.archived).toList();
+    final drawPoints = (active.length - 1) * 30;
     var progress = funded(points: drawPoints);
-    for (final resident in TownResident.values.skip(2)) {
+    for (final resident in active.skip(2)) {
       progress = progress.acquireResident(resident);
     }
-    expect(progress.residents.owned.length, TownResident.values.length);
+    expect(progress.residents.owned.length, active.length);
     progress = progress.acquireResident(TownResident.penguin);
-    expect(progress.residents.owned.length, TownResident.values.length);
+    expect(progress.residents.owned.length, active.length);
     expect(progress.residents.counts['003_penguin'], 2);
     // The repeated penguin draw also costs one ticket.
     expect(progress.residents.tickets(drawPoints), 0);
@@ -244,7 +273,7 @@ void main() {
         .complete(Mission.conversation);
     expect(progress.residents.tickets(drawPoints + 30), 1);
     expect(Progress.decode(progress.encode()).residents.owned.length,
-        TownResident.values.length);
+        active.length);
   });
 
   test(

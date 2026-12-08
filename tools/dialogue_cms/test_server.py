@@ -102,8 +102,9 @@ class CmsTests(unittest.TestCase):
         result = runtime_catalog()
         self.assertEqual(result["version"], 1)
         characters = {row["id"] for row in result["characters"]}
-        self.assertIn("037_tora", characters)
-        self.assertTrue(any(row["residentId"] == "037_tora"
+        self.assertNotIn("037_tora", characters)
+        self.assertIn("057_kamo", characters)
+        self.assertTrue(any(row["residentId"] == "057_kamo"
                             for row in result["dialogues"]))
         self.assertEqual(len(characters), len(result["characters"]))
 
@@ -246,6 +247,8 @@ class CmsTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Archived flag"):
             validate_catalog(bad, previous=original)
         del row["archived"]
+        row["inGacha"] = True
+        row["walkInTown"] = True
         validate_catalog(retired, previous=original)
         restored = generate_dart(DART.read_text("utf-8"), retired["characters"])
         self.assertNotIn("archived: true", restored)
@@ -302,6 +305,8 @@ class CmsTests(unittest.TestCase):
 
     def test_archive_rejects_handwritten_dart_references(self):
         original = load_catalog()
+        # Exercise the transition from active to archived, not a no-op.
+        next(row for row in original["characters"] if row["id"] == "037_tora").pop("archived", None)
         retired = copy.deepcopy(original)
         next(row for row in retired["characters"] if row["id"] == "037_tora")["archived"] = True
         with tempfile.TemporaryDirectory() as folder:

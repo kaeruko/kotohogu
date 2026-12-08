@@ -67,7 +67,7 @@ class _CommunityCenterRoomState extends State<CommunityCenterRoom> {
 
   String _spriteAsset(TownResident resident) {
     final isAttendee = resident == TownResident.c051_dog_aunt;
-    final isCoach = resident == TownResident.c037_tora;
+    final isCoach = resident == TownResident.c057_kamo;
     if (!isAttendee && !isCoach) {
       return resident.idleAsset;
     }
