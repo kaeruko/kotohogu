@@ -467,7 +467,8 @@ class EventTests(unittest.TestCase):
         self.assertEqual(sixth['nextCompleted'],5)
         self.assertEqual(sixth['cast'],[events.HOST,events.FROG,events.KOALA])
         self.assertEqual(sixth['intro'],koala['intro'])
-        finished=events.preview({**saved,'completed':5,'earnedKotohogi':250})
+        finished=events.preview({**saved,'completed':5,'earnedKotohogi':250,
+                                 'chapterKotohogi':{'settling':220,'koala':250}})
         self.assertEqual(finished['stage'],'koala')
         self.assertFalse(finished['canComplete'])
         self.assertTrue(finished['frogResting'])
@@ -491,6 +492,9 @@ class EventTests(unittest.TestCase):
 
     def test_aws_followup_chapter_can_be_added_without_new_app_logic(self):
         doc=copy.deepcopy(events.load())
+        for chapter in doc['followupChapters'][2:]:
+            del doc['stages'][chapter['stage']]
+        del doc['followupChapters'][2:]
         doc['followupChapters'].append({
             'stage':'after_koala',
             'requiredSeenDialogues':[],
@@ -525,6 +529,33 @@ class EventTests(unittest.TestCase):
                                                 'after_koala':280}})
         self.assertFalse(ready['canComplete'])
         self.assertEqual(ready['stage'],'after_koala')
+
+    def test_three_new_chapters_unlock_in_order(self):
+        doc=events.load()
+        events.validate(doc)
+        self.assertEqual([c['stage'] for c in doc['followupChapters']],
+                         ['settling','koala','missed_night','movie_date','koala_jealousy'])
+        state=dict(config=doc,completed=5,lastNight='2026-10-25',
+                   lastKotohogi=160,resignationAtKotohogi=190,
+                   settlingAtKotohogi=220,chapterKotohogi={'settling':220,'koala':250},
+                   earnedKotohogi=250,parkCleanerStarted=True,
+                   owned=[events.HOST,events.FROG,events.KOALA],
+                   now='2026-10-25T19:00')
+        previous='koala'
+        for name in ['missed_night','movie_date','koala_jealousy']:
+            points=state['earnedKotohogi']
+            self.assertEqual(events.preview({**state,'earnedKotohogi':points+20})['stage'],previous)
+            ready=events.preview({**state,'earnedKotohogi':points+30})
+            self.assertEqual(ready['stage'],name)
+            self.assertTrue(ready['canComplete'])
+            self.assertEqual(events.KOALA in ready['cast'],name=='koala_jealousy')
+            state['completed']=ready['nextCompleted']
+            state['earnedKotohogi']=points+30
+            state['chapterKotohogi'][name]=points+30
+            self.assertFalse(events.preview(state)['canComplete'])
+            previous=name
+        self.assertEqual(state['completed'],8)
+        self.assertEqual(events.preview({**state,'earnedKotohogi':1000})['stage'],'koala_jealousy')
 
     def test_park_cleaner_replaces_all_post_club_daytime_lines(self):
         doc=events.load()

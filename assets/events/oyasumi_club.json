@@ -895,6 +895,384 @@
           }
         ]
       }
+    },
+    "missed_night": {
+      "label": "かえるくんがこない夜",
+      "positions": {
+        "027_daydreamer": [
+          0.42,
+          0.64
+        ],
+        "029_office_worker": [
+          0.58,
+          0.64
+        ]
+      },
+      "intro": {
+        "speaker": "029_office_worker",
+        "turns": [
+          {
+            "speaker": "029_office_worker",
+            "text": "こんばんは、おやすみくん。きのうは来られなくてごめんね。"
+          },
+          {
+            "speaker": "027_daydreamer",
+            "text": "きのうも、おやすみくらぶをはじめたもふ〜"
+          },
+          {
+            "speaker": "027_daydreamer",
+            "text": "さんかしゃは……ぼくひとりもふ。ぜんいんしゅうごうもふ〜！"
+          },
+          {
+            "speaker": "027_daydreamer",
+            "text": "……ぜんいんそろったもふ〜"
+          },
+          {
+            "speaker": "027_daydreamer",
+            "text": "かえるくん、きのうはおそかったもふねぇ。"
+          },
+          {
+            "speaker": "029_office_worker",
+            "text": "コアラちゃんとお出かけしてたんだ。"
+          },
+          {
+            "speaker": "027_daydreamer",
+            "text": "もふ〜。きょうはふたりそろったもふ！"
+          },
+          {
+            "speaker": "029_office_worker",
+            "text": "……うん。今日は一緒にいようね。"
+          }
+        ]
+      },
+      "chatter": {
+        "027_daydreamer": [
+          "きのうはぼくひとりでぜんいんしゅうごうしたもふ〜。",
+          "かえるくんのぶんも、ベンチあけてたもふ。",
+          {
+            "turns": [
+              {
+                "speaker": "027_daydreamer",
+                "text": "かえるくん、きょうはもうかえるもふ？"
+              },
+              {
+                "speaker": "029_office_worker",
+                "text": "ううん。まだここにいるよ。"
+              },
+              {
+                "speaker": "027_daydreamer",
+                "text": "もふ〜。"
+              }
+            ]
+          }
+        ],
+        "029_office_worker": [
+          "おやすみくん、昨日はひとりで何してたんだろう。まあ、たぶんいつもどおりだよね。",
+          {
+            "turns": [
+              {
+                "speaker": "029_office_worker",
+                "text": "昨日は先に帰ってもよかったんだよ？"
+              },
+              {
+                "speaker": "027_daydreamer",
+                "text": "ぼく、ここにいるのがすきもふ〜"
+              },
+              {
+                "speaker": "029_office_worker",
+                "text": "……そっか。"
+              }
+            ]
+          },
+          {
+            "turns": [
+              {
+                "speaker": "029_office_worker",
+                "text": "明日はちょっと遅くなるかも。"
+              },
+              {
+                "speaker": "027_daydreamer",
+                "text": "もふ〜。ねてまってるもふ。"
+              },
+              {
+                "speaker": "029_office_worker",
+                "text": "それなら安心だね。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "movie_date": {
+      "label": "でーとってなに？",
+      "positions": {
+        "027_daydreamer": [
+          0.42,
+          0.64
+        ],
+        "029_office_worker": [
+          0.58,
+          0.64
+        ]
+      },
+      "intro": {
+        "speaker": "029_office_worker",
+        "turns": [
+          {
+            "speaker": "029_office_worker",
+            "text": "このあいだ、コアラちゃんと映画を見に行ったんだ。"
+          },
+          {
+            "speaker": "027_daydreamer",
+            "text": "もふ？ それがでーともふ？"
+          },
+          {
+            "speaker": "029_office_worker",
+            "text": "うん。ふたりでお出かけしてね。"
+          },
+          {
+            "speaker": "027_daydreamer",
+            "text": "ぼくもえいがみたいもふ〜"
+          },
+          {
+            "speaker": "029_office_worker",
+            "text": "おやすみくん、途中で寝ちゃうでしょ。"
+          },
+          {
+            "speaker": "027_daydreamer",
+            "text": "えいがかんでおやすみするもふ〜"
+          },
+          {
+            "speaker": "029_office_worker",
+            "text": "もったいないよ！！"
+          }
+        ]
+      },
+      "chatter": {
+        "027_daydreamer": [
+          "えいがかんのいす、ふかふかもふ？",
+          {
+            "turns": [
+              {
+                "speaker": "027_daydreamer",
+                "text": "でーとは、おひるねもするもふ？"
+              },
+              {
+                "speaker": "029_office_worker",
+                "text": "いや、ぼくたちは映画を見たんだよ。"
+              },
+              {
+                "speaker": "027_daydreamer",
+                "text": "ずっとおきてたもふ？ すごいもふ〜"
+              }
+            ]
+          },
+          {
+            "turns": [
+              {
+                "speaker": "027_daydreamer",
+                "text": "ぼくもかえるくんとでーとするもふ〜"
+              },
+              {
+                "speaker": "029_office_worker",
+                "text": "それは普通のお出かけでしょ！"
+              }
+            ]
+          }
+        ],
+        "029_office_worker": [
+          "コアラちゃん、映画が終わってからも楽しそうに感想を話してくれたんだ。",
+          {
+            "turns": [
+              {
+                "speaker": "029_office_worker",
+                "text": "映画の券、ちゃんと二枚買ったんだ。"
+              },
+              {
+                "speaker": "027_daydreamer",
+                "text": "ぼくのぶんは？"
+              },
+              {
+                "speaker": "029_office_worker",
+                "text": "デートなんだってば！"
+              }
+            ]
+          },
+          {
+            "turns": [
+              {
+                "speaker": "029_office_worker",
+                "text": "おやすみくんとは、ここで何もしないのが楽しいんだよね。"
+              },
+              {
+                "speaker": "027_daydreamer",
+                "text": "じゃあ、きょうもなんにもしないもふ〜"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "koala_jealousy": {
+      "label": "コアラちゃんのやきもち",
+      "positions": {
+        "027_daydreamer": [
+          0.31,
+          0.64
+        ],
+        "029_office_worker": [
+          0.49,
+          0.64
+        ],
+        "049_koara": [
+          0.67,
+          0.64
+        ]
+      },
+      "intro": {
+        "speaker": "029_office_worker",
+        "turns": [
+          {
+            "speaker": "029_office_worker",
+            "text": "今日はコアラちゃんも一緒に来たよ。"
+          },
+          {
+            "speaker": "049_koara",
+            "text": "かえるくん……おやすみくんとは、毎日会ってるの……？"
+          },
+          {
+            "speaker": "029_office_worker",
+            "text": "うん、まあ、だいたいね。"
+          },
+          {
+            "speaker": "049_koara",
+            "text": "……わたしとは、毎日会わないのに……"
+          },
+          {
+            "speaker": "027_daydreamer",
+            "text": "コアラちゃんもまいにちくればいいもふ〜"
+          },
+          {
+            "speaker": "049_koara",
+            "text": "……そういうことじゃないもん……"
+          },
+          {
+            "speaker": "029_office_worker",
+            "text": "……えっ？"
+          },
+          {
+            "speaker": "027_daydreamer",
+            "text": "もふ？"
+          }
+        ]
+      },
+      "chatter": {
+        "027_daydreamer": [
+          "コアラちゃんのぶんも、ベンチあけておくもふ〜。",
+          {
+            "turns": [
+              {
+                "speaker": "027_daydreamer",
+                "text": "コアラちゃん、かえるくんのとなりがいいもふ？"
+              },
+              {
+                "speaker": "049_koara",
+                "text": "……うん。"
+              },
+              {
+                "speaker": "027_daydreamer",
+                "text": "じゃあぼく、ちょっとつめるもふ〜"
+              }
+            ]
+          },
+          {
+            "turns": [
+              {
+                "speaker": "027_daydreamer",
+                "text": "かえるくん、きょうもさんにんもふ〜"
+              },
+              {
+                "speaker": "029_office_worker",
+                "text": "うん。コアラちゃんも来てくれてうれしいよ。"
+              },
+              {
+                "speaker": "049_koara",
+                "text": "……ふふ。"
+              }
+            ]
+          }
+        ],
+        "029_office_worker": [
+          "コアラちゃんとふたりで出かけるのも、おやすみくんとここにいるのも、ぼくは好きなんだ。",
+          {
+            "turns": [
+              {
+                "speaker": "029_office_worker",
+                "text": "コアラちゃん、今度の休みはどこに行きたい？"
+              },
+              {
+                "speaker": "049_koara",
+                "text": "……ふたりで、ゆっくりお茶したいな。"
+              },
+              {
+                "speaker": "029_office_worker",
+                "text": "いいね！"
+              }
+            ]
+          },
+          {
+            "turns": [
+              {
+                "speaker": "029_office_worker",
+                "text": "おやすみくん、ぼく、何か変なこと言ったかな？"
+              },
+              {
+                "speaker": "027_daydreamer",
+                "text": "もふ？ ぼく、よくわかんないもふ〜"
+              },
+              {
+                "speaker": "029_office_worker",
+                "text": "……だよね。"
+              }
+            ]
+          }
+        ],
+        "049_koara": [
+          "……かえるくんと、ふたりでいられる時間もほしいな……。",
+          {
+            "turns": [
+              {
+                "speaker": "049_koara",
+                "text": "おやすみくんは、かえるくんが来ないとさびしいの……？"
+              },
+              {
+                "speaker": "027_daydreamer",
+                "text": "きたらうれしいもふ〜"
+              },
+              {
+                "speaker": "049_koara",
+                "text": "……そっか。"
+              }
+            ]
+          },
+          {
+            "turns": [
+              {
+                "speaker": "049_koara",
+                "text": "……かえるくん、明日は帰り道いっしょに歩いてくれる？"
+              },
+              {
+                "speaker": "029_office_worker",
+                "text": "うん、もちろん。"
+              },
+              {
+                "speaker": "049_koara",
+                "text": "……えへへ。"
+              }
+            ]
+          }
+        ]
+      }
     }
   },
   "restingDialogue": [
@@ -1057,6 +1435,30 @@
     },
     {
       "stage": "koala",
+      "requiredSeenDialogues": [],
+      "requiredOwned": [
+        "049_koara"
+      ],
+      "kotohogiAfterPrevious": 30
+    },
+    {
+      "stage": "missed_night",
+      "requiredSeenDialogues": [],
+      "requiredOwned": [
+        "049_koara"
+      ],
+      "kotohogiAfterPrevious": 30
+    },
+    {
+      "stage": "movie_date",
+      "requiredSeenDialogues": [],
+      "requiredOwned": [
+        "049_koara"
+      ],
+      "kotohogiAfterPrevious": 30
+    },
+    {
+      "stage": "koala_jealousy",
       "requiredSeenDialogues": [],
       "requiredOwned": [
         "049_koara"
