@@ -115,6 +115,58 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('Kamo uses exercise poses only during a configured exercise',
+      (tester) async {
+    tester.view.physicalSize = const Size(430, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const kamo = TownResident.c057_kamo;
+    final config = {
+      'version': 1,
+      'events': [{
+        'id': 'morning_exercises', 'label': '朝の体操', 'areaId': 'park',
+        'schedule': {'start': '06:00', 'end': '09:00', 'weekdays': []},
+        'mode': 'replace', 'requiresOwned': true,
+        'residents': [
+          {'residentId': kamo.id, 'x': .48, 'y': .66,
+            'stay': true, 'stepInPlace': true},
+        ],
+        'dialogueRules': {
+          kamo.id: [
+            {'id': 'test_kamo_exercise', 'withResidents': <String>[],
+              'withoutResidents': <String>[]},
+          ],
+        },
+      }],
+    };
+    final event = TownTimedEvents(now: DateTime(2026, 10, 23, 7),
+        owned: [kamo], config: config);
+    Widget scene(bool reduced) => MaterialApp(
+      home: Scaffold(body: MediaQuery(
+        data: MediaQueryData(disableAnimations: reduced),
+        child: SizedBox(width: 360, child: TownScene(
+          area: TownArea.park, lifetimePoints: 90,
+          residents: [kamo], timedEvents: event,
+        )),
+      )),
+    );
+    String asset() => (tester.widget<Image>(find.byKey(
+      const ValueKey('resident-sprite-0'))).image as AssetImage).assetName;
+    await tester.pumpWidget(scene(false));
+    expect(asset(), contains('057_kamo_taisou/walk_front_'));
+    await tester.pump(const Duration(milliseconds: 450));
+    expect(asset(), contains('057_kamo_taisou/walk_front_'));
+    await tester.pumpWidget(scene(true));
+    expect(asset(), 'assets/characters/057_kamo_taisou/idle_front_01.png');
+    expect(kamo.idleAsset, 'assets/characters/057_kamo/idle_front_01.png');
+    expect(kamo.walkAsset(WalkDirection.front, 0),
+        'assets/characters/057_kamo/walk_front_01.png');
+    expect(kamo.clapAssets.every((path) => path.startsWith('assets/characters/057_kamo/')), isTrue);
+    expect(() => kamo.exerciseFrontAsset(4), throwsRangeError);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   test('only active, owned morning participants have exclusive exercise dialogue', () {
     final everyone = TownTimedEvents(
       now: DateTime(2026, 10, 23, 7),

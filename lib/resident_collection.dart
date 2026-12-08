@@ -200,6 +200,21 @@ enum TownResident {
     return 'assets/characters/$artFolder/walk_${side.name}_$number.png';
   }
 
+  /// Exercise poses are deliberately separate from ordinary walking/applause.
+  /// A null frame is the stationary exercise pose (talking or reduced motion).
+  String exerciseFrontAsset(int? frame) {
+    if (this != TownResident.c057_kamo) {
+      return frame == null ? idleAsset : walkAsset(WalkDirection.front, frame);
+    }
+    const folder = 'assets/characters/057_kamo_taisou';
+    if (frame == null) return '$folder/idle_front_01.png';
+    if (frame < 0 || frame >= 4) {
+      throw RangeError.range(frame, 0, 3, 'frame');
+    }
+    final number = (frame + 1).toString().padLeft(2, '0');
+    return '$folder/walk_front_$number.png';
+  }
+
   bool mirrorWalk(WalkDirection direction) =>
       this == TownResident.shiba && direction == WalkDirection.left;
 

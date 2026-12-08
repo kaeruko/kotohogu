@@ -147,8 +147,10 @@ void main() {
       return (image.image as AssetImage).assetName;
     }
 
+    expect(File('assets/characters/057_kamo_taisou/idle_front_01.png').existsSync(), isTrue);
     for (var frame = 1; frame <= 4; frame++) {
       final number = frame.toString().padLeft(2, '0');
+      expect(File('assets/characters/057_kamo_taisou/walk_front_$number.png').existsSync(), isTrue);
       expect(
         File(
           '${CommunityCenterRoom.kneeExerciseSpriteFolder}/walk_front_$number.png',
@@ -164,7 +166,7 @@ void main() {
     );
     expect(
       displayedAsset(TownResident.c057_kamo),
-      TownResident.c057_kamo.walkAsset(WalkDirection.front, 0),
+      'assets/characters/057_kamo_taisou/walk_front_01.png',
     );
     expect(
       displayedAsset(TownResident.c031_kimono_fox),
@@ -181,7 +183,7 @@ void main() {
     );
     expect(
       displayedAsset(TownResident.c057_kamo),
-      TownResident.c057_kamo.walkAsset(WalkDirection.front, 1),
+      'assets/characters/057_kamo_taisou/walk_front_02.png',
     );
 
     // The system's reduced-motion preference disables both animations.
@@ -199,7 +201,7 @@ void main() {
     );
     expect(
       displayedAsset(TownResident.c057_kamo),
-      TownResident.c057_kamo.idleAsset,
+      'assets/characters/057_kamo_taisou/idle_front_01.png',
     );
     await tester.pump(const Duration(milliseconds: 600));
     expect(
@@ -234,16 +236,27 @@ void main() {
       return (image.image as AssetImage).assetName;
     }
 
+    String kamoAsset() {
+      final image = tester.widget<Image>(find.descendant(
+        of: find.byKey(const ValueKey('community-center-resident-057_kamo')),
+        matching: find.byType(Image),
+      ));
+      return (image.image as AssetImage).assetName;
+    }
+
+    expect(kamoAsset(), 'assets/characters/057_kamo_taisou/walk_front_01.png');
     expect(displayedAsset(), contains('walk_front_01.png'));
     await tester.tap(attendee);
     await tester.pump();
     expect(displayedAsset(), contains('idle_front_01.png'));
     await tester.pump(const Duration(milliseconds: 600));
     expect(displayedAsset(), contains('idle_front_01.png'));
+    expect(kamoAsset(), 'assets/characters/057_kamo_taisou/idle_front_01.png');
 
     conversation.complete();
     await tester.pump();
     expect(displayedAsset(), contains('/walk_front_'));
+    expect(kamoAsset(), contains('057_kamo_taisou/walk_front_'));
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });

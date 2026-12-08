@@ -122,8 +122,9 @@ flutter:
     - assets/kotohogu/
     - assets/quests/
     - assets/characters/013_kotohogisu/
-    # Room-only animation; this is not a separate gacha resident.
+    # Exercise animation variants; not separate gacha residents.
     - assets/characters/051_dog_aunt_knee_exercise/
+    - assets/characters/057_kamo_taisou/
     # BEGIN CMS CHARACTER ASSETS
     - assets/characters/001_shiba/
     - assets/characters/002_usagi/

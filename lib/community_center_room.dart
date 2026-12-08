@@ -76,7 +76,7 @@ class _CommunityCenterRoomState extends State<CommunityCenterRoom> {
     if (!_animationsEnabled || _talking) {
       return isAttendee
           ? '${CommunityCenterRoom.kneeExerciseSpriteFolder}/idle_front_01.png'
-          : resident.idleAsset;
+          : resident.exerciseFrontAsset(null);
     }
 
     // Four gentle exercise poses, with feet anchored at the CMS placement.
@@ -85,7 +85,7 @@ class _CommunityCenterRoomState extends State<CommunityCenterRoom> {
       final number = (frame + 1).toString().padLeft(2, '0');
       return '${CommunityCenterRoom.kneeExerciseSpriteFolder}/walk_front_$number.png';
     }
-    return resident.walkAsset(WalkDirection.front, frame);
+    return resident.exerciseFrontAsset(frame);
   }
 
   Future<void> _talk(TownResident resident) async {
