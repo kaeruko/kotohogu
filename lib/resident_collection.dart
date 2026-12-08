@@ -115,7 +115,7 @@ enum TownResident {
   // ignore: constant_identifier_names
   c031_kimono_fox("031_kimono_fox", "おししょう", "031_kimono_fox", true, false, "", "salon", archived: false),
   // ignore: constant_identifier_names
-  c037_tora("037_tora", "コーチ", "037_tora", true, true, "", "park", archived: false),
+  c037_tora("037_tora", "コーチ", "037_tora", false, false, "", "plaza", archived: true),
   // ignore: constant_identifier_names
   c029_office_worker("029_office_worker", "かえる", "029_office_worker", true, true, "", "plaza", archived: false),
   // ignore: constant_identifier_names
@@ -165,7 +165,7 @@ enum TownResident {
   // ignore: constant_identifier_names
   c030_pig_nurse("030_pig_nurse", "しんじんさん", "030_pig_nurse", true, false, "びょういんで働くぶたの新人看護師さん。検査の痛みや準備の大変さに寄り添い、結果にかかわらず自分の体を大切にするために行動したことをねぎらう。検査結果を聞き出すことはせず、頑張った人に拍手を送る。", "shopping", archived: false),
   // ignore: constant_identifier_names
-  c057_kamo("057_kamo", "かもにいさん", "057_kamo", true, true, "水泳を教える、すらっとしたカモのお兄さん。昔は健康診断で脂肪肝を指摘されたが、食事を見直して少しずつ運動を続け、今は検査でも改善を確認できている。泳ぐことが大好きで、初心者にも相手のペースで優しく教える。恋愛にはちょっと鈍感で、とんこの乙女心にはまだ気づいていない。", "park", archived: false)
+  c057_kamo("057_kamo", "かもにいさん", "057_kamo", true, true, "水泳インストラクターで、ことほぎ公民館の体操教室も担当する、すらっとしたカモのお兄さん。昔は健康診断で脂肪肝を指摘されたが、食事を見直して少しずつ運動を続け、今は検査でも改善を確認できている。泳ぐことが大好きで、初心者にも相手のペースで優しく教える。恋愛にはちょっと鈍感で、とんこの乙女心にはまだ気づいていない。", "park", archived: false)
   // END CMS RESIDENTS
   ;
 
@@ -442,6 +442,12 @@ class ResidentCollection {
         throw FormatException('Invalid resident count: ${entry.key}');
       }
       counts[entry.key] = entry.value as int;
+    }
+    // Explicit, idempotent character succession. Keep total acquisitions and
+    // paid/bonus draw history unchanged, including duplicate holdings.
+    final legacyCoachCount = counts.remove('037_tora');
+    if (legacyCoachCount != null) {
+      counts['057_kamo'] = (counts['057_kamo'] ?? 0) + legacyCoachCount;
     }
     final removed = raw.containsKey('debugRemovedDraws')
         ? raw['debugRemovedDraws'] as int : 0;

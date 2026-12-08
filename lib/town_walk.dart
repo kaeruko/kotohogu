@@ -51,7 +51,7 @@ const parkResidentRoutes = <String, TownWalkRoute>{
   '005_risu': TownWalkRoute(.30, .54, width: .025), // flowerbed/sign
   '026_farmer': TownWalkRoute(.45, .55, width: .020), // fountain
   '027_daydreamer': TownWalkRoute(.60, .63, stay: true), // right bench
-  '037_tora': TownWalkRoute(.63, .45, width: .025), // swings
+  '057_kamo': TownWalkRoute(.63, .45, width: .025), // swings
 };
 
 /// Spare places along the open central path for other park residents.

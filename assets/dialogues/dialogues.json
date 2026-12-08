@@ -751,132 +751,6 @@
       "conditions": []
     },
     {
-      "id": "037_tora_002",
-      "residentId": "037_tora",
-      "text": "走るとひざの軟骨がすり減るって？必ずしもそうじゃないぞ！適度なランニングは関節にもいい刺激になるんだ！",
-      "priority": 0,
-      "once": false,
-      "logic": "all",
-      "conditions": []
-    },
-    {
-      "id": "037_tora_003",
-      "residentId": "037_tora",
-      "text": "趣味で走る人は、走らない人より、ひざや股関節の変形性関節症が少ない傾向が報告されているぞ！",
-      "priority": 0,
-      "once": false,
-      "logic": "all",
-      "conditions": []
-    },
-    {
-      "id": "037_tora_004",
-      "residentId": "037_tora",
-      "text": "関節の軟骨は、関節液から栄養を受け取るんだ。ほどよく動かすことも大切だぞ！",
-      "priority": 0,
-      "once": false,
-      "logic": "all",
-      "conditions": []
-    },
-    {
-      "id": "037_tora_005",
-      "residentId": "037_tora",
-      "text": "大事なのは『適度に』だ！いきなり距離を増やさず、少しずつ慣らしていこう！",
-      "priority": 0,
-      "once": false,
-      "logic": "all",
-      "conditions": []
-    },
-    {
-      "id": "037_tora_006",
-      "residentId": "037_tora",
-      "text": "ひざが痛い、腫れている……そんなときは無理するな！症状が続くなら医療機関に相談だ！",
-      "priority": 0,
-      "once": false,
-      "logic": "all",
-      "conditions": []
-    },
-    {
-      "id": "037_tora_007",
-      "residentId": "037_tora",
-      "text": "走るだけが運動じゃないぞ！歩くのも筋トレも、自分に合えば立派なトレーニングだ！",
-      "priority": 0,
-      "once": false,
-      "logic": "all",
-      "conditions": []
-    },
-    {
-      "id": "037_tora_008",
-      "residentId": "037_tora",
-      "text": "おっ！外に出たんだな！いいぞ！自分のペースで続けていこう！",
-      "priority": 20,
-      "once": true,
-      "logic": "all",
-      "conditions": [
-        {
-          "type": "mission",
-          "missionId": "outside",
-          "minCount": 1
-        }
-      ]
-    },
-    {
-      "id": "037_tora_009",
-      "residentId": "037_tora",
-      "text": "体を動かすミッション5回達成！コツコツ積み重ねたな！よくやった！",
-      "priority": 30,
-      "once": true,
-      "logic": "all",
-      "conditions": [
-        {
-          "type": "mission",
-          "missionId": "movement",
-          "minCount": 5
-        }
-      ]
-    },
-    {
-      "id": "037_tora_010",
-      "residentId": "037_tora",
-      "text": "筋トレ5回達成！筋肉は関節を支える心強い味方だ！その調子！",
-      "priority": 30,
-      "once": true,
-      "logic": "all",
-      "conditions": [
-        {
-          "type": "mission",
-          "missionId": "strength",
-          "minCount": 5
-        }
-      ]
-    },
-    {
-      "id": "037_tora_011",
-      "residentId": "037_tora",
-      "text": "よ～し！今日も体をうごかすぞ！",
-      "priority": 40,
-      "once": false,
-      "logic": "all",
-      "conditions": [
-        {
-          "type": "townTogether",
-          "otherResidentId": "027_daydreamer"
-        }
-      ],
-      "reply": {
-        "residentId": "027_daydreamer",
-        "text": "ぼくはおやすみするんだもふ～。"
-      }
-    },
-    {
-      "id": "037_tora_013",
-      "residentId": "037_tora",
-      "text": "よーし、今日は鼻歌の豆知識だ！「ん〜♪」とハミングすると、鼻と副鼻腔の間で空気が動いて、鼻から出る一酸化窒素が増えるという研究があるぞ！ただし、鼻歌で副鼻腔炎が治ると証明されたわけじゃないからな！",
-      "priority": 0,
-      "once": false,
-      "logic": "all",
-      "conditions": []
-    },
-    {
       "id": "029_office_worker_001",
       "residentId": "029_office_worker",
       "text": "このあいだ、ずっともやもやしてたんだ……。\n『あ、ぼく、悔しかったんだ』って言葉にしてみたら、ちょっと落ち着いたんだ。",
@@ -4732,25 +4606,6 @@
       "conditions": []
     },
     {
-      "id": "037_tora_012",
-      "residentId": "037_tora",
-      "text": "よーし！コーチだ！体を動かすのが好きなんだ。だけど無理は禁物。きみに合ったペースを一緒に見つけよう！",
-      "priority": 0,
-      "once": true,
-      "firstGreeting": true,
-      "logic": "all",
-      "conditions": []
-    },
-    {
-      "id": "037_tora_014",
-      "residentId": "037_tora",
-      "text": "スクワットがつらければ、食後にゆっくり歩くのでもいいぞ！ひざや腰に痛みがあるときは無理しない。自分に合う動き方を選ぼう！",
-      "priority": 10,
-      "once": false,
-      "logic": "all",
-      "conditions": []
-    },
-    {
       "id": "029_office_worker_012",
       "residentId": "029_office_worker",
       "text": "はじめまして、かえるだよ。考えすぎちゃうこともあるけど、おしゃべりすると少しほっとするね。",
@@ -7487,15 +7342,6 @@
       "closing": "君はもう少し目を開けてもいいんじゃないか……？"
     },
     {
-      "id": "037_tora_015",
-      "residentId": "037_tora",
-      "text": "スマホを見ていると、つい首が前に出てしまうな。そんなときは背筋を伸ばして、あごをゆっくり後ろに引いてみよう。痛くない範囲で10回だ！",
-      "priority": 10,
-      "once": false,
-      "logic": "all",
-      "conditions": []
-    },
-    {
       "id": "035_beaty_016",
       "residentId": "035_beaty",
       "text": "目を使いすぎた日は、おでこのあたりも力が入っていることがあるのよ。そんなときは、眉の上から髪の生え際に向かって、指の腹でやさしくなでてみて。皮膚を強くこすったり、眼球を押したりしないようにね。美容も健康も、がんばりすぎないことが大切よ♡",
@@ -9562,6 +9408,115 @@
         "text": "いいですね！ 体を動かすのが楽しくなると、続けやすいですよ。"
       },
       "closing": "うふふ……体操、明日もがんばっちゃおうかしらぁ♡"
+    },
+    {
+      "id": "057_kamo_009",
+      "residentId": "057_kamo",
+      "text": "食後に太ももの筋肉を使うと、血液中の糖が取り込まれやすくなるんです。スクワットがつらければ、食後にゆっくり歩くのでもいいですよ。",
+      "priority": 10,
+      "once": false,
+      "logic": "all",
+      "conditions": []
+    },
+    {
+      "id": "057_kamo_010",
+      "residentId": "057_kamo",
+      "text": "趣味でランニングをする人は、走らない人よりも、膝や股関節の変形性関節症が少ない傾向が報告されているんですよ。膝の痛みや腫れが続くなら、無理せず医療機関に相談してくださいね。",
+      "priority": 0,
+      "once": false,
+      "logic": "all",
+      "conditions": []
+    },
+    {
+      "id": "057_kamo_011",
+      "residentId": "057_kamo",
+      "text": "関節の軟骨は、関節液から栄養を受け取るんです。関節に無理のない範囲で、ほどよく動かすことも大切ですよ。",
+      "priority": 0,
+      "once": false,
+      "logic": "all",
+      "conditions": []
+    },
+    {
+      "id": "057_kamo_012",
+      "residentId": "057_kamo",
+      "text": "外に出たんですね！ ぼくも最初は近所を歩くところからでしたよ。今日の一歩、いいですね！",
+      "priority": 20,
+      "once": true,
+      "logic": "all",
+      "conditions": [
+        {
+          "type": "mission",
+          "missionId": "outside",
+          "minCount": 1
+        }
+      ]
+    },
+    {
+      "id": "057_kamo_013",
+      "residentId": "057_kamo",
+      "text": "体を動かすミッションを５回も達成したんですね！ 少しずつ積み重ねてきたんですね。",
+      "priority": 30,
+      "once": true,
+      "logic": "all",
+      "conditions": [
+        {
+          "type": "mission",
+          "missionId": "movement",
+          "minCount": 5
+        }
+      ]
+    },
+    {
+      "id": "057_kamo_014",
+      "residentId": "057_kamo",
+      "text": "筋トレを５回達成！ 筋肉は関節を支える心強い味方です。その調子ですよ！",
+      "priority": 30,
+      "once": true,
+      "logic": "all",
+      "conditions": [
+        {
+          "type": "mission",
+          "missionId": "strength",
+          "minCount": 5
+        }
+      ]
+    },
+    {
+      "id": "057_kamo_015",
+      "residentId": "057_kamo",
+      "text": "おやすみくんも、水の中なら体を動かしやすいかもしれませんよ！",
+      "priority": 40,
+      "once": false,
+      "logic": "all",
+      "conditions": [
+        {
+          "type": "townTogether",
+          "otherResidentId": "027_daydreamer"
+        }
+      ],
+      "reply": {
+        "residentId": "027_daydreamer",
+        "text": "ぼく、水にうかんでおやすみするもふ〜"
+      },
+      "closing": "あはは、泳がないんですか？"
+    },
+    {
+      "id": "057_kamo_016",
+      "residentId": "057_kamo",
+      "text": "スマホを見ていると、つい首が前に出ますよね。背筋を伸ばして、あごをゆっくり後ろに引いてみましょう。痛くない範囲で試してくださいね。",
+      "priority": 10,
+      "once": false,
+      "logic": "all",
+      "conditions": []
+    },
+    {
+      "id": "008_professor_007",
+      "residentId": "008_professor",
+      "text": "「ん〜♪」とハミングすると、鼻と副鼻腔の間で空気が動いて、鼻から出る一酸化窒素が増えるという研究があるんじゃ。ただし、鼻歌で副鼻腔炎が治ると証明されたわけではないぞ。",
+      "priority": 0,
+      "once": false,
+      "logic": "all",
+      "conditions": []
     }
   ]
 }

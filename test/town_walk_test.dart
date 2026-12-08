@@ -285,14 +285,14 @@ void main() {
   test('park favorites stay at landmarks regardless of collection order', () {
     const residents = [
       TownResident.c027_daydreamer,
-      TownResident.c037_tora,
+      TownResident.c057_kamo,
       TownResident.c026_farmer,
       TownResident.rabbit,
       TownResident.squirrel,
     ];
     final expected = <String, (double, double)>{
       '027_daydreamer': (.60, .63),
-      '037_tora': (.63, .45),
+      '057_kamo': (.63, .45),
       '026_farmer': (.45, .55),
       '002_usagi': (.39, .46),
       '005_risu': (.30, .54),
@@ -313,7 +313,7 @@ void main() {
     }
     // Rearranging the owned cast never changes the favorite spot.
     expect(parkWalkRoute('027_daydreamer', 4, totalSlots: 5).x, .60);
-    expect(parkWalkRoute('037_tora', 0, totalSlots: 5).x, .63);
+    expect(parkWalkRoute('057_kamo', 0, totalSlots: 5).x, .63);
     expect(townWalkPose(0, Duration.zero).x,
         townWalkOrigin(0, totalSlots: 8).$1);
   });
@@ -579,7 +579,7 @@ void main() {
     addTearDown(tester.view.reset);
     const residents = [
       TownResident.c027_daydreamer,
-      TownResident.c037_tora,
+      TownResident.c057_kamo,
     ];
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(

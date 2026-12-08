@@ -15,11 +15,11 @@ void main() {
     expect(isCommunityCenterUnlocked(240), isTrue);
     expect(isCommunityCenterUnlocked(300), isTrue);
     expect(communityCenterResidents(),
-        [TownResident.c031_kimono_fox, TownResident.c037_tora,
+        [TownResident.c031_kimono_fox, TownResident.c057_kamo,
          TownResident.c051_dog_aunt, TownResident.shiba,
          TownResident.c042_senior_dog]);
     final flower = facilityPlacement('community_center', '031_kimono_fox');
-    final exercise = facilityPlacement('community_center', '037_tora');
+    final exercise = facilityPlacement('community_center', '057_kamo');
     final attendee = facilityPlacement('community_center', '051_dog_aunt');
     expect(attendee.y, greaterThan(exercise.y));
     expect(attendee.x + attendee.size, lessThanOrEqualTo(941));
@@ -61,7 +61,7 @@ void main() {
         findsOneWidget);
     expect(find.byKey(const ValueKey('community-center-resident-031_kimono_fox')),
         findsOneWidget);
-    expect(find.byKey(const ValueKey('community-center-resident-037_tora')),
+    expect(find.byKey(const ValueKey('community-center-resident-057_kamo')),
         findsOneWidget);
     expect(find.byKey(const ValueKey('community-center-resident-051_dog_aunt')),
         findsOneWidget);
@@ -92,7 +92,7 @@ void main() {
     final flower = find.byKey(
         const ValueKey('community-center-resident-031_kimono_fox'));
     final exercise = find.byKey(
-        const ValueKey('community-center-resident-037_tora'));
+        const ValueKey('community-center-resident-057_kamo'));
     expect(flower, findsOneWidget);
     final attendee = find.byKey(
         const ValueKey('community-center-resident-051_dog_aunt'));
@@ -111,7 +111,7 @@ void main() {
     await tester.pump();
     await tester.tap(attendee);
     await tester.pump();
-    expect(spoken, [TownResident.c031_kimono_fox, TownResident.c037_tora,
+    expect(spoken, [TownResident.c031_kimono_fox, TownResident.c057_kamo,
       TownResident.c051_dog_aunt]);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
@@ -163,8 +163,8 @@ void main() {
       '${CommunityCenterRoom.kneeExerciseSpriteFolder}/walk_front_01.png',
     );
     expect(
-      displayedAsset(TownResident.c037_tora),
-      TownResident.c037_tora.walkAsset(WalkDirection.front, 0),
+      displayedAsset(TownResident.c057_kamo),
+      TownResident.c057_kamo.walkAsset(WalkDirection.front, 0),
     );
     expect(
       displayedAsset(TownResident.c031_kimono_fox),
@@ -180,8 +180,8 @@ void main() {
       '${CommunityCenterRoom.kneeExerciseSpriteFolder}/walk_front_02.png',
     );
     expect(
-      displayedAsset(TownResident.c037_tora),
-      TownResident.c037_tora.walkAsset(WalkDirection.front, 1),
+      displayedAsset(TownResident.c057_kamo),
+      TownResident.c057_kamo.walkAsset(WalkDirection.front, 1),
     );
 
     // The system's reduced-motion preference disables both animations.
@@ -198,8 +198,8 @@ void main() {
       '${CommunityCenterRoom.kneeExerciseSpriteFolder}/idle_front_01.png',
     );
     expect(
-      displayedAsset(TownResident.c037_tora),
-      TownResident.c037_tora.idleAsset,
+      displayedAsset(TownResident.c057_kamo),
+      TownResident.c057_kamo.idleAsset,
     );
     await tester.pump(const Duration(milliseconds: 600));
     expect(

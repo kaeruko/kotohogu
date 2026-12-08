@@ -47,11 +47,18 @@ void main() {
     final dialogues = jsonDecode(
       File('assets/dialogues/dialogues.json').readAsStringSync(),
     ) as Map<String, dynamic>;
+    // Match the server's active-only runtime catalog, not the CMS archive.
+    final active = (registry['characters'] as List)
+        .where((row) => row['archived'] != true).toList();
+    final activeIds = active.map((row) => row['id']).toSet();
     final parsed = RemoteContentCatalog.fromJson(jsonEncode({
       'version': 1,
-      'characters': registry['characters'],
-      'dialogues': dialogues['dialogues'],
+      'characters': active,
+      'dialogues': (dialogues['dialogues'] as List)
+          .where((row) => activeIds.contains(row['residentId'])).toList(),
     }));
+    expect(parsed.characters.any((r) => r.id == '037_tora'), isFalse);
+    expect(parsed.residentById('057_kamo').label, 'かもにいさん');
     expect(parsed.characters.length, greaterThanOrEqualTo(21));
     expect(parsed.dialogues.length, greaterThan(250));
     final introductions = parsed.dialogues.where((row) => row.firstGreeting).toList();
