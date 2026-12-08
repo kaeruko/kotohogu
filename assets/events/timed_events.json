@@ -15,34 +15,126 @@
       "residents": [
         {
           "residentId": "042_senior_dog",
-          "x": 0.48,
-          "y": 0.66,
+          "x": 0.51,
+          "y": 0.73,
           "stay": true,
           "stepInPlace": true
         },
         {
           "residentId": "001_shiba",
-          "x": 0.34,
-          "y": 0.66,
+          "x": 0.38,
+          "y": 0.73,
           "stay": true,
           "stepInPlace": true
         },
         {
           "residentId": "052_pome",
-          "x": 0.61,
-          "y": 0.66,
+          "x": 0.64,
+          "y": 0.73,
           "stay": true,
           "stepInPlace": true
         },
         {
           "residentId": "041_pig_middle",
-          "x": 0.17,
-          "y": 0.66,
+          "x": 0.25,
+          "y": 0.73,
           "stay": true,
           "stepInPlace": true
         }
       ],
-      "hostResidentId": "042_senior_dog"
+      "hostResidentId": "042_senior_dog",
+      "dialogueRules": {
+        "042_senior_dog": [
+          {
+            "id": "042_senior_dog_025",
+            "withResidents": [],
+            "withoutResidents": []
+          },
+          {
+            "id": "042_senior_dog_026",
+            "withResidents": [],
+            "withoutResidents": []
+          }
+        ],
+        "001_shiba": [
+          {
+            "id": "001_shiba_007",
+            "withResidents": [],
+            "withoutResidents": [
+              "041_pig_middle"
+            ]
+          },
+          {
+            "id": "001_shiba_009",
+            "withResidents": [
+              "041_pig_middle"
+            ],
+            "withoutResidents": []
+          },
+          {
+            "id": "001_shiba_008",
+            "withResidents": [],
+            "withoutResidents": []
+          },
+          {
+            "id": "001_shiba_010",
+            "withResidents": [
+              "052_pome",
+              "041_pig_middle"
+            ],
+            "withoutResidents": []
+          }
+        ],
+        "052_pome": [
+          {
+            "id": "052_pome_003",
+            "withResidents": [],
+            "withoutResidents": [
+              "041_pig_middle"
+            ]
+          },
+          {
+            "id": "052_pome_033",
+            "withResidents": [
+              "041_pig_middle"
+            ],
+            "withoutResidents": []
+          },
+          {
+            "id": "052_pome_004",
+            "withResidents": [],
+            "withoutResidents": []
+          },
+          {
+            "id": "052_pome_034",
+            "withResidents": [
+              "001_shiba",
+              "041_pig_middle"
+            ],
+            "withoutResidents": []
+          }
+        ],
+        "041_pig_middle": [
+          {
+            "id": "041_pig_middle_055",
+            "withResidents": [],
+            "withoutResidents": []
+          },
+          {
+            "id": "041_pig_middle_056",
+            "withResidents": [],
+            "withoutResidents": []
+          },
+          {
+            "id": "041_pig_middle_057",
+            "withResidents": [
+              "001_shiba",
+              "052_pome"
+            ],
+            "withoutResidents": []
+          }
+        ]
+      }
     },
     {
       "id": "nailist_oyasumi_after_work",

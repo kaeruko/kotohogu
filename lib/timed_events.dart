@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'dialogue_engine.dart';
 import 'resident_collection.dart';
 import 'timed_events_config.g.dart';
 import 'town_areas.dart';
@@ -84,10 +87,11 @@ class TimedEventParticipant {
 class TimedEventDefinition {
   TimedEventDefinition.fromJson(dynamic source) {
     final data = source as Map<String, dynamic>;
-    if ((data.length != 7 && data.length != 8) ||
-        data.keys.toSet().difference({
+    if (!data.keys.toSet().containsAll({
+          'id', 'label', 'areaId', 'schedule', 'mode', 'requiresOwned', 'residents',
+        }) || data.keys.toSet().difference({
           'id', 'label', 'areaId', 'schedule', 'mode', 'requiresOwned',
-          'residents', 'hostResidentId',
+          'residents', 'hostResidentId', 'dialogueRules',
         }).isNotEmpty) {
       throw const FormatException('Invalid timed event definition');
     }
@@ -117,6 +121,33 @@ class TimedEventDefinition {
             !participants.any((p) => p.resident == hostResident))) {
       throw FormatException('Invalid event host: $id');
     }
+    if (id == 'morning_exercises') {
+      if (area != TownArea.park || mode != 'replace' ||
+          data['dialogueRules'] is! Map<String, dynamic>) {
+        throw FormatException('Morning exercises require park, replace and dialogue rules: $id');
+      }
+      final rules = data['dialogueRules'] as Map<String, dynamic>;
+      final people = cast.map((r) => r.id).toSet();
+      if (rules.length != people.length || !people.containsAll(rules.keys)) {
+        throw FormatException('Missing or unknown exercise dialogue speaker: $id');
+      }
+      final allIds = <String>{};
+      for (final entry in rules.entries) {
+        final speaker = TownResident.fromId(entry.key);
+        final raw = entry.value;
+        if (raw is! List || raw.isEmpty) {
+          throw FormatException('Missing exercise dialogue rules: ${speaker.id}');
+        }
+        final parsed = raw.map((row) => ExerciseDialogueRule.fromJson(row, people, speaker.id)).toList();
+        if (!parsed.any((r) => r.withResidents.isEmpty && r.withoutResidents.isEmpty) ||
+            parsed.any((r) => !allIds.add(r.id))) {
+          throw FormatException('Missing unconditional or duplicate exercise dialogue: ${speaker.id}');
+        }
+        dialogueRules[speaker] = List.unmodifiable(parsed);
+      }
+    } else if (data.containsKey('dialogueRules')) {
+      throw FormatException('Unsupported dialogue rules for event: $id');
+    }
   }
   late final String id;
   late final String label;
@@ -126,7 +157,37 @@ class TimedEventDefinition {
   late final bool requiresOwned;
   late final List<TimedEventParticipant> participants;
   late final TownResident? hostResident;
+  final dialogueRules = <TownResident, List<ExerciseDialogueRule>>{};
   List<TownResident> get cast => [for (final p in participants) p.resident];
+}
+
+class ExerciseDialogueRule {
+  ExerciseDialogueRule.fromJson(dynamic raw, Set<String> cast, String speaker) {
+    if (raw is! Map<String, dynamic> || raw.length != 3 ||
+        !raw.keys.toSet().containsAll({'id', 'withResidents', 'withoutResidents'}) ||
+        raw['id'] is! String || (raw['id'] as String).isEmpty) {
+      throw FormatException('Invalid exercise dialogue rule: $speaker');
+    }
+    id = raw['id'] as String;
+    Set<String> peers(dynamic value) {
+      if (value is! List || value.any((v) => v is! String ||
+          !cast.contains(v) || v == speaker) ||
+          value.toSet().length != value.length) {
+        throw FormatException('Invalid exercise dialogue peers: $id');
+      }
+      return Set.unmodifiable(value.cast<String>());
+    }
+    withResidents = peers(raw['withResidents']);
+    withoutResidents = peers(raw['withoutResidents']);
+    if (withResidents.intersection(withoutResidents).isNotEmpty) {
+      throw FormatException('Contradictory exercise dialogue peers: $id');
+    }
+  }
+  late final String id;
+  late final Set<String> withResidents;
+  late final Set<String> withoutResidents;
+  bool matches(Set<String> cast) => cast.containsAll(withResidents) &&
+      cast.intersection(withoutResidents).isEmpty;
 }
 
 /// CMS-configured timed overlays. Scripted stories retain independent progress.
@@ -206,51 +267,15 @@ class TownTimedEvents {
     return null;
   }
 
-  // During morning exercises, only these CMS lines may be selected.
-  // Ordinary first greetings, missions and chatter resume after the event.
-  static const morningExerciseDialogueIds = <TownResident, List<String>>{
-    TownResident.c042_senior_dog: [
-      '042_senior_dog_025', '042_senior_dog_026',
-    ],
-    TownResident.shiba: ['001_shiba_007', '001_shiba_008'],
-    TownResident.c052_pome: ['052_pome_003', '052_pome_004'],
-    TownResident.c041_pig_middle: ['041_pig_middle_055', '041_pig_middle_056'],
-  };
-
-  // Welcome Tonko only when she is actually part of the active exercise cast.
-  static const _morningExerciseWithTonkoIds = <TownResident, List<String>>{
-    TownResident.shiba: ['001_shiba_009', '001_shiba_008'],
-    TownResident.c052_pome: ['052_pome_033', '052_pome_004'],
-  };
-
-  // The romance scene is available only with all three friends present.
-  static const _morningExerciseRomanceIds = <TownResident, String>{
-    TownResident.c041_pig_middle: '041_pig_middle_057',
-    TownResident.shiba: '001_shiba_010',
-    TownResident.c052_pome: '052_pome_034',
-  };
-
   List<String>? exclusiveDialogueIds(TownArea area, TownResident resident) {
     final event = eventFor(area);
     if (event?.id != 'morning_exercises' ||
-        !_ownedCast(event!).contains(resident)) {
-      return null;
-    }
-    final withTonko = _ownedCast(event).contains(TownResident.c041_pig_middle);
-    final ids = withTonko && _morningExerciseWithTonkoIds.containsKey(resident)
-        ? _morningExerciseWithTonkoIds[resident]
-        : morningExerciseDialogueIds[resident];
-    if (ids == null || ids.isEmpty) {
-      throw StateError(
-        'Missing exercise dialogue IDs for event ${event.id}, ${resident.id}',
-      );
-    }
-    final cast = _ownedCast(event);
-    if (cast.toSet().containsAll(_morningExerciseRomanceIds.keys) &&
-        _morningExerciseRomanceIds.containsKey(resident)) {
-      return List.unmodifiable([...ids, _morningExerciseRomanceIds[resident]!]);
-    }
-    return ids;
+        !_ownedCast(event!).contains(resident)) return null;
+    final cast = _ownedCast(event).map((r) => r.id).toSet();
+    final ids = event.dialogueRules[resident]!
+        .where((rule) => rule.matches(cast)).map((rule) => rule.id).toList();
+    if (ids.isEmpty) throw StateError('Missing exercise dialogue: ${resident.id}');
+    return List.unmodifiable(ids);
   }
 
   bool stepsInPlace(TownArea area, TownResident resident) {
@@ -261,5 +286,51 @@ class TownTimedEvents {
     }
     return event.participants.any(
         (person) => person.resident == resident && person.stepInPlace);
+  }
+}
+
+/// Validated content fetched from the same immutable release as the story.
+class HostedTimedEvents {
+  HostedTimedEvents(this.config, this.dialogues) {
+    final definitions = TownTimedEvents._parse(config);
+    final referenced = <String>{};
+    for (final event in definitions) {
+      for (final entry in event.dialogueRules.entries) {
+        for (final rule in entry.value) {
+          final matches = dialogues.entries.where((line) => line.id == rule.id).toList();
+          if (matches.length != 1) {
+            throw FormatException('Missing exercise dialogue: ${rule.id}');
+          }
+          final line = matches.single;
+          if (line.residentId != entry.key.id || line.priority != -1000 ||
+              line.once || line.firstGreeting || line.logic != 'all') {
+            throw FormatException('Invalid exercise dialogue: ${rule.id}');
+          }
+          for (final condition in line.conditions) {
+            final fields = condition.fields;
+            if (fields['type'] == 'site' && fields['siteId'] == 'town') continue;
+            if (fields['type'] == 'townTogether' &&
+                rule.withResidents.contains(fields['otherResidentId'])) continue;
+            throw FormatException('Unmet exercise dialogue condition: ${rule.id}');
+          }
+          referenced.add(rule.id);
+        }
+      }
+    }
+    if (dialogues.entries.length != referenced.length) {
+      throw const FormatException('Unexpected hosted exercise dialogue');
+    }
+  }
+  final Map<String, dynamic> config;
+  final DialogueCatalog dialogues;
+
+  factory HostedTimedEvents.parse(String source) {
+    final root = jsonDecode(source);
+    if (root is! Map<String, dynamic> || root.length != 2 ||
+        root['config'] is! Map<String, dynamic> || root['dialogues'] is! List) {
+      throw const FormatException('Invalid hosted timed events');
+    }
+    return HostedTimedEvents(root['config'] as Map<String, dynamic>,
+        DialogueCatalog.fromEventRows(root['dialogues'] as List));
   }
 }

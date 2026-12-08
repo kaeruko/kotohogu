@@ -43,6 +43,12 @@ class TimedEventTests(unittest.TestCase):
         afternoon = timed_events.preview({**common, 'now':'2026-10-23T09:00'})
         self.assertEqual(afternoon['visible'], ['001_shiba', '052_pome'])
 
+    def test_missing_exercise_dialogue_fails_before_publication(self):
+        doc = timed_events.load()
+        doc['events'][0]['dialogueRules']['001_shiba'][0]['id'] = '001_shiba_missing'
+        with self.assertRaisesRegex(ValueError, 'Invalid or missing exercise dialogue'):
+            timed_events.runtime_document(doc)
+
     def test_night_crosses_midnight_and_weekday_anchors(self):
         schedule = {'start':'18:00','end':'05:00','weekdays':[5]}
         self.assertTrue(timed_events.occurs(schedule, datetime(2026,10,23), 1080))

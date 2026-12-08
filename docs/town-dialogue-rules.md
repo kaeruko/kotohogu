@@ -117,3 +117,5 @@ CMS の `oyasumiClub` 条件 `{"type":"oyasumiClub","completed":false}` をカ�
 とんこが実際に体操に参加しているときだけ、しばちゃんの `001_shiba_007` を `001_shiba_009` に、ぽむぽむの `052_pome_003` を `052_pome_033` に置き換える。各住民の2本目は従来どおり。とんこがいないときは従来の2本を使う。
 
 しばちゃん・ぽむぽむ・とんこが全員参加する場合は、それぞれの専用会話に恋の妄想と足踏みの掛け合い（`001_shiba_010`、`052_pome_034`、`041_pig_middle_057`）を3本目として追加する。既存の会話画面は最大2人の3ターン構成なので、各住民をタップしたときの会話に分け、全員の同席を条件にする。いずれかが不在の場合は従来の会話のみ。
+
+対応版から時限イベントと朝の体操の専用会話をAWS配信へ移行。`assets/events/timed_events.json` の `dialogueRules` は住民IDごとの順序付き配列で、`id`・`withResidents`（全員同席）・`withoutResidents`（全員不在）を指定する。セリフ本体は `assets/dialogues/dialogues.json` の `priority=-1000`・繰り返し可能な行を使い、同じリリースの `api/runtime/timed-events` に収録する。不整合はCMS保存・公開・アプリ読み込み時にエラー。対応版の初回更新後は再ビルド不要。

@@ -204,6 +204,8 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
   TownTimedEvents _timedEvents(Progress progress) => TownTimedEvents(
     now: controller.clock(), owned: progress.residents.owned,
     enabled: _debugTownResidents == null,
+    config: widget.remoteContentLoader == null ? null :
+        _activeHostedContent!.timedEvents.config,
   );
   /// Debug-only town cast kept in memory; never written to the save file.
   List<TownResident>? _debugTownResidents;
@@ -774,7 +776,8 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
             site: site,
           )
         : exerciseIds != null
-        ? catalog.selectById(
+        ? (widget.remoteContentLoader == null ? catalog :
+            _activeHostedContent!.timedEvents.dialogues).selectById(
             id: exerciseIds[
                 (_morningExerciseDialogueRotations[resident] ?? 0) %
                     exerciseIds.length],

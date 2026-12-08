@@ -45,7 +45,10 @@ class PublishContentTests(unittest.TestCase):
         self.assertEqual(records, second_records)
         self.assertEqual(current, current2)
         all_images = publisher.story_images(story)
-        self.assertEqual(len(records), 22 + len(all_images))
+        self.assertEqual(len(records), 23 + len(all_images))
+        self.assertIn('api/runtime/timed-events', [row['path'] for row in records])
+        self.assertEqual(json.loads((self.base / 'one' / 'api/runtime/timed-events').read_text('utf-8')),
+                         publisher.load_timed_events())
         self.assertIn("api/runtime/oyasumi", [row["path"] for row in records])
         self.assertIn("api/runtime/story", [row["path"] for row in records])
         self.assertEqual(json.loads((self.base / "one" / "api/runtime/story").read_text("utf-8")), story)

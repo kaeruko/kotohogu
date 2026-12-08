@@ -418,7 +418,7 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(404, {"error": str(exc)})
             except OSError as exc:
                 self._send(500, {"error": str(exc)})
-        elif path in {"/api/runtime/catalog", "/api/runtime/oyasumi", "/api/runtime/story"}:
+        elif path in {"/api/runtime/catalog", "/api/runtime/oyasumi", "/api/runtime/story", "/api/runtime/timed-events"}:
             if url.query:
                 self._send(400, {"error": "Runtime content takes no query parameters"})
                 return
@@ -430,6 +430,8 @@ class Handler(BaseHTTPRequestHandler):
                         if not row.get("archived", False)
                     }
                     self._send(200, story.load_story(people))
+                elif path == "/api/runtime/timed-events":
+                    self._send(200, timed_events.runtime_document())
                 else:
                     self._send(200, runtime_catalog() if path.endswith("/catalog")
                                else events.load())

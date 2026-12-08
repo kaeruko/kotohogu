@@ -8,6 +8,8 @@ import 'package:future_lift/google_drive_content_source.dart';
 import 'package:future_lift/local_content_preview.dart';
 import 'package:future_lift/main.dart';
 import 'package:future_lift/oyasumi_config.g.dart';
+import 'package:future_lift/timed_events.dart';
+import 'package:future_lift/timed_events_config.g.dart';
 import 'package:future_lift/progress.dart';
 import 'package:future_lift/story_data.dart';
 import 'package:future_lift/story_duel_stage.dart';
@@ -21,6 +23,16 @@ Map<String, dynamic> _document(String path) =>
 
 List<dynamic> _episodes(Map<String, dynamic> story) =>
     story['episodes'] as List;
+
+Map<String, dynamic> timedEventsFixture() {
+  final ids = (timedEventsConfig['events'] as List)
+      .expand((event) => (event['dialogueRules'] as Map<String, dynamic>? ?? {}).values)
+      .expand((rules) => rules as List)
+      .map((rule) => rule['id']).toSet();
+  final rows = _document('assets/dialogues/dialogues.json')['dialogues'] as List;
+  return {'config': timedEventsConfig,
+    'dialogues': rows.where((row) => ids.contains(row['id'])).toList()};
+}
 
 class _LoopbackHttp extends HttpOverrides {}
 
@@ -323,7 +335,7 @@ void main() {
   });
 
   test(
-    'the pinned release supplies all three datasets and requires its story',
+    'the pinned release requires story and timed events from the same release',
     () async {
       final ids = residents.characters.map((resident) => resident.id).toSet();
       final dialogue = _document('assets/dialogues/dialogues.json');
@@ -342,6 +354,7 @@ void main() {
         'api/runtime/oyasumi': File('assets/events/oyasumi_club.json')
             .readAsStringSync(),
         storyJsonPath: jsonEncode(storyDocument()),
+        timedEventsJsonPath: jsonEncode(timedEventsFixture()),
       };
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       addTearDown(() => server.close(force: true));
@@ -371,6 +384,10 @@ void main() {
         requests,
         unorderedEquals(bodies.keys.map((path) => pinned.path + path)),
       );
+      expect(content.timedEvents.dialogues.entries, isNotEmpty);
+      bodies.remove(timedEventsJsonPath);
+      await expectLater(load(), throwsA(isA<HttpException>()));
+      bodies[timedEventsJsonPath] = jsonEncode(timedEventsFixture());
       bodies.remove(storyJsonPath);
       await expectLater(load(), throwsA(isA<HttpException>()));
     },
@@ -430,6 +447,7 @@ void main() {
           baseUri: base,
           catalog: residents,
           clubConfig: oyasumiConfig,
+          timedEvents: HostedTimedEvents.parse(jsonEncode(timedEventsFixture())),
           story: hosted,
         ),
       ),

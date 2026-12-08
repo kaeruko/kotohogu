@@ -7,6 +7,7 @@ import 'local_content_preview.dart';
 import 'oyasumi_remote_config.dart';
 import 'story_data.dart';
 import 'story_remote_config.dart';
+import 'timed_events.dart';
 
 /// Public read-only Drive file; the ID is not a credential.
 const String kotohoguContentDriveFileId =
@@ -21,6 +22,7 @@ class HostedTownContent {
     required this.catalog,
     required this.clubConfig,
     required this.story,
+    required this.timedEvents,
   });
   final Uri baseUri;
   final RemoteContentCatalog catalog;
@@ -28,6 +30,7 @@ class HostedTownContent {
   /// pinned release as catalog and sprites.
   final Map<String, dynamic> clubConfig;
   final StoryCatalog story;
+  final HostedTimedEvents timedEvents;
 }
 
 Uri parseGoogleDriveContentEndpoint(String body) {
@@ -236,11 +239,14 @@ Future<String> _fetchPinnedJson(Uri url, {int maxBytes = 256 * 1024}) async {
   }
 }
 
+const timedEventsJsonPath = 'api/runtime/timed-events';
+
 Future<HostedTownContent> loadPinnedTownContent(Uri baseUri) async {
   final contents = await Future.wait<Object>([
     fetchLocalContent(baseUri),
     fetchHostedOyasumi(baseUri),
     _fetchPinnedJson(baseUri.resolve(storyJsonPath), maxBytes: maxStoryJsonBytes),
+    _fetchPinnedJson(baseUri.resolve(timedEventsJsonPath)),
   ]);
   final catalog = contents[0] as RemoteContentCatalog;
   return HostedTownContent(
@@ -248,6 +254,7 @@ Future<HostedTownContent> loadPinnedTownContent(Uri baseUri) async {
     catalog: catalog,
     clubConfig: contents[1] as Map<String, dynamic>,
     story: parseHostedStory(contents[2] as String, baseUri, catalog),
+    timedEvents: HostedTimedEvents.parse(contents[3] as String),
   );
 }
 

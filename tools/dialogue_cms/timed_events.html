@@ -23,7 +23,7 @@ input[type=checkbox]{width:auto}input[type=number]{width:90px}
 <button id="add">＋ 新しいイベント</button><button class="secondary" id="remove">選択を削除</button></p>
 <p class="hint">同じ場所・時間に複数のイベントを重ねることはできません。</p>
 <button id="save">設定を保存</button><button id="reload" class="secondary">再読み込み</button>
-<p id="status" role="status"></p><p class="hint">保存するとJSONとDart設定を更新します。公開アプリへの反映には再ビルドが必要です。</p></section>
+<p id="status" role="status"></p><p class="hint">保存するとJSONとテスト用Dart設定を更新します。対応版アプリはAWS配信後の再読み込みで反映されます。</p></section>
 <section><h2>仮の日時でプレビュー</h2>
 <label>日時（端末現地時刻）<input id="previewTime" type="datetime-local" value="2026-10-23T07:00"></label>
 <label>エリア<select id="previewArea"></select></label>
@@ -48,5 +48,6 @@ input[type=checkbox]{width:auto}input[type=number]{width:90px}
 <p class="hint">OFFでもイベントの開催時間は有効ですが、未所持の出演者は表示されません。「入れ替える」では誰も所持していなければ空の場所になります。</p>
 <h2>出演者・対象住民</h2><div id="participants"></div><button id="addPerson" class="secondary">＋ 住民を追加</button>
 <p class="hint">X/Yは背景幅・高さに対する比率（0〜0.82）。「その場にいる」で位置を固定。「足踏み」はその位置で正面歩行の4コマを繰り返します。</p>
+<div id="exerciseRulesPanel" hidden><h2>朝の体操・専用セリフの条件</h2><p class="hint">住民IDごとの配列。idはセリフID、withResidentsは同席が必要な住民、withoutResidentsは不在が必要な住民。上から条件に合うセリフを順番に表示します。</p><textarea id="exerciseRules" rows="18" style="width:100%;font:inherit" spellcheck="false"></textarea></div>
 </div></section></div>
 </main><script src="/timed-events.js"></script></html>
