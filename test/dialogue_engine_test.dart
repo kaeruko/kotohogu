@@ -67,6 +67,34 @@ class FixedRoll implements math.Random {
 }
 
 void main() {
+  test('Kamo introduction and Tonko conversation require the actual companion', () {
+    final live = DialogueCatalog.fromJson(File(DialogueCatalog.assetPath).readAsStringSync());
+    const kamo = TownResident.c057_kamo;
+    const tonko = TownResident.c041_pig_middle;
+    final now = DateTime(2026, 12, 8, 12);
+    final progress = Progress.empty(now);
+    expect(TownResident.gachaPool, contains(kamo));
+    expect(kamo.homeAreaId, 'park');
+    expect(live.select(resident: kamo, progress: progress, now: now).id,
+        '057_kamo_001');
+    for (final (speaker, id, other) in [
+      (kamo, '057_kamo_007', tonko),
+      (tonko, '041_pig_middle_058', kamo),
+    ]) {
+      final line = live.selectById(id: id, resident: speaker,
+          progress: progress, now: now, site: 'town',
+          townResidentIds: {speaker.id, other.id});
+      expect(line.reply!.residentId, other.id);
+      expect(() => live.selectById(id: id, resident: speaker,
+          progress: progress, now: now, site: 'town',
+          townResidentIds: {speaker.id}), throwsStateError);
+      expect(() => live.selectById(id: id, resident: speaker,
+          progress: progress, now: now, site: 'roster',
+          townResidentIds: {speaker.id, other.id}), throwsStateError);
+    }
+  });
+
+
   // rootBundle in an ordinary async test requires an initialized binding.
   // A widget test would run in fake async and leave this load pending.
   TestWidgetsFlutterBinding.ensureInitialized();

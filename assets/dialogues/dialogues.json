@@ -9439,6 +9439,129 @@
         "residentId": "041_pig_middle",
         "text": "ふふふ、ぽむぽむにはまだ早いわねぇ"
       }
+    },
+    {
+      "id": "057_kamo_001",
+      "residentId": "057_kamo",
+      "text": "こんにちは！ ぼく、かもにいさん。水泳を教えてるんです。泳ぐのが初めての子も大歓迎ですよ！",
+      "priority": 0,
+      "once": true,
+      "logic": "all",
+      "conditions": [],
+      "firstGreeting": true
+    },
+    {
+      "id": "057_kamo_002",
+      "residentId": "057_kamo",
+      "text": "こう見えて、昔は健康診断で脂肪肝って言われたことがあるんです。あのころは体が重くて、ちょっと歩くだけでも疲れてましたよ。",
+      "priority": 0,
+      "once": false,
+      "logic": "all",
+      "conditions": []
+    },
+    {
+      "id": "057_kamo_003",
+      "residentId": "057_kamo",
+      "text": "最初は近所を少し歩くところから始めたんです。いきなり何十メートルも泳ごうとしたわけじゃないですよ。",
+      "priority": 0,
+      "once": false,
+      "logic": "all",
+      "conditions": []
+    },
+    {
+      "id": "057_kamo_004",
+      "residentId": "057_kamo",
+      "text": "食事も見直して、無理のない運動を続けたら、検査で肝臓の脂肪が減っていたんです。あの日はうれしくてねぇ！",
+      "priority": 0,
+      "once": false,
+      "logic": "all",
+      "conditions": []
+    },
+    {
+      "id": "057_kamo_005",
+      "residentId": "057_kamo",
+      "text": "水に浮かんでるだけでも気持ちいいですよ。泳ぐのが苦手なら、浅いところを歩くところからでもいいんです。",
+      "priority": 0,
+      "once": false,
+      "logic": "all",
+      "conditions": []
+    },
+    {
+      "id": "057_kamo_006",
+      "residentId": "057_kamo",
+      "text": "今日は初心者の子が、初めて顔を水につけられたんです！ ぼくまでうれしくなっちゃいました。",
+      "priority": 0,
+      "once": false,
+      "logic": "all",
+      "conditions": []
+    },
+    {
+      "id": "057_kamo_007",
+      "residentId": "057_kamo",
+      "text": "とんこさんも脂肪肝だったんですね。ぼくも昔そうだったんですよ。今度、一緒に水中ウォーキングでもどうですか？",
+      "priority": 20,
+      "once": false,
+      "logic": "all",
+      "conditions": [
+        {
+          "type": "site",
+          "siteId": "town"
+        },
+        {
+          "type": "townTogether",
+          "otherResidentId": "041_pig_middle"
+        }
+      ],
+      "reply": {
+        "residentId": "041_pig_middle",
+        "text": "えっ、わたしと……？ あらぁ、水着を新しくしなくちゃ……♡"
+      },
+      "closing": "水着は動きやすいもので大丈夫ですよ！"
+    },
+    {
+      "id": "057_kamo_008",
+      "residentId": "057_kamo",
+      "text": "ぽむぽむくんも泳いでみる？ まずは先生と一緒に、浅いところで水に慣れてみようか。",
+      "priority": 20,
+      "once": false,
+      "logic": "all",
+      "conditions": [
+        {
+          "type": "site",
+          "siteId": "town"
+        },
+        {
+          "type": "townTogether",
+          "otherResidentId": "052_pome"
+        }
+      ],
+      "reply": {
+        "residentId": "052_pome",
+        "text": "うきわもっていくぽむ〜！ いぬかきするぽむ！"
+      }
+    },
+    {
+      "id": "041_pig_middle_058",
+      "residentId": "041_pig_middle",
+      "text": "まあぁ、かもにいさん。わたしも最近、朝の体操を始めたのよぉ。",
+      "priority": 20,
+      "once": false,
+      "logic": "all",
+      "conditions": [
+        {
+          "type": "site",
+          "siteId": "town"
+        },
+        {
+          "type": "townTogether",
+          "otherResidentId": "057_kamo"
+        }
+      ],
+      "reply": {
+        "residentId": "057_kamo",
+        "text": "いいですね！ 体を動かすのが楽しくなると、続けやすいですよ。"
+      },
+      "closing": "うふふ……体操、明日もがんばっちゃおうかしらぁ♡"
     }
   ]
 }

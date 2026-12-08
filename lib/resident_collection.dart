@@ -163,7 +163,9 @@ enum TownResident {
   // ignore: constant_identifier_names
   c008_professor("008_professor", "なんでもはかせ", "008_professor", true, true, "本と眼鏡が目印のフクロウの博士。専門をひとつに絞らず、身近な疑問から研究論文まで何でも調べるのが大好き。知らないことに出会うとうれしくなる。夜カフェの常連で、パソコンくんと話が弾む。", "shopping", archived: false),
   // ignore: constant_identifier_names
-  c030_pig_nurse("030_pig_nurse", "しんじんさん", "030_pig_nurse", true, false, "びょういんで働くぶたの新人看護師さん。検査の痛みや準備の大変さに寄り添い、結果にかかわらず自分の体を大切にするために行動したことをねぎらう。検査結果を聞き出すことはせず、頑張った人に拍手を送る。", "shopping", archived: false)
+  c030_pig_nurse("030_pig_nurse", "しんじんさん", "030_pig_nurse", true, false, "びょういんで働くぶたの新人看護師さん。検査の痛みや準備の大変さに寄り添い、結果にかかわらず自分の体を大切にするために行動したことをねぎらう。検査結果を聞き出すことはせず、頑張った人に拍手を送る。", "shopping", archived: false),
+  // ignore: constant_identifier_names
+  c057_kamo("057_kamo", "かもにいさん", "057_kamo", true, true, "水泳を教える、すらっとしたカモのお兄さん。昔は健康診断で脂肪肝を指摘されたが、食事を見直して少しずつ運動を続け、今は検査でも改善を確認できている。泳ぐことが大好きで、初心者にも相手のペースで優しく教える。恋愛にはちょっと鈍感で、とんこの乙女心にはまだ気づいていない。", "park", archived: false)
   // END CMS RESIDENTS
   ;
 
