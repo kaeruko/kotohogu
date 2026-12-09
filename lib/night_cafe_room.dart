@@ -48,21 +48,30 @@ class _NightCafeRoomState extends State<NightCafeRoom>
   // Food is drawn on the table, not on the resident's sprite.
   // The two guests at the lower-left table have separate place settings.
   static const _orders = <TownResident, ({String asset, Offset center, double size})>{
-    TownResident.c008_professor: (asset: 'coffee', center: Offset(278, 481), size: 53),
-    TownResident.c020_yagi: (asset: 'spaghetti', center: Offset(753, 521), size: 67),
-    TownResident.c050_nailist: (asset: 'fruit_jelly', center: Offset(775, 799), size: 58),
-    TownResident.c043_senior_cat: (asset: 'pudding', center: Offset(274, 666), size: 60),
-    TownResident.c056_kakapo: (asset: 'zai_curry', center: Offset(276, 859), size: 58),
-    TownResident.c054_tanuki: (asset: 'spaghetti', center: Offset(222, 859), size: 58),
+    TownResident.c008_professor: (asset: 'coffee', center: Offset(250, 481), size: 96),
+    TownResident.c020_yagi: (asset: 'spaghetti', center: Offset(739, 515), size: 110),
+    TownResident.c050_nailist: (asset: 'fruit_jelly', center: Offset(765, 793), size: 108),
+    TownResident.c043_senior_cat: (asset: 'pudding', center: Offset(250, 665), size: 105),
+    TownResident.c056_kakapo: (asset: 'zai_curry', center: Offset(276, 850), size: 68),
+    TownResident.c054_tanuki: (asset: 'spaghetti', center: Offset(222, 850), size: 68),
   };
 
-  Widget _food(TownResident resident) {
+  Widget _food(TownResident resident, List<TownResident> guests) {
     final order = _orders[resident]!;
+    final other = switch (resident) {
+      TownResident.c056_kakapo => TownResident.c054_tanuki,
+      TownResident.c054_tanuki => TownResident.c056_kakapo,
+      _ => null,
+    };
+    // A single diner can use the full lower-left table.
+    final aloneAtSharedTable = other != null && !guests.contains(other);
+    final center = aloneAtSharedTable ? const Offset(250, 850) : order.center;
+    final size = aloneAtSharedTable ? 105.0 : order.size;
     return Positioned(
-      left: order.center.dx - order.size / 2,
-      top: order.center.dy - order.size / 2,
-      width: order.size,
-      height: order.size,
+      left: center.dx - size / 2,
+      top: center.dy - size / 2,
+      width: size,
+      height: size,
       child: IgnorePointer(
         child: Image.asset(
           'assets/kotohogu/parts/${order.asset}.png',
@@ -179,7 +188,7 @@ class _NightCafeRoomState extends State<NightCafeRoom>
                       ),
                     ),
                     for (final resident in guests)
-                      if (_orders.containsKey(resident)) _food(resident),
+                      if (_orders.containsKey(resident)) _food(resident, guests),
                     for (final resident in guests) _guest(resident),
                   ],
                 ),
