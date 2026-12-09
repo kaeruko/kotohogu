@@ -7,7 +7,7 @@ from characters import commit_files
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / 'assets/town/walk_regions.json'
 DART = ROOT / 'lib/walk_regions.g.dart'
-AREA_IDS = ('plaza', 'park', 'shopping', 'village', 'library')
+AREA_IDS = ('plaza', 'park', 'park_night', 'shopping', 'village', 'library')
 
 
 def cross(a, b, p):

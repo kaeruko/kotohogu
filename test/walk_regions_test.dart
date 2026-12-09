@@ -6,7 +6,7 @@ import 'package:future_lift/town_walk.dart';
 
 void main() {
   test('ordinary walks stay inside configured foot regions', () {
-    for (final area in ['plaza','park','shopping','village','library']) {
+    for (final area in ['plaza','park','park_night','shopping','village','library']) {
       for (final count in [1, 8, 32, 128]) {
         for (final offset in [(0.04, 0.045), (0.07, 0.18)]) {
           for (var slot = 0; slot < count; slot++) {
@@ -94,6 +94,31 @@ void main() {
       // Opening the stall must not poison the cached closed-stall layout.
       for (var slot = 0; slot < count; slot++) {
         expect(route(slot), same(closed[slot]));
+      }
+    }
+  });
+  test('night park excludes the old flowerbed route and painted obstacles', () {
+    // Points measured against the 941x1672 night illustration.
+    for (final (x, y) in [(0.55, 0.47), (0.48, 0.49),
+        (0.68, 0.61), (0.85, 0.54), (0.25, 0.67), (0.85, 0.70)]) {
+      expect(walkRegionContains('park_night', x, y), isFalse);
+    }
+    expect(walkRegionContains('park', .55, .47), isTrue);
+    for (final (x, y) in [(.55, .54), (.46, .61), (.50, .70), (.50, .77)]) {
+      expect(walkRegionContains('park_night', x, y), isTrue);
+    }
+    // Favorite spots belong to the daytime playground, not the night artwork.
+    for (final id in ['002_usagi', '005_risu', '026_farmer',
+        '027_daydreamer', '057_kamo']) {
+      for (var slot = 0; slot < 5; slot++) {
+        final route = boundedTownWalkRoute('park_night', id, slot,
+            totalSlots: 5, footOffsetX: .04, footOffsetY: .045);
+        for (var ms = 0; ms < 12800; ms += 150) {
+          final pose = townWalkPose(slot, Duration(milliseconds: ms),
+              totalSlots: 5, route: route);
+          expect(walkRegionContains('park_night', pose.x + .04,
+              pose.y + .045), isTrue);
+        }
       }
     }
   });

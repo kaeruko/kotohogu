@@ -498,10 +498,14 @@ class Handler(BaseHTTPRequestHandler):
                 if set(args) != {"id"} or len(args["id"]) != 1:
                     raise ValueError("Exactly one area ID is required")
                 areas = validate_areas(load_areas())["areas"]
-                selected = next((area for area in areas if area["id"] == args["id"][0]), None)
-                if selected is None:
-                    raise ValueError("Unknown town area")
-                background = (ROOT / selected["backgroundAsset"]).resolve()
+                if args["id"][0] == "park_night":
+                    background_asset = "assets/kotohogu/park_background_night.png"
+                else:
+                    selected = next((area for area in areas if area["id"] == args["id"][0]), None)
+                    if selected is None:
+                        raise ValueError("Unknown town area")
+                    background_asset = selected["backgroundAsset"]
+                background = (ROOT / background_asset).resolve()
                 if not background.is_relative_to(ROOT.resolve()):
                     raise ValueError("Background path escapes the repository")
                 raw = background.read_bytes()

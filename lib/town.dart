@@ -247,6 +247,13 @@ class _TownSceneState extends State<TownScene> {
     );
   }
 
+  /// Walking regions follow the actual artwork, not just the neighborhood.
+  String get _walkRegionId =>
+      widget.area == TownArea.park &&
+          widget.oyasumi?.background(widget.area) ==
+              'assets/kotohogu/park_background_night.png'
+      ? 'park_night' : widget.area.id;
+
   Widget _scene(BuildContext context, double width, double height) {
     final reduced = MediaQuery.disableAnimationsOf(context);
     final visit = widget.visit ?? _standaloneVisit;
@@ -321,7 +328,7 @@ class _TownSceneState extends State<TownScene> {
             index,
             Duration(milliseconds: _elapsedMillis(resident)),
             totalSlots: count,
-            route: boundedTownWalkRoute(widget.area.id, resident.id, index,
+            route: boundedTownWalkRoute(_walkRegionId, resident.id, index,
                 totalSlots: count, footOffsetX: size / 2 / width,
                 footOffsetY: size / height, reserved: reserved,
                 excludedFootRect: excludedFootRect),
@@ -572,7 +579,7 @@ class _TownSceneState extends State<TownScene> {
                 widget.oyasumi?.route(widget.area, resident) ?? (isShopkeeper
         ? plazaMarcheStaffRoute
         : clinicPlacement != null ? null : boundedTownWalkRoute(
-            widget.area.id, resident.id, index, totalSlots: totalSlots,
+            _walkRegionId, resident.id, index, totalSlots: totalSlots,
             footOffsetX: size / 2 / width, footOffsetY: size / height,
             reserved: reserved, excludedFootRect: excludedFootRect));
     final origin = route == null
@@ -723,7 +730,7 @@ class _TownSceneState extends State<TownScene> {
     if (baseUri == null) {
       throw StateError('Missing remote sprite base URI for ${resident.id}');
     }
-    final regionRoute = boundedTownWalkRoute(widget.area.id, resident.id, index,
+    final regionRoute = boundedTownWalkRoute(_walkRegionId, resident.id, index,
         totalSlots: totalSlots, footOffsetX: size / 2 / width,
         footOffsetY: size / height, reserved: reserved,
         excludedFootRect: excludedFootRect);

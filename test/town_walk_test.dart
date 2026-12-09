@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:future_lift/dialogue_engine.dart';
 import 'package:future_lift/facility_layout.dart';
 import 'package:future_lift/resident_collection.dart';
+import 'package:future_lift/oyasumi_club.dart';
 import 'package:future_lift/resident_conversation_dialog.dart';
 import 'package:future_lift/town.dart';
 import 'package:future_lift/town_areas.dart';
@@ -613,6 +614,51 @@ void main() {
           rect.left + rect.width * route.x + size / 2, .01));
       expect(sprite.bottom, closeTo(
           rect.top + rect.height * route.y + size, .01));
+    }
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('night park uses the night artwork and its own foot regions',
+      (tester) async {
+    tester.view.physicalSize = const Size(430, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const residents = [TownResident.rabbit, TownResident.penguin];
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: MediaQuery(
+          data: const MediaQueryData(disableAnimations: true),
+          child: TownScene(
+            area: TownArea.park,
+            lifetimePoints: 90,
+            visit: TownVisit(random: ScriptedTownRandom([1, 1])),
+            residents: residents,
+            oyasumi: OyasumiScene(
+              saved: const OyasumiProgress(),
+              owned: residents,
+              now: DateTime(2026, 12, 9, 23),
+            ),
+            fillViewport: true,
+          ),
+        ),
+      ),
+    ));
+    final background = find.byKey(const ValueKey('town-background'));
+    expect((tester.widget<Image>(background).image as AssetImage).assetName,
+        'assets/kotohogu/park_background_night.png');
+    final rect = tester.getRect(background);
+    for (var index = 0; index < residents.length; index++) {
+      final sprite = tester.getRect(find.byKey(
+          ValueKey('resident-sprite-$index')));
+      final x = (sprite.center.dx - rect.left) / rect.width;
+      final y = (sprite.bottom - rect.top) / rect.height;
+      final route = boundedTownWalkRoute('park_night', residents[index].id,
+          index, totalSlots: residents.length,
+          footOffsetX: 76 / 2 / 941, footOffsetY: 76 / 1672);
+      expect(x, closeTo(route.x + 76 / 2 / 941, 1e-6));
+      expect(y, closeTo(route.y + 76 / 1672, 1e-6));
+      expect(walkRegionContains('park_night', x, y), isTrue);
     }
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
