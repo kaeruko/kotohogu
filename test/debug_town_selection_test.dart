@@ -18,6 +18,21 @@ import 'package:future_lift/town_areas.dart';
 
 import 'progress_test.dart' show MemoryStore;
 
+// The debug list contains large cards, whose descendants can be built even
+// when they are outside the viewport. Bring the exact control into view.
+Future<void> _tapOwnershipControl(WidgetTester tester, Finder control) async {
+  final scrollable = find.descendant(
+    of: find.byKey(const ValueKey('debug-menu-scroll')),
+    matching: find.byType(Scrollable),
+  );
+  await tester.scrollUntilVisible(control, 160, scrollable: scrollable);
+  await Scrollable.ensureVisible(tester.element(control), alignment: .25);
+  await tester.pumpAndSettle();
+  expect(control.hitTestable(), findsOneWidget);
+  await tester.tap(control);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   test('debug override selects unowned residents without mutating ownership', () {
     final owned = [TownResident.shiba, TownResident.rabbit];
@@ -124,13 +139,9 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('menu-debug')));
     await tester.pumpAndSettle();
     final editor = find.byKey(const ValueKey('debug-town-enable'));
-    await tester.scrollUntilVisible(editor, 160);
-    await tester.tap(editor);
-    await tester.pumpAndSettle();
+    await _tapOwnershipControl(tester, editor);
     final aunt = find.byKey(const ValueKey('debug-town-resident-051_dog_aunt'));
-    await tester.scrollUntilVisible(aunt, 160);
-    await tester.tap(aunt);
-    await tester.pumpAndSettle();
+    await _tapOwnershipControl(tester, aunt);
     expect(Progress.decode(store.raw!).residents.owned,
         contains(TownResident.c051_dog_aunt));
     await tester.tap(find.byKey(const ValueKey('footer-home')));
@@ -346,13 +357,9 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('menu-debug')));
     await tester.pumpAndSettle();
     final editor = find.byKey(const ValueKey('debug-town-enable'));
-    await tester.scrollUntilVisible(editor, 160);
-    await tester.tap(editor);
-    await tester.pumpAndSettle();
+    await _tapOwnershipControl(tester, editor);
     final owl = find.byKey(const ValueKey('debug-town-resident-038_owl'));
-    await tester.scrollUntilVisible(owl, 160);
-    await tester.tap(owl);
-    await tester.pumpAndSettle();
+    await _tapOwnershipControl(tester, owl);
     expect(Progress.decode(store.raw!).residents.remotelyOwnedIds, ['038_owl']);
     await tester.tap(find.byKey(const ValueKey('footer-town')));
     await tester.pumpAndSettle();

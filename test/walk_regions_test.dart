@@ -1,4 +1,7 @@
+import 'dart:ui' show Rect;
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:future_lift/town.dart' show plazaMarcheFootRect;
 import 'package:future_lift/town_walk.dart';
 
 void main() {
@@ -51,6 +54,46 @@ void main() {
           expect(dx * dx + dy * dy, greaterThanOrEqualTo(114 * 114),
               reason: 'slots $a/$b at ${ms}ms');
         }
+      }
+    }
+  });
+  test('open tea stall excludes complete walking loops, even when unattended', () {
+    const count = 6;
+    const owner = TownWalkRoute(.61, .59, stay: true);
+    final obstacle = plazaMarcheFootRect;
+    for (final offset in [(76 / 2 / 941, 76 / 1672), (.07, .18)]) {
+      TownWalkRoute route(int slot, {Rect? excluded, (int, TownWalkRoute)? reserved}) =>
+          boundedTownWalkRoute('plaza', '057_kamo', slot,
+              totalSlots: count, footOffsetX: offset.$1,
+              footOffsetY: offset.$2, reserved: reserved,
+              excludedFootRect: excluded);
+      bool overlaps(TownWalkRoute r) => Rect.fromLTWH(
+          r.x + offset.$1, r.y + offset.$2, r.width, r.height).overlaps(obstacle);
+      // The ordinary right-hand path is available when the stall is closed.
+      final closed = [for (var slot = 0; slot < count; slot++) route(slot)];
+      expect(closed.any(overlaps), isTrue);
+      for (final reserved in <(int, TownWalkRoute)?>[null, (2, owner)]) {
+        for (var slot = 0; slot < count; slot++) {
+          final r = route(slot, excluded: obstacle, reserved: reserved);
+          if (slot == reserved?.$1) {
+            expect(r, same(owner));
+            continue;
+          }
+          expect(overlaps(r), isFalse);
+          for (var ms = 0; ms < 12800; ms += 150) {
+            final pose = townWalkPose(slot, Duration(milliseconds: ms),
+                totalSlots: count, route: r);
+            final x = pose.x + offset.$1;
+            final y = pose.y + offset.$2;
+            expect(walkRegionContains('plaza', x, y), isTrue);
+            expect(x < obstacle.left || x > obstacle.right ||
+                y < obstacle.top || y > obstacle.bottom, isTrue);
+          }
+        }
+      }
+      // Opening the stall must not poison the cached closed-stall layout.
+      for (var slot = 0; slot < count; slot++) {
+        expect(route(slot), same(closed[slot]));
       }
     }
   });

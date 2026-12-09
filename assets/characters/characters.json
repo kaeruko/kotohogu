@@ -28,7 +28,7 @@
       "id": "003_penguin",
       "label": "まちの案内係",
       "artFolder": "003_penguin",
-      "inGacha": true,
+      "inGacha": false,
       "walkInTown": true,
       "nextDialogueNumber": 27,
       "profile": "",

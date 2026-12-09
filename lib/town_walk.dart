@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' show Rect;
 
 import 'package:flutter/foundation.dart';
 
@@ -155,9 +156,17 @@ bool _loopFits(String areaId, TownWalkRoute route, double dx, double dy) =>
         _insideWalkPolygon(p, route.x + dx, route.y + dy + route.height) &&
         _insideWalkPolygon(p, route.x + dx + route.width, route.y + dy + route.height));
 
-final _regionRouteCache = <(String, double, double), List<TownWalkRoute>>{};
+// Check the entire foot-anchor loop, not just the sampled animation frames.
+bool _avoidsFootRect(TownWalkRoute route, double dx, double dy, Rect? obstacle) =>
+    obstacle == null ||
+    route.x + dx + route.width < obstacle.left ||
+    route.x + dx > obstacle.right ||
+    route.y + dy + route.height < obstacle.top ||
+    route.y + dy > obstacle.bottom;
+
+final _regionRouteCache = <(String, double, double, Rect?), List<TownWalkRoute>>{};
 final _spacedRouteCache =
-    <(String, double, double, int, (int, TownWalkRoute)?), List<TownWalkRoute>>{};
+    <(String, double, double, int, (int, TownWalkRoute)?, Rect?), List<TownWalkRoute>>{};
 
 /// Minimum separation between entire loops in image-width units.
 double _routeGapSquared(TownWalkRoute a, TownWalkRoute b, double aspect) {
@@ -224,6 +233,7 @@ TownWalkRoute boundedTownWalkRoute(
   required double footOffsetX,
   required double footOffsetY,
   (int, TownWalkRoute)? reserved,
+  Rect? excludedFootRect,
 }) {
   townWalkOrigin(slot, totalSlots: totalSlots);
   if (reserved != null) {
@@ -237,14 +247,22 @@ TownWalkRoute boundedTownWalkRoute(
       footOffsetX < 0 || footOffsetY < 0) {
     throw ArgumentError('Invalid walking region or foot offset: $areaId');
   }
+  if (excludedFootRect != null && (!excludedFootRect.isFinite ||
+      excludedFootRect.isEmpty || excludedFootRect.left < 0 ||
+      excludedFootRect.top < 0 || excludedFootRect.right > 1 ||
+      excludedFootRect.bottom > 1)) {
+    throw ArgumentError.value(excludedFootRect, 'excludedFootRect',
+        'Must be a nonempty normalized rectangle');
+  }
   if (reserved != null && slot == reserved.$1) return reserved.$2;
   // A favorite spot is eligible only if its complete route is permitted.
   final favorite = areaId == 'park' ? parkResidentRoutes[residentId] : null;
   if (favorite != null &&
-      _loopFits(areaId, favorite, footOffsetX, footOffsetY)) {
+      _loopFits(areaId, favorite, footOffsetX, footOffsetY) &&
+      _avoidsFootRect(favorite, footOffsetX, footOffsetY, excludedFootRect)) {
     return favorite;
   }
-  final key = (areaId, footOffsetX, footOffsetY);
+  final key = (areaId, footOffsetX, footOffsetY, excludedFootRect);
   if (_regionRouteCache.length >= 32 && !_regionRouteCache.containsKey(key)) {
     _regionRouteCache.clear();
   }
@@ -256,7 +274,10 @@ TownWalkRoute boundedTownWalkRoute(
         final y = iy / 100 - footOffsetY;
         if (x < 0 || y < 0 || x + .035 > .86 || y + .012 > .82) continue;
         final route = TownWalkRoute(x, y, width: .035, height: .012);
-        if (_loopFits(areaId, route, footOffsetX, footOffsetY)) routes.add(route);
+        if (_loopFits(areaId, route, footOffsetX, footOffsetY) &&
+            _avoidsFootRect(route, footOffsetX, footOffsetY, excludedFootRect)) {
+          routes.add(route);
+        }
       }
     }
     if (routes.isEmpty) {
@@ -264,7 +285,8 @@ TownWalkRoute boundedTownWalkRoute(
     }
     return List<TownWalkRoute>.unmodifiable(routes);
   });
-  final layoutKey = (areaId, footOffsetX, footOffsetY, totalSlots, reserved);
+  final layoutKey = (areaId, footOffsetX, footOffsetY, totalSlots, reserved,
+      excludedFootRect);
   if (_spacedRouteCache.length >= 32 && !_spacedRouteCache.containsKey(layoutKey)) {
     _spacedRouteCache.clear();
   }

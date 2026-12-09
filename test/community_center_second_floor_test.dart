@@ -66,8 +66,12 @@ void main() {
     await tap('community-center-2f-open-meeting');
     expect(find.text('待ち合わせ広場'), findsOneWidget);
     expect(find.byType(OnlineDuelPage), findsOneWidget);
-    await tester.pageBack();
+    final back = find.byTooltip('もどる');
+    expect(back.hitTestable(), findsOneWidget);
+    await tester.tap(back);
     await tester.pumpAndSettle();
+    expect(find.byType(OnlineDuelPage), findsNothing);
+    expect(find.byType(CommunityCenterSecondFloor), findsOneWidget);
 
     await tap('community-center-2f-battle');
     expect(find.text('げんばくん'), findsOneWidget);
