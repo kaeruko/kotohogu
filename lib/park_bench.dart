@@ -12,6 +12,7 @@ class ParkBench {
     required this.approachY,
     required this.sitMillis,
     required this.sleepEvery,
+    required this.seatedScale,
   });
 
   final TownResident resident;
@@ -19,6 +20,8 @@ class ParkBench {
   final int sitMillis;
   /// Zero means no sleep sprite. One in every N visits to the bench otherwise.
   final int sleepEvery;
+  /// Compensates for the head size in the seated artwork, not its shorter body.
+  final double seatedScale;
 
   static const walkMillis = 12800;
   static const approachMillis = 1800;
@@ -72,7 +75,8 @@ class ParkBench {
       final asset = sleep ? '$folder/sleep_front_01.png'
           : '$folder/walk_front_$number.png';
       return ParkBenchPose(TownWalkPose(x: targetX, y: targetY,
-          direction: null, frame: 0), asset: asset, sleeping: sleep);
+          direction: null, frame: 0), asset: asset, sleeping: sleep,
+          visualScale: seatedScale);
     }
     final arriving = phase < sitStart;
     final fraction = arriving
@@ -88,10 +92,13 @@ class ParkBench {
 }
 
 class ParkBenchPose {
-  const ParkBenchPose(this.walk, {this.asset, this.sleeping = false});
+  const ParkBenchPose(this.walk, {
+    this.asset, this.sleeping = false, this.visualScale = 1.0,
+  });
   final TownWalkPose walk;
   final String? asset;
   final bool sleeping;
+  final double visualScale;
 }
 
 /// The seat coordinates are provisional, measured against the 941x1672
@@ -101,10 +108,12 @@ const parkBenches = <TownResident, ParkBench>{
     resident: TownResident.bear,
     seatX: .836, seatY: .716, approachX: .65, approachY: .718,
     sitMillis: 30000, sleepEvery: 5,
+    seatedScale: 1.12,
   ),
   TownResident.c057_kamo: ParkBench(
     resident: TownResident.c057_kamo,
     seatX: .286, seatY: .677, approachX: .39, approachY: .672,
     sitMillis: 15000, sleepEvery: 0,
+    seatedScale: 1.0,
   ),
 };

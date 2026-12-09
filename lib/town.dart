@@ -618,7 +618,10 @@ class _TownSceneState extends State<TownScene> {
         ? size * _townResidentScale(benchPose == null
             ? origin.$2 : bench!.approachY - size / height)
         : clinicPlacement.size * clinicWidthScale;
-    final scaledSize = baseVisualSize * _townAreaResidentScale(widget.area);
+    // Seated art can have a smaller head even on an identical canvas.
+    // Scale around the existing seat anchor; never move the seat itself.
+    final scaledSize = baseVisualSize * _townAreaResidentScale(widget.area) *
+        (benchPose?.visualScale ?? 1.0);
     final footX = clinicPlacement == null
         ? width * pose.x + size / 2
         : (clinicPlacement.x + clinicPlacement.size / 2) * clinicWidthScale;

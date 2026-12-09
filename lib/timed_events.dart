@@ -270,7 +270,9 @@ class TownTimedEvents {
   List<String>? exclusiveDialogueIds(TownArea area, TownResident resident) {
     final event = eventFor(area);
     if (event?.id != 'morning_exercises' ||
-        !_ownedCast(event!).contains(resident)) return null;
+        !_ownedCast(event!).contains(resident)) {
+      return null;
+    }
     final cast = _ownedCast(event).map((r) => r.id).toSet();
     final ids = event.dialogueRules[resident]!
         .where((rule) => rule.matches(cast)).map((rule) => rule.id).toList();
@@ -310,7 +312,9 @@ class HostedTimedEvents {
             final fields = condition.fields;
             if (fields['type'] == 'site' && fields['siteId'] == 'town') continue;
             if (fields['type'] == 'townTogether' &&
-                rule.withResidents.contains(fields['otherResidentId'])) continue;
+                rule.withResidents.contains(fields['otherResidentId'])) {
+              continue;
+            }
             throw FormatException('Unmet exercise dialogue condition: ${rule.id}');
           }
           referenced.add(rule.id);

@@ -12,15 +12,23 @@ void main() {
             footOffsetX: .04, footOffsetY: .045,
             talking: talking, wokenCycle: wake);
     expect(pose(0).asset, isNull);
+    expect(pose(0).visualScale, 1.0);
     expect(pose(13700).walk.walking, isTrue);
+    expect(pose(13700).visualScale, 1.0);
     final seated = pose(14600);
     expect(seated.asset, contains('006_kuma_sitting'));
+    expect(seated.visualScale, 1.12);
     expect(seated.walk.x + .04, closeTo(bear.seatX, 1e-9));
     expect(seated.walk.y + .045, closeTo(bear.seatY, 1e-9));
     expect(pose(30000).sleeping, isTrue);
+    expect(pose(30000).visualScale, 1.12);
+    expect(pose(30000, talking: true).visualScale, 1.12);
+    expect(pose(30000).walk.x, seated.walk.x);
+    expect(pose(30000).walk.y, seated.walk.y);
     expect(pose(30000, talking: true).sleeping, isFalse);
     expect(pose(32000, wake: 0).sleeping, isFalse);
     expect(pose(45000).walk.walking, isTrue);
+    expect(pose(45000).visualScale, 1.0);
     expect(pose(bear.cycleMillis).asset, isNull);
     expect(pose(bear.cycleMillis + 30000).sleeping, isFalse);
     expect(pose(bear.cycleMillis * 5 + 30000).sleeping, isTrue);
@@ -33,6 +41,7 @@ void main() {
       final pose = kamo.pose(elapsed: ms, slot: 1, totalSlots: 2,
           footOffsetX: .04, footOffsetY: .045, talking: false);
       expect(pose.sleeping, isFalse);
+      expect(pose.visualScale, 1.0);
     }
     for (final bench in parkBenches.values) {
       for (var i = 1; i <= 4; i++) {
