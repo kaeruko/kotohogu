@@ -48,12 +48,12 @@ class _NightCafeRoomState extends State<NightCafeRoom>
   // Food is drawn on the table, not on the resident's sprite.
   // The two guests at the lower-left table have separate place settings.
   static const _orders = <TownResident, ({String asset, Offset center, double size})>{
-    TownResident.c008_professor: (asset: 'coffee', center: Offset(250, 481), size: 96),
-    TownResident.c020_yagi: (asset: 'spaghetti', center: Offset(739, 515), size: 110),
-    TownResident.c050_nailist: (asset: 'fruit_jelly', center: Offset(765, 793), size: 108),
-    TownResident.c043_senior_cat: (asset: 'pudding', center: Offset(250, 665), size: 105),
-    TownResident.c056_kakapo: (asset: 'zai_curry', center: Offset(276, 850), size: 68),
-    TownResident.c054_tanuki: (asset: 'spaghetti', center: Offset(222, 850), size: 68),
+    TownResident.c008_professor: (asset: 'coffee', center: Offset(272, 450), size: 96),
+    TownResident.c020_yagi: (asset: 'spaghetti', center: Offset(739, 482), size: 110),
+    TownResident.c050_nailist: (asset: 'fruit_jelly', center: Offset(739, 760), size: 108),
+    TownResident.c043_senior_cat: (asset: 'pudding', center: Offset(272, 634), size: 105),
+    TownResident.c056_kakapo: (asset: 'zai_curry', center: Offset(276, 824), size: 68),
+    TownResident.c054_tanuki: (asset: 'spaghetti', center: Offset(222, 824), size: 68),
   };
 
   Widget _food(TownResident resident, List<TownResident> guests) {
@@ -65,7 +65,9 @@ class _NightCafeRoomState extends State<NightCafeRoom>
     };
     // A single diner can use the full lower-left table.
     final aloneAtSharedTable = other != null && !guests.contains(other);
-    final center = aloneAtSharedTable ? const Offset(250, 850) : order.center;
+    final center = aloneAtSharedTable
+        ? Offset(resident == TownResident.c056_kakapo ? 267 : 233, 824)
+        : order.center;
     final size = aloneAtSharedTable ? 105.0 : order.size;
     return Positioned(
       left: center.dx - size / 2,
