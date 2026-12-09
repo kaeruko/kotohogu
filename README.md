@@ -342,3 +342,14 @@ GitHub Actionsでは、Flutterの解析・テスト・WebビルドやPythonの�
 ### コーチからかもにいさんへの引き継ぎ
 
 `037_tora` は引退済みのIDとして残します。ガチャ・まち・拍手・配信カタログには登場しません。公民館の体操教室は `057_kamo` が引き継ぎます。新しいアプリで旧セーブを読み込むとコーチの獲得数をかもにいさんに合算し、消費済みの抽選回数とことほぎ残高を保持します。旧コーチの達成会話3本の既読も新IDに引き継ぎます。初回挨拶は新しい住民として読めます。旧アプリの公民館表示は更新されないため、アプリの再ビルドとコンテンツ配信の両方が必要です。
+
+### スプライト分割時の位置調整
+
+`assets/characters/Split-KotohoguSprites.ps1` に `-Align` を指定できます。`Keep`（既定）は従来の位置を維持、`Center` は各288×288コマのアルファ境界を上下左右中央に、`BottomCenter` は左右中央かつ最下端をy=264（下24pxの余白）に揃えます。歩行の上下動を維持したい場合は `Keep`、座りポーズには `BottomCenter` を推奨します。効果線や残留ノイズも境界に含み、ノイズ除去・縮尺の統一は行いません。空コマ（末尾の空欄を除く）・境界に接したコマ・収まらないコマはエラーで停止します。既存フォルダは上書きしません。途中で停止した場合は出力フォルダが残ります。
+
+```powershell
+cd C:\Users\mail\work\kotohogu\assets\characters
+.\Split-KotohoguSprites.ps1 -InputPng '.\006_kuma_sitting_sheet_4x4.png' -Name '006_kuma_sitting' -Align BottomCenter
+```
+
+一括分割でも `-Align Center` / `-Align BottomCenter` を指定できます。ファイル命名・GIF生成は従来どおりです。再構成シートとGIFで確認してください。

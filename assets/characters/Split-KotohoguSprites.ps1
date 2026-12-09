@@ -4,7 +4,13 @@
   コトホグの4x4スプライトシート(PNG)を個別PNG/GIFに変換します。
 .EXAMPLE
   .\Split-KotohoguSprites.ps1 -InputPng 'C:\Users\mail\Downloads\cat.png' -Name '004_neko'
+.EXAMPLE
+  .\Split-KotohoguSprites.ps1 -InputPng '.\006_kuma_sitting_sheet_4x4.png' -Name '006_kuma_sitting' -Align BottomCenter
 .NOTES
+  -Align Keep（既定）: 元のコマ位置を維持。
+  -Align Center: アルファ境界を各コマの中央に配置。
+  -Align BottomCenter: 左右中央、最下端をy=264の境界に統一。
+  コマ別の拡大縮小・ノイズ除去は行いません。
   ImageMagick 7 の magick コマンドが必要です。
   レイアウト: 1行目=前歩行×4、2行目=後歩行×4、3行目=右歩行×4、
   4行目=待機×1・拍手×2・空欄×1。
@@ -17,7 +23,10 @@ param(
     [Parameter()]
     [string] $Name,
     [Parameter()]
-    [string] $OutputRoot
+    [string] $OutputRoot,
+    [Parameter()]
+    [ValidateSet('Keep', 'Center', 'BottomCenter')]
+    [string] $Align = 'Keep'
 )
 
 Set-StrictMode -Version Latest
@@ -28,6 +37,71 @@ function Invoke-Magick {
     & $script:MagickExe @Arguments
     if ($LASTEXITCODE -ne 0) {
         throw "ImageMagick failed (exit=$LASTEXITCODE): magick $($Arguments -join ' ')"
+    }
+}
+
+# Measure all nonzero-alpha pixels, with a fixed black border for trim.
+function Get-AlphaBounds {
+    param([Parameter(Mandatory = $true)][string] $Path)
+    $raw = @(Invoke-Magick -Arguments @(
+        $Path, '-alpha', 'extract', '-threshold', '0',
+        '-bordercolor', 'black', '-border', '1', '-format', '%@', 'info:'
+    ))
+    $value = ($raw -join '').Trim()
+    $match = [regex]::Match($value, '^(\d+)x(\d+)\+(\d+)\+(\d+)$')
+    if (-not $match.Success) {
+        throw "アルファ境界取得失敗: $Path (actual=$value)"
+    }
+    $w = [int]$match.Groups[1].Value
+    $h = [int]$match.Groups[2].Value
+    $x = [int]$match.Groups[3].Value - 1
+    $y = [int]$match.Groups[4].Value - 1
+    if ($w -le 0 -or $h -le 0 -or $x -lt 0 -or $y -lt 0 -or
+        $x + $w -gt 288 -or $y + $h -gt 288) {
+        throw "空または不正なコマ: $Path (bounds=$value)"
+    }
+    return @{ X = $x; Y = $y; W = $w; H = $h }
+}
+
+function Align-SpriteFrame {
+    param([Parameter(Mandatory = $true)][string] $Path,
+          [Parameter(Mandatory = $true)][string] $Mode)
+    $b = Get-AlphaBounds -Path $Path
+    if ($b.X -eq 0 -or $b.Y -eq 0 -or
+        $b.X + $b.W -eq 288 -or $b.Y + $b.H -eq 288) {
+        throw "コマの輪郭が境界に接しています: $Path (x=$($b.X), y=$($b.Y), w=$($b.W), h=$($b.H))"
+    }
+    $left = [int][math]::Floor((288 - $b.W) / 2)
+    $top = if ($Mode -eq 'BottomCenter') {
+        264 - $b.H
+    } else {
+        [int][math]::Floor((288 - $b.H) / 2)
+    }
+    if ($top -lt 0) {
+        throw "指定の足元位置に収まりません: $Path (height=$($b.H), mode=$Mode)"
+    }
+    $crop = "$($b.W)x$($b.H)+$($b.X)+$($b.Y)"
+    $extent = "288x288-$left-$top"
+    $temp = Join-Path ([System.IO.Path]::GetDirectoryName($Path)) ('__align_' + [System.IO.Path]::GetFileName($Path))
+    if (Test-Path -LiteralPath $temp) {
+        throw "位置調整の一時ファイルが既にあります: $temp"
+    }
+    try {
+        Invoke-Magick -Arguments @(
+            $Path, '-crop', $crop, '+repage',
+            '-background', 'none', '-gravity', 'northwest',
+            '-extent', $extent, $temp
+        )
+        $actual = Get-AlphaBounds -Path $temp
+        if ($actual.X -ne $left -or $actual.Y -ne $top -or
+            $actual.W -ne $b.W -or $actual.H -ne $b.H) {
+            throw "位置調整の検証に失敗: $Path (mode=$Mode, expected=$left,$top,$($b.W),$($b.H), actual=$($actual.X),$($actual.Y),$($actual.W),$($actual.H))"
+        }
+        Move-Item -LiteralPath $temp -Destination $Path -Force -ErrorAction Stop
+    } finally {
+        if (Test-Path -LiteralPath $temp) {
+            Remove-Item -LiteralPath $temp -ErrorAction Stop
+        }
     }
 }
 
@@ -98,6 +172,9 @@ for ($index = 0; $index -lt 15; $index++) {
         '-resize', '288x288', '-background', 'none',
         '-gravity', 'center', '-extent', '288x288', $path
     )
+    if ($Align -ne 'Keep') {
+        Align-SpriteFrame -Path $path -Mode $Align
+    }
 }
 
 # 左向きは右向きから左右反転
@@ -143,6 +220,7 @@ Kotohogu sprite package: $Name
 Source: $($inputFile.Name)
 Source size: ${width}x${height}
 Output PNG: 288x288 pixels, transparent
+Alignment: $Align (Keep = original; Center = alpha bounds center; BottomCenter = centered X and bottom boundary at y=264)
 
 walk_front_01..04: front walk
 walk_back_01..04: back walk
@@ -154,7 +232,7 @@ ${Name}_sheet_4x4.png: 4x4 sprite sheet
 preview_*.gif: animation previews
 
 IMPORTANT:
-Pure equal-grid crop/resizing only. This script does not remove noise or
+Equal-grid crop/resizing with optional translation. This script does not remove noise or
 reconstruct characters overlapping another grid cell.
 Inspect the preview before adding assets to the app.
 "@ | Set-Content -LiteralPath (Join-Path $outDir 'README.txt') -Encoding UTF8

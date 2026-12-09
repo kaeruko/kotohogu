@@ -17,6 +17,8 @@
   ImageMagick 7 の magick コマンドが必要です。
   -SkipExisting は完成済みの出力フォルダがある場合にスキップします。
   ファイル一覧を検証し、欠損がある場合は停止します。
+  -Align は分割スクリプトへ渡します。Keep（既定）/ Center / BottomCenter。
+  -SkipExisting は既存画像の位置を変更しません。
   ZIPファイルは生成しません。既存のZIPは変更しません。
 #>
 [CmdletBinding(SupportsShouldProcess = $true)]
@@ -28,7 +30,10 @@ param(
     [string] $OutputRoot = $PSScriptRoot,
 
     [Parameter()]
-    [switch] $SkipExisting
+    [switch] $SkipExisting,
+    [Parameter()]
+    [ValidateSet('Keep', 'Center', 'BottomCenter')]
+    [string] $Align = 'Keep'
 )
 
 Set-StrictMode -Version Latest
@@ -133,7 +138,7 @@ foreach ($inputPng in $pending) {
     $name = $inputPng.BaseName
     if ($PSCmdlet.ShouldProcess($inputPng.FullName, "分割・GIF生成 ($name)")) {
         Write-Host "処理中: $($inputPng.Name)"
-        & $splitter -InputPng $inputPng.FullName -Name $name -OutputRoot $outputItem.FullName
+        & $splitter -InputPng $inputPng.FullName -Name $name -OutputRoot $outputItem.FullName -Align $Align
         $completed++
     }
 }
