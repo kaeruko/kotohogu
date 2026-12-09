@@ -65,6 +65,19 @@ void main() {
     final kakapo = find.byKey(const ValueKey('night-cafe-resident-056_kakapo'));
     expect(staff, findsOneWidget);
     expect(kakapo, findsNothing);
+    Finder food(String id) => find.byKey(ValueKey('night-cafe-food-$id'));
+    void expectFood(String id, String name) {
+      final image = tester.widget<Image>(food(id));
+      expect((image.image as AssetImage).assetName,
+          'assets/kotohogu/parts/$name.png');
+    }
+    expectFood('008_professor', 'coffee');
+    expectFood('020_yagi', 'spaghetti');
+    expectFood('050_nailist', 'fruit_jelly');
+    expectFood('043_senior_cat', 'pudding');
+    expect(food('017_barista'), findsNothing);
+    expect(food('056_kakapo'), findsNothing);
+    expect(food('054_tanuki'), findsNothing);
     final pocha = find.byKey(const ValueKey('night-cafe-resident-054_tanuki'));
     expect(pocha, findsNothing);
     await tester.tap(staff);
@@ -74,9 +87,16 @@ void main() {
     await tester.pump(const Duration(seconds: 30));
     expect(kakapo, findsOneWidget);
     expect(pocha, findsOneWidget);
+    expectFood('056_kakapo', 'zai_curry');
+    expectFood('054_tanuki', 'spaghetti');
     await tester.tap(pocha);
     await tester.pump();
     expect(spoken, [TownResident.c017_barista, TownResident.c054_tanuki]);
+    now = DateTime(2026, 12, 5, 23);
+    await tester.pump(const Duration(seconds: 30));
+    expect(food('056_kakapo'), findsNothing);
+    expect(food('054_tanuki'), findsNothing);
+    expectFood('050_nailist', 'fruit_jelly');
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });

@@ -120,6 +120,7 @@ flutter:
     - assets/gacya/resident_nameplate.png
     - assets/gacya/summon_glow.png
     - assets/kotohogu/
+    - assets/kotohogu/parts/
     - assets/quests/
     - assets/characters/013_kotohogisu/
     # Exercise animation variants; not separate gacha residents.
