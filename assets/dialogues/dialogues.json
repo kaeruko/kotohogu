@@ -9517,6 +9517,141 @@
       "once": false,
       "logic": "all",
       "conditions": []
+    },
+    {
+      "id": "017_barista_006",
+      "residentId": "017_barista",
+      "text": "うちのスパゲティは、昔から貝殻の形をした大きな銀色のお皿でお出ししているんですよ。",
+      "priority": 20,
+      "once": false,
+      "logic": "all",
+      "conditions": [
+        {
+          "type": "site",
+          "siteId": "night_cafe"
+        }
+      ]
+    },
+    {
+      "id": "017_barista_007",
+      "residentId": "017_barista",
+      "text": "ザイカレーにはゆで卵とキュウリのピクルスを添えています。辛くなったら、ピクルスをひと口どうぞ。",
+      "priority": 20,
+      "once": false,
+      "logic": "all",
+      "conditions": [
+        {
+          "type": "site",
+          "siteId": "night_cafe"
+        }
+      ]
+    },
+    {
+      "id": "054_tanuki_027",
+      "residentId": "054_tanuki",
+      "text": "ザイカレー、辛いんだよぉ。でもね、ピクルスをかじると、また食べたくなっちゃうんだよぉ。",
+      "priority": 20,
+      "once": false,
+      "logic": "all",
+      "conditions": [
+        {
+          "type": "site",
+          "siteId": "night_cafe"
+        }
+      ]
+    },
+    {
+      "id": "054_tanuki_028",
+      "residentId": "054_tanuki",
+      "text": "スパゲティ、大盛りにできるのぉ？",
+      "priority": 20,
+      "once": false,
+      "logic": "all",
+      "conditions": [
+        {
+          "type": "site",
+          "siteId": "night_cafe"
+        },
+        {
+          "type": "townTogether",
+          "otherResidentId": "017_barista"
+        }
+      ],
+      "reply": {
+        "residentId": "017_barista",
+        "text": "初めてでしたら、普通盛りをおすすめしますよ。うちは普通でも結構多いんです。"
+      },
+      "closing": "……ぼく、初めてじゃないよぉ！"
+    },
+    {
+      "id": "020_yagi_012",
+      "residentId": "020_yagi",
+      "text": "この銀色のお皿、見た目より深いんだね。食べても食べてもスパゲティが減らないんだけど……。",
+      "priority": 20,
+      "once": false,
+      "logic": "all",
+      "conditions": [
+        {
+          "type": "site",
+          "siteId": "night_cafe"
+        }
+      ]
+    },
+    {
+      "id": "008_professor_008",
+      "residentId": "008_professor",
+      "text": "論文をあと一本読んだら帰るつもりじゃったが……バリスタくん、コーヒーをもう一杯いただけるかのう？",
+      "priority": 10,
+      "once": false,
+      "logic": "all",
+      "conditions": [
+        {
+          "type": "site",
+          "siteId": "night_cafe"
+        }
+      ]
+    },
+    {
+      "id": "050_nailist_039",
+      "residentId": "050_nailist",
+      "text": "フルーツゼリーの上にクリームものってるの〜♡ ママといっしょに来たときはね、ママのぶんもひとくちもらうの！",
+      "priority": 20,
+      "once": false,
+      "logic": "all",
+      "conditions": [
+        {
+          "type": "site",
+          "siteId": "night_cafe"
+        }
+      ]
+    },
+    {
+      "id": "043_senior_cat_014",
+      "residentId": "043_senior_cat",
+      "text": "ここのプリンはしっかり固めで、カラメルがほろ苦いのよ。昔からこういうプリンが好きでねぇ。",
+      "priority": 20,
+      "once": false,
+      "logic": "all",
+      "conditions": [
+        {
+          "type": "site",
+          "siteId": "night_cafe"
+        }
+      ]
+    },
+    {
+      "id": "056_kakapo_011",
+      "residentId": "056_kakapo",
+      "text": "ザイカレーをひとくち食べたら、お口のなかが火山になったぽ！ お水ほしいぽ〜！",
+      "priority": 10,
+      "once": false,
+      "logic": "all",
+      "conditions": [
+        {
+          "type": "site",
+          "siteId": "night_cafe"
+        }
+      ]
     }
   ]
 }
