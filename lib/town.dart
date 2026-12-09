@@ -10,6 +10,7 @@ import 'timed_events.dart';
 import 'marche.dart';
 import 'local_content_preview.dart';
 import 'town_walk.dart';
+import 'park_bench.dart';
 import 'town_areas.dart';
 import 'town_rules.dart';
 
@@ -112,6 +113,7 @@ class _TownSceneState extends State<TownScene> {
   int _ticks = 0;
   final _pauseStarted = <TownResident, int>{};
   final _pausedMillis = <TownResident, int>{};
+  final _benchWokenAt = <TownResident, int>{};
   final _remotePauseStarted = <String, int>{};
   final _remotePausedMillis = <String, int>{};
 
@@ -154,6 +156,7 @@ class _TownSceneState extends State<TownScene> {
     final callback = widget.onResident;
     if (callback == null || _pauseStarted.containsKey(resident)) return;
     setState(() {
+      _benchWokenAt[resident] = _elapsedMillis(resident);
       _pauseStarted[resident] = _ticks * _frameDuration.inMilliseconds;
     });
     try {
@@ -536,6 +539,22 @@ class _TownSceneState extends State<TownScene> {
     final clinicPlacement = widget.area == TownArea.hospital
         ? facilityPlacement('hospital', resident.id)
         : null;
+    // Bench behavior is only for ordinary daytime visits, never an event.
+    final bench = widget.area == TownArea.park &&
+            widget.debugTownResidents == null &&
+            !(widget.oyasumi?.night ?? false) &&
+            widget.oyasumi?.background(widget.area) == null &&
+            !(widget.oyasumi?.takesOver(widget.area) ?? false) &&
+            !(widget.timedEvents?.takesOver(widget.area) ?? false) &&
+            widget.timedEvents?.route(widget.area, resident) == null
+        ? parkBenches[resident] : null;
+    final benchPose = bench == null || reduced ? null : bench.pose(
+      elapsed: _elapsedMillis(resident), slot: index, totalSlots: totalSlots,
+      footOffsetX: size / 2 / width, footOffsetY: size / height,
+      talking: _pauseStarted.containsKey(resident),
+      wokenCycle: _benchWokenAt.containsKey(resident)
+          ? bench.cycleAt(_benchWokenAt[resident]!) : null,
+    );
     final route = familyOuting && resident == familyOutingMother
         ? const TownWalkRoute(.36, .67, stay: true)
         : familyOuting && resident == familyOutingDaughter
@@ -554,7 +573,7 @@ class _TownSceneState extends State<TownScene> {
             _farmerScareArea == widget.area && !reduced
         ? (_ticks - _farmerScareStartTick!) * _frameDuration.inMilliseconds
         : null;
-    final pose = clinicPlacement != null
+    final pose = benchPose?.walk ?? (clinicPlacement != null
         ? const TownWalkPose(x: 0, y: 0, direction: null, frame: 0)
         : resident == TownResident.c027_daydreamer &&
             scareAge != null
@@ -575,7 +594,7 @@ class _TownSceneState extends State<TownScene> {
                 Duration(milliseconds: _elapsedMillis(resident)),
                 totalSlots: totalSlots,
                 route: route,
-              );
+              ));
     final direction = pose.direction;
     final walking = direction != null &&
         !_pauseStarted.containsKey(resident) && !reduced;
@@ -585,18 +604,19 @@ class _TownSceneState extends State<TownScene> {
         widget.timedEvents?.stepsInPlace(widget.area, resident) ?? false;
     final canAnimate = !reduced && !_pauseStarted.containsKey(resident);
     final stepping = canAnimate && isShopkeeper && _ticks % 56 < 12;
-    final asset = eventExercise
+    final asset = benchPose?.asset ?? (eventExercise
         ? resident.exerciseFrontAsset(canAnimate ? (_ticks ~/ 3) % 4 : null)
         : stepping
             ? resident.walkAsset(WalkDirection.front, (_ticks ~/ 3) % 4)
             : walking
                 ? resident.walkAsset(direction, pose.frame)
-                : resident.idleAsset;
+                : resident.idleAsset);
     // Keep the original bottom-center of the walking sprite as its foot
     // anchor while increasing visual size and its matching tap target.
     final clinicWidthScale = width / (widget.area.sourceWidth ?? width);
     final baseVisualSize = clinicPlacement == null
-        ? size * _townResidentScale(origin.$2)
+        ? size * _townResidentScale(benchPose == null
+            ? origin.$2 : bench!.approachY - size / height)
         : clinicPlacement.size * clinicWidthScale;
     final scaledSize = baseVisualSize * _townAreaResidentScale(widget.area);
     final footX = clinicPlacement == null
@@ -623,8 +643,8 @@ class _TownSceneState extends State<TownScene> {
         scareAge != null && scareAge >= 450 && scareAge < 1800;
     return (footY, index, Positioned(
       key: ValueKey('town-resident-${resident.id}'),
-      left: footX - scaledSize / 2,
-      top: footY - scaledSize,
+      left: footX - scaledSize * (benchPose?.asset != null ? bench!.spriteAnchorX : .5),
+      top: footY - scaledSize * (benchPose?.asset != null ? bench!.spriteAnchorY : 1),
       child: Stack(
         clipBehavior: Clip.none,
         children: [

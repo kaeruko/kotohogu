@@ -15,7 +15,7 @@
   コマ別の拡大縮小は行いません。
   ImageMagick 7 の magick コマンドが必要です。
   レイアウト: 1行目=前歩行×4、2行目=後歩行×4、3行目=右歩行×4、
-  4行目=待機×1・拍手×2・空欄×1。
+  4行目=待機×1・拍手×2・空欄×1（-IncludeSleep 指定時は右下を居眠りとして保存）。
   指定された微小アルファの除去以外のノイズ修復・はみ出し修復はしません。
 #>
 [CmdletBinding()]
@@ -31,7 +31,9 @@ param(
     [string] $Align = 'Keep',
     [Parameter()]
     [ValidateRange(0, 4)]
-    [int] $AlphaNoisePercent = 0
+    [int] $AlphaNoisePercent = 0,
+    [Parameter()]
+    [switch] $IncludeSleep
 )
 
 Set-StrictMode -Version Latest
@@ -213,8 +215,10 @@ $names = @(
     'idle_front_01', 'clap_front_01', 'clap_front_02'
 )
 
+if ($IncludeSleep) { $names += 'sleep_front_01' }
+
 # 端数を含む4x4をピクセル境界で16分割。隙間・重複を作らない。
-for ($index = 0; $index -lt 15; $index++) {
+for ($index = 0; $index -lt $names.Count; $index++) {
     $row = [int][math]::Floor($index / 4)
     $col = $index % 4
     $x1 = [int][math]::Floor($width * $col / 4)
@@ -235,6 +239,9 @@ for ($index = 0; $index -lt 15; $index++) {
         $argsForTile += @('-channel', 'A', '-fx', "u <= $AlphaNoisePercent/100 ? 0 : u", '+channel')
     }
     Invoke-Magick -Arguments ($argsForTile + @($path))
+    if ($IncludeSleep -and $index -eq 15) {
+        $null = Get-AnchorBounds -Path $path
+    }
     if ($Align -ne 'Keep') {
         Align-SpriteFrame -Path $path -Mode $Align
     }
@@ -248,17 +255,19 @@ for ($i = 1; $i -le 4; $i++) {
     Invoke-Magick -Arguments @($right, '-flop', $left)
 }
 
-# PNG 15コマを4x4のシートに再配置（最後は透明セル）
+ # PNGを4x4に再配置。居眠りを指定しない場合だけ最後を透明セルにする。
 $blank = Join-Path $outDir '__blank_for_sheet.png'
-Invoke-Magick -Arguments @('-size', '288x288', 'xc:none', $blank)
 $sheetInputs = @()
 foreach ($n in $names) { $sheetInputs += (Join-Path $outDir ($n + '.png')) }
-$sheetInputs += $blank
+if (-not $IncludeSleep) {
+    Invoke-Magick -Arguments @('-size', '288x288', 'xc:none', $blank)
+    $sheetInputs += $blank
+}
 $sheet = Join-Path $outDir "${Name}_sheet_4x4.png"
 Invoke-Magick -Arguments (@('montage') + $sheetInputs + @(
     '-tile', '4x4', '-geometry', '288x288+0+0', '-background', 'none', $sheet
 ))
-Remove-Item -LiteralPath $blank -ErrorAction Stop
+if (-not $IncludeSleep) { Remove-Item -LiteralPath $blank -ErrorAction Stop }
 
 # GIF（歩行=0.18秒/コマ、拍手=0.25秒/コマ）
 $animations = @(
@@ -293,6 +302,7 @@ walk_right_01..04: right walk
 walk_left_01..04: horizontal flips of right walk
 idle_front_01: idle
 clap_front_01..02: clap
+sleep_front_01: optional sleep pose (IncludeSleep=$IncludeSleep)
 ${Name}_sheet_4x4.png: 4x4 sprite sheet
 preview_*.gif: animation previews
 
@@ -304,8 +314,9 @@ Inspect the preview before adding assets to the app.
 
 # 期待するPNGの個数・寸法を検証
 $pngs = @(Get-ChildItem -LiteralPath $outDir -Filter '*.png' -File)
-if ($pngs.Count -ne 20) {
-    throw "PNGファイル数が想定外です。expected=20, actual=$($pngs.Count), output=$outDir"
+$expectedPngs = if ($IncludeSleep) { 21 } else { 20 }
+if ($pngs.Count -ne $expectedPngs) {
+    throw "PNGファイル数が想定外です。expected=$expectedPngs, actual=$($pngs.Count), output=$outDir"
 }
 foreach ($png in $pngs) {
     $dimension = (& $script:MagickExe identify -format '%wx%h' $png.FullName) -join ''

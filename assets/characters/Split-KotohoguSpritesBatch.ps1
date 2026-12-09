@@ -19,6 +19,7 @@
   ファイル一覧を検証し、欠損がある場合は停止します。
   -Align と -AlphaNoisePercent は分割スクリプトへ渡します。Keep（既定）/ Center / BottomCenter。
   -SkipExisting は既存画像の位置を変更しません。
+  -IncludeSleep は対象の全シートに右下の居眠りポーズを要求します。混在時は個別分割してください。
   ZIPファイルは生成しません。既存のZIPは変更しません。
 #>
 [CmdletBinding(SupportsShouldProcess = $true)]
@@ -36,7 +37,9 @@ param(
     [string] $Align = 'Keep',
     [Parameter()]
     [ValidateRange(0, 4)]
-    [int] $AlphaNoisePercent = 0
+    [int] $AlphaNoisePercent = 0,
+    [Parameter()]
+    [switch] $IncludeSleep
 )
 
 Set-StrictMode -Version Latest
@@ -91,6 +94,7 @@ function Assert-CompleteSpriteOutput {
         'preview_walk_right.gif',
         'preview_clap.gif'
     )
+    if ($IncludeSleep) { $required += 'sleep_front_01.png' }
     foreach ($direction in @('front', 'back', 'right', 'left')) {
         for ($frame = 1; $frame -le 4; $frame++) {
             $required += ("walk_${direction}_{0:D2}.png" -f $frame)
@@ -108,8 +112,9 @@ function Assert-CompleteSpriteOutput {
         }
     }
     $actualPngs = @(Get-ChildItem -LiteralPath $Directory -Filter '*.png' -File)
-    if ($actualPngs.Count -ne 20) {
-        throw "既存の出力PNGの数が想定外です: $Directory (expected=20, actual=$($actualPngs.Count))"
+    $expectedPngs = if ($IncludeSleep) { 21 } else { 20 }
+    if ($actualPngs.Count -ne $expectedPngs) {
+        throw "既存の出力PNGの数が想定外です: $Directory (expected=$expectedPngs, actual=$($actualPngs.Count))"
     }
 }
 
@@ -141,7 +146,7 @@ foreach ($inputPng in $pending) {
     $name = $inputPng.BaseName
     if ($PSCmdlet.ShouldProcess($inputPng.FullName, "分割・GIF生成 ($name)")) {
         Write-Host "処理中: $($inputPng.Name)"
-        & $splitter -InputPng $inputPng.FullName -Name $name -OutputRoot $outputItem.FullName -Align $Align -AlphaNoisePercent $AlphaNoisePercent
+        & $splitter -InputPng $inputPng.FullName -Name $name -OutputRoot $outputItem.FullName -Align $Align -AlphaNoisePercent $AlphaNoisePercent -IncludeSleep:$IncludeSleep
         $completed++
     }
 }

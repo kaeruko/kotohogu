@@ -19,3 +19,6 @@ IMPORTANT:
 Equal-grid crop/resizing with optional translation and explicitly requested low-alpha cleanup.
 Detached effects move with the character. This script does not reconstruct overlapping cells.
 Inspect the preview before adding assets to the app.
+
+sleep_front_01.png: extracted from the bottom-right tile of the original source PNG.
+The sleep tile uses bilinear resizing and a 2% alpha cleanup, aligned to the largest component (bottom boundary y=264). Existing 15-tile reconstruction and GIFs are unchanged; regenerate with -IncludeSleep for a full 16-tile reconstruction.

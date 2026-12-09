@@ -125,6 +125,9 @@ flutter:
     # Exercise animation variants; not separate gacha residents.
     - assets/characters/051_dog_aunt_knee_exercise/
     - assets/characters/057_kamo_taisou/
+    # Seated animation variants; not separate gacha residents.
+    - assets/characters/006_kuma_sitting/
+    - assets/characters/057_kamo_sitting/
     # BEGIN CMS CHARACTER ASSETS
     - assets/characters/001_shiba/
     - assets/characters/002_usagi/
