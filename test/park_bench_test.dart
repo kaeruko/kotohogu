@@ -20,6 +20,11 @@ void main() {
     expect(seated.visualScale, 1.12);
     expect(seated.walk.x + .04, closeTo(bear.seatX, 1e-9));
     expect(seated.walk.y + .045, closeTo(bear.seatY, 1e-9));
+    expect(pose(19599).sleeping, isFalse);
+    expect(pose(19600).sleeping, isTrue);
+    expect(pose(19600).asset, '${bear.folder}/sleep_front_01.png');
+    expect(pose(44599).sleeping, isTrue);
+    expect(pose(44600).sleeping, isFalse);
     expect(pose(30000).sleeping, isTrue);
     expect(pose(30000).visualScale, 1.12);
     expect(pose(30000, talking: true).visualScale, 1.12);
@@ -31,7 +36,10 @@ void main() {
     expect(pose(45000).visualScale, 1.0);
     expect(pose(bear.cycleMillis).asset, isNull);
     expect(pose(bear.cycleMillis + 30000).sleeping, isFalse);
-    expect(pose(bear.cycleMillis * 5 + 30000).sleeping, isTrue);
+    expect(pose(bear.cycleMillis * 2 + 30000).sleeping, isFalse);
+    expect(pose(bear.cycleMillis * 3 + 30000).sleeping, isTrue);
+    expect(pose(bear.cycleMillis * 4 + 30000).sleeping, isFalse);
+    expect(pose(bear.cycleMillis * 6 + 30000).sleeping, isTrue);
   });
 
   test('Kamo never sleeps, both seats have bundled sprites', () {

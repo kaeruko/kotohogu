@@ -12,6 +12,7 @@ class ParkBench {
     required this.approachY,
     required this.sitMillis,
     required this.sleepEvery,
+    required this.sleepDelayMillis,
     required this.seatedScale,
   });
 
@@ -20,6 +21,8 @@ class ParkBench {
   final int sitMillis;
   /// Zero means no sleep sprite. One in every N visits to the bench otherwise.
   final int sleepEvery;
+  /// Time spent awake after sitting, before a scheduled nap.
+  final int sleepDelayMillis;
   /// Compensates for the head size in the seated artwork, not its shorter body.
   final double seatedScale;
 
@@ -66,7 +69,7 @@ class ParkBench {
     if (phase >= sitStart && phase < sitEnd) {
       final cycle = cycleAt(elapsed);
       final sleep = sleepEvery > 0 && cycle % sleepEvery == 0 &&
-          phase - sitStart >= sitMillis ~/ 2 &&
+          phase - sitStart >= sleepDelayMillis &&
           wokenCycle != cycle && !talking;
       // Subtle expressions, not a continuous walking animation on the bench.
       final frame = resident == TownResident.c057_kamo ? 1
@@ -107,13 +110,13 @@ const parkBenches = <TownResident, ParkBench>{
   TownResident.bear: ParkBench(
     resident: TownResident.bear,
     seatX: .836, seatY: .716, approachX: .65, approachY: .718,
-    sitMillis: 30000, sleepEvery: 5,
+    sitMillis: 30000, sleepEvery: 3, sleepDelayMillis: 5000,
     seatedScale: 1.12,
   ),
   TownResident.c057_kamo: ParkBench(
     resident: TownResident.c057_kamo,
     seatX: .286, seatY: .677, approachX: .39, approachY: .672,
-    sitMillis: 15000, sleepEvery: 0,
+    sitMillis: 15000, sleepEvery: 0, sleepDelayMillis: 0,
     seatedScale: 1.0,
   ),
 };
