@@ -345,11 +345,11 @@ GitHub Actionsでは、Flutterの解析・テスト・WebビルドやPythonの�
 
 ### スプライト分割時の位置調整
 
-`assets/characters/Split-KotohoguSprites.ps1` に `-Align` を指定できます。`Keep`（既定）は従来の位置を維持、`Center` は各288×288コマのアルファ境界を上下左右中央に、`BottomCenter` は左右中央かつ最下端をy=264（下24pxの余白）に揃えます。歩行の上下動を維持したい場合は `Keep`、座りポーズには `BottomCenter` を推奨します。効果線や残留ノイズも境界に含み、ノイズ除去・縮尺の統一は行いません。空コマ（末尾の空欄を除く）・境界に接したコマ・収まらないコマはエラーで停止します。既存フォルダは上書きしません。途中で停止した場合は出力フォルダが残ります。
+`assets/characters/Split-KotohoguSprites.ps1` に `-Align` を指定できます。`Keep`（既定）は従来の位置を維持、`Center` は各288×288コマのキャラ本体を上下左右中央に、`BottomCenter` は左右中央かつ本体の最下端をy=264（下24pxの余白）に揃えます。本体はアルファ5%超の最大8近傍前景連結成分を基準にし、離れたエフェクトは中心計算から除外しますが画像全体を一緒に移動します。本体とつながったエフェクトは区別できません。歩行の上下動を維持したい場合は `Keep`、座りポーズには `BottomCenter` を推奨します。`-AlphaNoisePercent 2` を明示すると不透明度2%以下の画素を完全透過にします（既定0、許容0〜4の整数）。位置調整による縮尺変更はありません。本体を特定できないコマ・境界に接したコマ・移動後に効果線を含めて収まらないコマはエラーで停止します。既存フォルダは上書きしません。途中で停止した場合は出力フォルダが残ります。
 
 ```powershell
 cd C:\Users\mail\work\kotohogu\assets\characters
-.\Split-KotohoguSprites.ps1 -InputPng '.\006_kuma_sitting_sheet_4x4.png' -Name '006_kuma_sitting' -Align BottomCenter
+.\Split-KotohoguSprites.ps1 -InputPng '.\006_kuma_sitting_sheet_4x4.png' -Name '006_kuma_sitting' -Align BottomCenter -AlphaNoisePercent 2
 ```
 
-一括分割でも `-Align Center` / `-Align BottomCenter` を指定できます。ファイル命名・GIF生成は従来どおりです。再構成シートとGIFで確認してください。
+一括分割でも `-Align Center` / `-Align BottomCenter` と `-AlphaNoisePercent` を指定できます。ファイル命名・GIF生成は従来どおりです。再構成シートとGIFで確認してください。

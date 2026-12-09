@@ -8,13 +8,15 @@
   .\Split-KotohoguSprites.ps1 -InputPng '.\006_kuma_sitting_sheet_4x4.png' -Name '006_kuma_sitting' -Align BottomCenter
 .NOTES
   -Align Keep（既定）: 元のコマ位置を維持。
-  -Align Center: アルファ境界を各コマの中央に配置。
-  -Align BottomCenter: 左右中央、最下端をy=264の境界に統一。
-  コマ別の拡大縮小・ノイズ除去は行いません。
+  -Align Center: 最大の前景連結成分（本体）を中央に配置。
+  -Align BottomCenter: 本体を左右中央、最下端をy=264に統一。
+  位置計測はアルファ5%超の8近傍連結成分。エフェクトも一緒に移動します。
+  -AlphaNoisePercent 2: 不透明度2%以下を完全透過にする（既定0、最大4）。
+  コマ別の拡大縮小は行いません。
   ImageMagick 7 の magick コマンドが必要です。
   レイアウト: 1行目=前歩行×4、2行目=後歩行×4、3行目=右歩行×4、
   4行目=待機×1・拍手×2・空欄×1。
-  ノイズ除去や他のマスにはみ出したキャラの自動修復はしません。
+  指定された微小アルファの除去以外のノイズ修復・はみ出し修復はしません。
 #>
 [CmdletBinding()]
 param(
@@ -26,7 +28,10 @@ param(
     [string] $OutputRoot,
     [Parameter()]
     [ValidateSet('Keep', 'Center', 'BottomCenter')]
-    [string] $Align = 'Keep'
+    [string] $Align = 'Keep',
+    [Parameter()]
+    [ValidateRange(0, 4)]
+    [int] $AlphaNoisePercent = 0
 )
 
 Set-StrictMode -Version Latest
@@ -63,39 +68,93 @@ function Get-AlphaBounds {
     return @{ X = $x; Y = $y; W = $w; H = $h }
 }
 
+# A binary alpha mask is used only to locate the largest foreground component.
+# Black components (including enclosed holes) are never anchor candidates.
+function Get-AnchorBounds {
+    param([Parameter(Mandatory = $true)][string] $Path)
+    $lines = @(Invoke-Magick -Arguments @(
+        $Path, '-alpha', 'extract', '-threshold', '5%', '-alpha', 'off',
+        '-colorspace', 'gray', '-type', 'bilevel',
+        '-define', 'connected-components:verbose=true',
+        '-connected-components', '8', 'null:'
+    ))
+    $best = $null
+    $tied = $false
+    $pattern = '^\s*\d+:\s+(\d+)x(\d+)\+(\d+)\+(\d+)\s+\S+\s+(\d+)\s+(gray\((?:0|255|0%|100%)\))\s*$'
+    foreach ($line in $lines) {
+        if ($line -match '^\s*(?:Objects \(id: bounding-box centroid area mean-color\):)?\s*$') { continue }
+        $m = [regex]::Match($line, $pattern)
+        if (-not $m.Success) {
+            throw "連結成分の出力形式が不正です: $Path (line=$line)"
+        }
+        if ($m.Groups[6].Value -in @('gray(0)', 'gray(0%)')) { continue }
+        $candidate = @{
+            W = [int]$m.Groups[1].Value
+            H = [int]$m.Groups[2].Value
+            X = [int]$m.Groups[3].Value
+            Y = [int]$m.Groups[4].Value
+            Area = [int]$m.Groups[5].Value
+        }
+        if ($null -eq $best -or $candidate.Area -gt $best.Area) {
+            $best = $candidate
+            $tied = $false
+        } elseif ($candidate.Area -eq $best.Area) {
+            $tied = $true
+        }
+    }
+    if ($null -eq $best -or $tied) {
+        throw "本体を一意に特定できません: $Path (components=$($lines -join '; '))"
+    }
+    if ($best.W -le 0 -or $best.H -le 0 -or $best.X -le 0 -or $best.Y -le 0 -or
+        $best.X + $best.W -ge 288 -or $best.Y + $best.H -ge 288) {
+        throw "本体の境界が不正またはマスの端に接しています: $Path (x=$($best.X), y=$($best.Y), w=$($best.W), h=$($best.H))"
+    }
+    return $best
+}
+
 function Align-SpriteFrame {
     param([Parameter(Mandatory = $true)][string] $Path,
           [Parameter(Mandatory = $true)][string] $Mode)
-    $b = Get-AlphaBounds -Path $Path
-    if ($b.X -eq 0 -or $b.Y -eq 0 -or
-        $b.X + $b.W -eq 288 -or $b.Y + $b.H -eq 288) {
-        throw "コマの輪郭が境界に接しています: $Path (x=$($b.X), y=$($b.Y), w=$($b.W), h=$($b.H))"
+    $all = Get-AlphaBounds -Path $Path
+    if ($all.X -eq 0 -or $all.Y -eq 0 -or
+        $all.X + $all.W -eq 288 -or $all.Y + $all.H -eq 288) {
+        throw "コマの輪郭が境界に接しています: $Path (x=$($all.X), y=$($all.Y), w=$($all.W), h=$($all.H))"
     }
+    $b = Get-AnchorBounds -Path $Path
     $left = [int][math]::Floor((288 - $b.W) / 2)
     $top = if ($Mode -eq 'BottomCenter') {
         264 - $b.H
     } else {
         [int][math]::Floor((288 - $b.H) / 2)
     }
-    if ($top -lt 0) {
-        throw "指定の足元位置に収まりません: $Path (height=$($b.H), mode=$Mode)"
+    $dx = $left - $b.X
+    $dy = $top - $b.Y
+    # Check ALL visible pixels before translating; never clip an effect.
+    if ($all.X + $dx -lt 0 -or $all.Y + $dy -lt 0 -or
+        $all.X + $dx + $all.W -gt 288 -or $all.Y + $dy + $all.H -gt 288) {
+        throw "位置調整後に本体またはエフェクトがマスからはみ出します: $Path (mode=$Mode, dx=$dx, dy=$dy, bounds=$($all.X),$($all.Y),$($all.W),$($all.H))"
     }
-    $crop = "$($b.W)x$($b.H)+$($b.X)+$($b.Y)"
-    $extent = "288x288-$left-$top"
+    $offsetX = -$dx
+    $offsetY = -$dy
+    $gx = if ($offsetX -ge 0) { "+$offsetX" } else { "$offsetX" }
+    $gy = if ($offsetY -ge 0) { "+$offsetY" } else { "$offsetY" }
+    $extent = "288x288$gx$gy"
     $temp = Join-Path ([System.IO.Path]::GetDirectoryName($Path)) ('__align_' + [System.IO.Path]::GetFileName($Path))
     if (Test-Path -LiteralPath $temp) {
         throw "位置調整の一時ファイルが既にあります: $temp"
     }
     try {
         Invoke-Magick -Arguments @(
-            $Path, '-crop', $crop, '+repage',
-            '-background', 'none', '-gravity', 'northwest',
+            $Path, '+repage', '-background', 'none', '-gravity', 'northwest',
             '-extent', $extent, $temp
         )
-        $actual = Get-AlphaBounds -Path $temp
+        $actual = Get-AnchorBounds -Path $temp
+        $actualAll = Get-AlphaBounds -Path $temp
         if ($actual.X -ne $left -or $actual.Y -ne $top -or
-            $actual.W -ne $b.W -or $actual.H -ne $b.H) {
-            throw "位置調整の検証に失敗: $Path (mode=$Mode, expected=$left,$top,$($b.W),$($b.H), actual=$($actual.X),$($actual.Y),$($actual.W),$($actual.H))"
+            $actual.W -ne $b.W -or $actual.H -ne $b.H -or $actual.Area -ne $b.Area -or
+            $actualAll.X -ne ($all.X + $dx) -or $actualAll.Y -ne ($all.Y + $dy) -or
+            $actualAll.W -ne $all.W -or $actualAll.H -ne $all.H) {
+            throw "位置調整の検証に失敗: $Path (mode=$Mode, dx=$dx, dy=$dy, expected=$left,$top,$($b.W),$($b.H), actual=$($actual.X),$($actual.Y),$($actual.W),$($actual.H))"
         }
         Move-Item -LiteralPath $temp -Destination $Path -Force -ErrorAction Stop
     } finally {
@@ -167,11 +226,15 @@ for ($index = 0; $index -lt 15; $index++) {
     $geometry = "${tileW}x${tileH}+${x1}+${y1}"
     $path = Join-Path $outDir ($names[$index] + '.png')
 
-    Invoke-Magick -Arguments @(
+    $argsForTile = @(
         $source, '-crop', $geometry, '+repage',
         '-resize', '288x288', '-background', 'none',
-        '-gravity', 'center', '-extent', '288x288', $path
+        '-gravity', 'center', '-extent', '288x288'
     )
+    if ($AlphaNoisePercent -gt 0) {
+        $argsForTile += @('-channel', 'A', '-fx', "u <= $AlphaNoisePercent/100 ? 0 : u", '+channel')
+    }
+    Invoke-Magick -Arguments ($argsForTile + @($path))
     if ($Align -ne 'Keep') {
         Align-SpriteFrame -Path $path -Mode $Align
     }
@@ -220,7 +283,9 @@ Kotohogu sprite package: $Name
 Source: $($inputFile.Name)
 Source size: ${width}x${height}
 Output PNG: 288x288 pixels, transparent
-Alignment: $Align (Keep = original; Center = alpha bounds center; BottomCenter = centered X and bottom boundary at y=264)
+Alignment: $Align (Keep = original; Center = largest foreground component center; BottomCenter = component bottom boundary at y=264)
+Alpha noise removal: $AlphaNoisePercent percent (0 = disabled)
+Anchor mask: alpha > 5%, 8-connected, largest foreground component
 
 walk_front_01..04: front walk
 walk_back_01..04: back walk
@@ -232,8 +297,8 @@ ${Name}_sheet_4x4.png: 4x4 sprite sheet
 preview_*.gif: animation previews
 
 IMPORTANT:
-Equal-grid crop/resizing with optional translation. This script does not remove noise or
-reconstruct characters overlapping another grid cell.
+Equal-grid crop/resizing with optional translation and explicitly requested low-alpha cleanup.
+Detached effects move with the character. This script does not reconstruct overlapping cells.
 Inspect the preview before adding assets to the app.
 "@ | Set-Content -LiteralPath (Join-Path $outDir 'README.txt') -Encoding UTF8
 
@@ -250,4 +315,4 @@ foreach ($png in $pngs) {
 }
 
 Write-Host "完了（個別PNG/GIF）: $outDir"
-Write-Host "注意: キャラのはみ出しとノイズは自動修正しません。必ずプレビューを確認してください。"
+Write-Host "注意: はみ出しや本体とつながったエフェクトは自動修復しません。プレビューを確認してください。"
