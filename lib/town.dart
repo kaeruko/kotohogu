@@ -26,6 +26,12 @@ const shoppingBakeryDoor = Rect.fromLTWH(606, 552, 65, 95);
 /// The scene projects this rectangle proportionally onto the current canvas.
 const plazaMarcheRect = Rect.fromLTWH(509, 663, 214, 188);
 
+/// Use exactly the same rectangle as the painted stall, in normalized
+/// foot-anchor coordinates, to keep ordinary residents off its roof.
+final plazaMarcheFootRect = Rect.fromLTRB(
+    plazaMarcheRect.left / 768, plazaMarcheRect.top / 1376,
+    plazaMarcheRect.right / 768, plazaMarcheRect.bottom / 1376);
+
 /// Fixed position immediately in front of the tea counter.
 const plazaMarcheStaffRoute = TownWalkRoute(.61, .59, stay: true);
 
@@ -286,9 +292,10 @@ class _TownSceneState extends State<TownScene> {
       throw StateError('A remote visitor duplicates an event walker');
     }
     // Paint Tonko in front of the stall, not behind its transparent sprite.
-    final shopkeeperIndex = widget.area == TownArea.plaza &&
-            widget.marcheOpen && !eventTakesOver &&
-            widget.debugTownResidents == null
+    final stallVisible = widget.area == TownArea.plaza &&
+        widget.marcheOpen && !eventTakesOver;
+    final excludedFootRect = stallVisible ? plazaMarcheFootRect : null;
+    final shopkeeperIndex = stallVisible && widget.debugTownResidents == null
         ? visibleResidents.indexOf(tonkoMarcheOwner)
         : -1;
     final reserved = shopkeeperIndex < 0
@@ -316,7 +323,8 @@ class _TownSceneState extends State<TownScene> {
             totalSlots: count,
             route: boundedTownWalkRoute(widget.area.id, resident.id, index,
                 totalSlots: count, footOffsetX: size / 2 / width,
-                footOffsetY: size / height, reserved: reserved),
+                footOffsetY: size / height, reserved: reserved,
+                excludedFootRect: excludedFootRect),
           );
       _farmerScareStartPose = currentPose(sloth, slothIndex);
       _farmerScareRight =
@@ -330,10 +338,10 @@ class _TownSceneState extends State<TownScene> {
     final walkers = <(double, int, Positioned)>[
       for (var index = 0; index < visibleResidents.length; index++)
         _resident(visibleResidents[index], index, count, width, height,
-            size, reduced, reserved),
+            size, reduced, reserved, excludedFootRect),
       for (var index = 0; index < visibleVisitors.length; index++)
         _visitor(visibleVisitors[index], visibleResidents.length + index,
-            count, width, height, size, reduced, reserved),
+            count, width, height, size, reduced, reserved, excludedFootRect),
     ]..sort((a, b) {
         final depth = a.$1.compareTo(b.$1);
         return depth != 0 ? depth : a.$2.compareTo(b.$2);
@@ -350,7 +358,7 @@ class _TownSceneState extends State<TownScene> {
             excludeFromSemantics: true,
           ),
         ),
-        if (widget.area == TownArea.plaza && widget.marcheOpen && !eventTakesOver)
+        if (stallVisible)
           Positioned(
             left: width * plazaMarcheRect.left / 768,
             top: height * plazaMarcheRect.top / 1376,
@@ -520,6 +528,7 @@ class _TownSceneState extends State<TownScene> {
     double size,
     bool reduced,
     (int, TownWalkRoute)? reserved,
+    Rect? excludedFootRect,
   ) {
     // At night Tonko is a club guest; tapping her must not open the stall.
     final isShopkeeper = widget.area == TownArea.plaza &&
@@ -564,7 +573,8 @@ class _TownSceneState extends State<TownScene> {
         ? plazaMarcheStaffRoute
         : clinicPlacement != null ? null : boundedTownWalkRoute(
             widget.area.id, resident.id, index, totalSlots: totalSlots,
-            footOffsetX: size / 2 / width, footOffsetY: size / height, reserved: reserved));
+            footOffsetX: size / 2 / width, footOffsetY: size / height,
+            reserved: reserved, excludedFootRect: excludedFootRect));
     final origin = route == null
         ? townWalkOrigin(index, totalSlots: totalSlots)
         : (route.x, route.y);
@@ -707,6 +717,7 @@ class _TownSceneState extends State<TownScene> {
     double size,
     bool reduced,
     (int, TownWalkRoute)? reserved,
+    Rect? excludedFootRect,
   ) {
     final baseUri = widget.remoteContentBaseUri;
     if (baseUri == null) {
@@ -714,7 +725,8 @@ class _TownSceneState extends State<TownScene> {
     }
     final regionRoute = boundedTownWalkRoute(widget.area.id, resident.id, index,
         totalSlots: totalSlots, footOffsetX: size / 2 / width,
-        footOffsetY: size / height, reserved: reserved);
+        footOffsetY: size / height, reserved: reserved,
+        excludedFootRect: excludedFootRect);
     final origin = (regionRoute.x, regionRoute.y);
     final pose = reduced
         ? TownWalkPose(x: origin.$1, y: origin.$2, direction: null, frame: 0)
