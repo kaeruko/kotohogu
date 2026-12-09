@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -253,19 +254,42 @@ void main() {
     }
   });
 
-  test('all registered residents never stop draws or ticket earning', () {
+  test('guide is excluded from new draws but existing holdings survive', () {
+    const guide = TownResident.penguin;
+    expect(guide.inGacha, isFalse);
+    expect(guide.archived, isFalse);
+    expect(guide.walkInTown, isTrue);
+    expect(TownResident.gachaPool, isNot(contains(guide)));
+    final catalog = jsonDecode(File('assets/characters/characters.json')
+        .readAsStringSync()) as Map<String, dynamic>;
+    final rows = (catalog['characters'] as List).cast<Map<String, dynamic>>();
+    final row = rows.singleWhere((r) => r['id'] == guide.id);
+    expect(row['inGacha'], isFalse);
+    expect(row['walkInTown'], isTrue);
+    expect(rows.where((r) => r['id'] == '025_mail_carrier'), isEmpty);
+    final old = funded(points: 60).acquireResident(guide)
+        .acquireResident(guide).markDialogueSeen('003_penguin_001');
+    final restored = Progress.decode(old.encode());
+    expect(restored.residents.counts[guide.id], 2);
+    expect(restored.residents.owned, contains(guide));
+    expect(visibleTownResidents(restored.residents.owned), contains(guide));
+    expect(restored.seenDialogues, contains('003_penguin_001'));
+    expect(restored.residents.availableKotohogi(60), 0);
+  });
+
+  test('all drawable residents never stop draws or ticket earning', () {
     // One ticket for each new resident plus one for the repeat draw.
-    final active = TownResident.values.where((r) => !r.archived).toList();
+    final active = TownResident.gachaPool;
     final drawPoints = (active.length - 1) * 30;
     var progress = funded(points: drawPoints);
     for (final resident in active.skip(2)) {
       progress = progress.acquireResident(resident);
     }
     expect(progress.residents.owned.length, active.length);
-    progress = progress.acquireResident(TownResident.penguin);
+    progress = progress.acquireResident(TownResident.squirrel);
     expect(progress.residents.owned.length, active.length);
-    expect(progress.residents.counts['003_penguin'], 2);
-    // The repeated penguin draw also costs one ticket.
+    expect(progress.residents.counts['005_risu'], 2);
+    // The repeated squirrel draw also costs one ticket.
     expect(progress.residents.tickets(drawPoints), 0);
     progress = progress
         .complete(Mission.strength)
@@ -343,7 +367,7 @@ void main() {
   test(
     'draw commits once before publishing; saving failure retains diagnostics',
     () async {
-      final random = FixedRandom(2);
+      final random = FixedRandom(TownResident.gachaPool.indexOf(TownResident.squirrel));
       final store = MemoryStore()..raw = funded().encode();
       final controller = ProgressController(
         store,
@@ -356,7 +380,7 @@ void main() {
       expect(controller.progress!.residents.owned.length, 2);
       expect(await controller.drawResident(), isNull);
       store.gate!.complete();
-      expect(await draw, TownResident.penguin);
+      expect(await draw, TownResident.squirrel);
       expect(random.calls, 1);
       expect(store.writes, 1);
       expect(controller.progress!.residents.owned.length, 3);
@@ -417,7 +441,7 @@ void main() {
   });
 
   test('bundle draw persists once, rejects concurrent taps and save errors', () async {
-    final random = FixedRandom(3);
+    final random = FixedRandom(TownResident.gachaPool.indexOf(TownResident.cat));
     final store = MemoryStore()
       ..raw = Progress.empty(DateTime(2026, 10, 11))
           .grantTicketsForDebug(10).encode();
@@ -444,7 +468,7 @@ void main() {
           .grantTicketsForDebug(10).encode()
       ..saveError = failure;
     final failed = ProgressController(failedStore,
-      clock: () => DateTime(2026, 10, 11), random: FixedRandom(3));
+      clock: () => DateTime(2026, 10, 11), random: FixedRandom(TownResident.gachaPool.indexOf(TownResident.cat)));
     await failed.initialize();
     expect(await failed.drawResidentsTenPlusOne(), isNull);
     expect(failed.failure!.error, same(failure));
@@ -463,7 +487,7 @@ void main() {
           .grantTicketsForDebug(10).encode();
     final controller = ProgressController(store,
       clock: () => DateTime(2026, 10, 11),
-      random: FixedRandom(3));
+      random: FixedRandom(TownResident.gachaPool.indexOf(TownResident.cat)));
     await controller.initialize();
     await tester.pumpWidget(MaterialApp(
       home: GachaScreen(controller: controller),
@@ -487,7 +511,7 @@ void main() {
       final controller = ProgressController(
         store,
         clock: () => DateTime(2026, 10, 11),
-        random: FixedRandom(2),
+        random: FixedRandom(TownResident.gachaPool.indexOf(TownResident.squirrel)),
       );
       final catalog = await tester.runAsync(DialogueCatalog.load);
       if (catalog == null) throw StateError('Dialogue asset did not load');
@@ -521,7 +545,7 @@ void main() {
         tester.widget<Semantics>(
           find.byKey(const ValueKey('gacha-result')),
         ).properties.label,
-        '${TownResident.penguin.label}が、まちにやってきました！',
+        '${TownResident.squirrel.label}が、まちにやってきました！',
       );
       expect(controller.progress!.residents.tickets(30), 0);
       await tester.tap(find.byKey(const ValueKey('consultation-town-back')));
@@ -544,7 +568,7 @@ void main() {
       expect(find.byType(Celebration), findsOneWidget);
       expect(
         tester.widget<ClapCharacters>(find.byType(ClapCharacters)).residents,
-        [TownResident.shiba, TownResident.rabbit, TownResident.penguin],
+        [TownResident.shiba, TownResident.rabbit, TownResident.squirrel],
       );
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());

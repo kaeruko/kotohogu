@@ -26,7 +26,7 @@ void main() {
     final controller = ProgressController(
       store,
       clock: () => DateTime(2026, 10, 11),
-      random: FixedRandom(2),
+      random: FixedRandom(TownResident.gachaPool.indexOf(TownResident.squirrel)),
     );
     await controller.initialize();
     await tester.pumpWidget(
@@ -171,7 +171,7 @@ void main() {
       tester.widget<Semantics>(
         find.byKey(const ValueKey('gacha-result')),
       ).properties.label,
-      '${TownResident.penguin.label}が、まちにやってきました！',
+      '${TownResident.squirrel.label}が、まちにやってきました！',
     );
     // First arrival uses the NEW artwork, never the reunion stamp.
     final newBadge = find.byKey(const ValueKey('gacha-new-badge'));
@@ -200,7 +200,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byType(BottomSheet),
-        matching: find.text(TownResident.penguin.label),
+        matching: find.text(TownResident.squirrel.label),
       ),
       findsOneWidget,
     );
@@ -213,7 +213,7 @@ void main() {
       tester.widget<Semantics>(
         find.byKey(const ValueKey('gacha-result')),
       ).properties.label,
-      '${TownResident.penguin.label}とまた出会いました！',
+      '${TownResident.squirrel.label}とまた出会いました！',
     );
     expect(find.byKey(const ValueKey('gacha-reunion-badge')),
         findsOneWidget);
@@ -245,9 +245,9 @@ void main() {
       tester.widget<Text>(
         find.byKey(const ValueKey('gacha-banner-resident-name')),
       ).data,
-      TownResident.penguin.label,
+      TownResident.squirrel.label,
     );
-    expect(controller.progress!.residents.counts['003_penguin'], 2);
+    expect(controller.progress!.residents.counts['005_risu'], 2);
     expect(controller.progress!.residents.availableKotohogi(60), 0);
     expect(
       tester.widget<TextButton>(find.byKey(const ValueKey('button_again')))
@@ -277,7 +277,7 @@ void main() {
       final controller = ProgressController(
         MemoryStore()..raw = funded(points: 60).encode(),
         clock: () => DateTime(2026, 10, 11),
-        random: FixedRandom(2),
+        random: FixedRandom(TownResident.gachaPool.indexOf(TownResident.squirrel)),
       );
       await controller.initialize();
       await tester.pumpWidget(
@@ -288,7 +288,7 @@ void main() {
           ),
           home: GachaReveal(
             controller: controller,
-            resident: TownResident.penguin,
+            resident: TownResident.squirrel,
             isNew: true,
           ),
         ),
@@ -334,7 +334,7 @@ void main() {
       final controller = ProgressController(
         MemoryStore()..raw = funded(points: 60).encode(),
         clock: () => DateTime(2026, 10, 11),
-        random: FixedRandom(2),
+        random: FixedRandom(TownResident.gachaPool.indexOf(TownResident.squirrel)),
       );
       await controller.initialize();
       await tester.pumpWidget(
@@ -345,7 +345,7 @@ void main() {
           ),
           home: GachaReveal(
             controller: controller,
-            resident: TownResident.penguin,
+            resident: TownResident.squirrel,
             isNew: false,
           ),
         ),
@@ -388,7 +388,7 @@ void main() {
       final controller = ProgressController(
         MemoryStore()..raw = funded(points: 60).encode(),
         clock: () => DateTime(2026, 10, 11),
-        random: FixedRandom(2),
+        random: FixedRandom(TownResident.gachaPool.indexOf(TownResident.squirrel)),
       );
       await controller.initialize();
       await tester.pumpWidget(MaterialApp(
@@ -398,7 +398,7 @@ void main() {
         ),
         home: GachaReveal(
           controller: controller,
-          resident: TownResident.penguin,
+          resident: TownResident.squirrel,
           isNew: false,
         ),
       ));
@@ -448,7 +448,7 @@ void main() {
     final controller = ProgressController(
       store,
       clock: () => DateTime(2026, 10, 11),
-      random: FixedRandom(2),
+      random: FixedRandom(TownResident.gachaPool.indexOf(TownResident.squirrel)),
     );
     await controller.initialize();
     var visitedTown = false;
@@ -468,7 +468,7 @@ void main() {
     expect(find.byType(GachaReveal), findsOneWidget);
     expect(find.byKey(const ValueKey('resident-arrival-banner')),
         findsOneWidget);
-    expect(controller.progress!.residents.counts['003_penguin'], 1);
+    expect(controller.progress!.residents.counts['005_risu'], 1);
     expect(store.writes, 1);
     await tester.tap(find.byKey(const ValueKey('consultation-town-back')));
     await tester.pumpAndSettle();
@@ -490,7 +490,7 @@ void main() {
       final controller = ProgressController(
         MemoryStore()..raw = funded(points: balance).encode(),
         clock: () => DateTime(2026, 10, 11),
-        random: FixedRandom(2),
+        random: FixedRandom(TownResident.gachaPool.indexOf(TownResident.squirrel)),
       );
       await controller.initialize();
       await tester.pumpWidget(MaterialApp(
@@ -533,7 +533,7 @@ void main() {
     final controller = ProgressController(
       store,
       clock: () => DateTime(2026, 10, 11),
-      random: FixedRandom(2),
+      random: FixedRandom(TownResident.gachaPool.indexOf(TownResident.squirrel)),
     );
     await controller.initialize();
     await tester.pumpWidget(MaterialApp(
