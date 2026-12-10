@@ -9652,6 +9652,24 @@
           "siteId": "night_cafe"
         }
       ]
+    },
+    {
+      "id": "001_shiba_011",
+      "residentId": "001_shiba",
+      "text": "こないだだいくさんのおひざにのったわん！くまさんのおひざ、あったかかったわん〜！",
+      "priority": 20,
+      "once": false,
+      "logic": "all",
+      "conditions": []
+    },
+    {
+      "id": "052_pome_035",
+      "residentId": "052_pome",
+      "text": "こないだだいくさんのおひざにのったぽむ！しばちゃんといっしょにぬくぬくしたぽむ〜！",
+      "priority": 20,
+      "once": false,
+      "logic": "all",
+      "conditions": []
     }
   ]
 }
