@@ -31,8 +31,18 @@ def split_islands(source, layout):
             raise ValueError(f"不正な素材名です {name}")
         if not (0 <= x < source.width and 0 <= y < source.height) or not mask.getpixel((x, y)):
             raise ValueError(f"{name} の指定点が背景または切り出し済みの絵です")
-        ImageDraw.floodfill(mask, (x, y), 128)
-        region = mask.point(lambda v: 255 if v == 128 else 0)
+        # Restrict the search when two outlines touch. Only consume pixels of
+        # this component so the adjacent sprite keeps its side of the seam.
+        search = mask
+        if name in layout.get("outlines", {}):
+            clip = Image.new("L", source.size)
+            ImageDraw.Draw(clip).polygon([tuple(p) for p in layout["outlines"][name]], fill=255)
+            if not clip.getpixel((x, y)):
+                raise ValueError(f"{name} の指定点が輪郭の外です")
+            search = Image.new("L", source.size)
+            search.paste(mask, mask=clip)
+        ImageDraw.floodfill(search, (x, y), 128)
+        region = search.point(lambda v: 255 if v == 128 else 0)
         bounds = region.getbbox()
         mask.paste(0, mask=region)
         if name in layout.get("swatches", []):

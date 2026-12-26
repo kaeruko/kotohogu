@@ -126,11 +126,11 @@ typedef RoomPiece = ({String? item, double x, double y});
 
 class RoomLayout {
   const RoomLayout.initial() : style = RoomStyle.forest, _changes = const {};
-  RoomLayout._(this.style, Map<RoomSlot, RoomPiece> changes)
+  RoomLayout._(this.style, Map<RoomSlot, List<RoomPiece>> changes)
     : _changes = Map.unmodifiable(changes);
 
   final RoomStyle style;
-  final Map<RoomSlot, RoomPiece> _changes;
+  final Map<RoomSlot, List<RoomPiece>> _changes;
   bool get isInitial => style == RoomStyle.forest && _changes.isEmpty;
 
   RoomLayout switchStyle(RoomStyle next) =>
@@ -141,40 +141,110 @@ class RoomLayout {
       if (entry.key.style != style) entry.key: entry.value,
   });
 
-  RoomPiece operator [](RoomSlot slot) =>
-      _changes[slot] ?? (item: slot.items.keys.first, x: slot.x, y: slot.y);
+  // A single empty entry remembers the last position when a category is empty.
+  // Index zero also represents the original single-item save format.
+  List<RoomPiece> pieces(RoomSlot slot) =>
+      _changes[slot] ??
+      List.unmodifiable([(item: slot.items.keys.first, x: slot.x, y: slot.y)]);
 
-  RoomLayout choose(RoomSlot slot, String? item) {
+  RoomPiece operator [](RoomSlot slot) => pieces(slot).first;
+
+  RoomLayout choose(RoomSlot slot, String? item, {int index = 0}) {
     if (item != null && !slot.choices.containsKey(item)) {
       throw ArgumentError.value(item, slot.name);
     }
-    final current = this[slot];
-    return _replace(slot, (item: item, x: current.x, y: current.y));
+    final placed = pieces(slot);
+    final current = placed[index];
+    if (current.item == item) return this;
+    final updated = placed.toList();
+    if (item == null && updated.length > 1) {
+      updated.removeAt(index);
+    } else {
+      updated[index] = (item: item, x: current.x, y: current.y);
+    }
+    return _replace(slot, updated);
   }
 
-  RoomLayout move(RoomSlot slot, double x, double y) {
+  static RoomPiece _position(RoomSlot slot, String? item, double x, double y) =>
+      (
+        item: item,
+        x: x.clamp(slot.width / 2, 1 - slot.width / 2),
+        y: y.clamp(slot.height / 2, 1 - slot.height / 2),
+      );
+
+  RoomLayout move(RoomSlot slot, double x, double y, {int index = 0}) {
     if (slot.fixed) return this;
-    return _replace(slot, (
-      item: this[slot].item,
-      x: x.clamp(slot.width / 2, 1 - slot.width / 2),
-      y: y.clamp(slot.height / 2, 1 - slot.height / 2),
-    ));
+    final current = pieces(slot);
+    final moved = _position(slot, current[index].item, x, y);
+    if (current[index] == moved) return this;
+    return _replace(slot, current.toList()..[index] = moved);
   }
 
-  RoomLayout _replace(RoomSlot slot, RoomPiece piece) {
-    if (this[slot] == piece) return this;
-    final changes = {..._changes, slot: piece};
-    if (piece == const RoomLayout.initial()[slot]) changes.remove(slot);
+  RoomLayout duplicate(RoomSlot slot, {int index = 0}) {
+    if (slot.fixed) return this;
+    final current = pieces(slot);
+    final source = current[index];
+    if (source.item == null) return choose(slot, slot.items.keys.first);
+    // Prefer an adjacent spot. For large furniture, try the other side or
+    // above/below before falling back to a partially overlapping position.
+    final dx = slot.width;
+    final dy = slot.height;
+    var next = source;
+    var best = -1.0;
+    for (final (x, y) in [
+      (dx, 0.0),
+      (-dx, 0.0),
+      (0.0, -dy),
+      (0.0, dy),
+      (dx, -dy),
+      (-dx, -dy),
+      (dx, dy),
+      (-dx, dy),
+    ]) {
+      final candidate = _position(
+        slot,
+        source.item,
+        source.x + x,
+        source.y + y,
+      );
+      var space = 1.0;
+      for (final other in current) {
+        final gapX = (other.x - candidate.x) / dx;
+        final gapY = (other.y - candidate.y) / dy;
+        final distance = gapX * gapX + gapY * gapY;
+        if (distance < space) space = distance;
+      }
+      if (space > best) {
+        next = candidate;
+        best = space;
+      }
+      if (best == 1) break;
+    }
+    return _replace(slot, [...current, next]);
+  }
+
+  RoomLayout _replace(RoomSlot slot, List<RoomPiece> pieces) {
+    final changes = {..._changes, slot: List<RoomPiece>.unmodifiable(pieces)};
+    if (pieces.length == 1 &&
+        pieces.first == const RoomLayout.initial()[slot]) {
+      changes.remove(slot);
+    }
     return RoomLayout._(style, changes);
   }
+
+  static Map<String, Object?> _encode(RoomPiece piece) => {
+    'item': piece.item,
+    'x': piece.x,
+    'y': piece.y,
+  };
 
   Map<String, Object> toJson() => {
     if (style != RoomStyle.forest) 'style': style.name,
     for (final entry in _changes.entries)
       entry.key.name: {
-        'item': entry.value.item,
-        'x': entry.value.x,
-        'y': entry.value.y,
+        ..._encode(entry.value.first),
+        if (entry.value.length > 1)
+          'extra': entry.value.skip(1).map(_encode).toList(),
       },
   };
 
@@ -186,22 +256,42 @@ class RoomLayout {
     }
     for (final slot in RoomSlot.values) {
       if (!data.containsKey(slot.name)) continue;
-      final value = data[slot.name];
-      if (value is! Map ||
-          !value.containsKey('item') ||
-          value['x'] is! num ||
-          value['y'] is! num) {
+      final first = data[slot.name];
+      if (first is! Map) {
         throw FormatException('Invalid placement: ${slot.name}');
       }
-      final item = value['item'];
-      if (item != null && !slot.choices.containsKey(item)) continue;
-      layout = layout
-          .choose(slot, item as String?)
-          .move(
-            slot,
-            (value['x'] as num).toDouble(),
-            (value['y'] as num).toDouble(),
-          );
+      final extra = first['extra'] ?? const [];
+      if (extra is! List || (slot.fixed && extra.isNotEmpty)) {
+        throw FormatException('Invalid placement: ${slot.name}');
+      }
+      final pieces = <RoomPiece>[];
+      for (final value in [first, ...extra]) {
+        if (value is! Map ||
+            !value.containsKey('item') ||
+            value['x'] is! num ||
+            value['y'] is! num) {
+          throw FormatException('Invalid placement: ${slot.name}');
+        }
+        final item = value['item'];
+        if (item == null && extra.isNotEmpty) {
+          throw FormatException('Empty placement: ${slot.name}');
+        }
+        if (item != null && item is! String) {
+          throw FormatException('Invalid item: ${slot.name}');
+        }
+        if (item != null && !slot.choices.containsKey(item)) continue;
+        pieces.add(
+          slot.fixed
+              ? (item: item as String?, x: slot.x, y: slot.y)
+              : _position(
+                  slot,
+                  item as String?,
+                  (value['x'] as num).toDouble(),
+                  (value['y'] as num).toDouble(),
+                ),
+        );
+      }
+      if (pieces.isNotEmpty) layout = layout._replace(slot, pieces);
     }
     return layout;
   }

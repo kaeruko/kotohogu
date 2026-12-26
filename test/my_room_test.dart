@@ -9,6 +9,120 @@ import 'progress_test.dart' show MemoryStore;
 
 void main() {
   test(
+    'all movable categories support independent copies and only one surface',
+    () {
+      var layout = const RoomLayout.initial();
+      for (final slot in RoomSlot.values) {
+        layout = layout.switchStyle(slot.style);
+        final original = layout[slot];
+        layout = layout.duplicate(slot);
+        if (slot.fixed) {
+          expect(layout.pieces(slot), [original]);
+          continue;
+        }
+        expect(layout.pieces(slot), hasLength(2));
+        expect(layout.pieces(slot)[1].item, original.item);
+        expect(layout.pieces(slot)[1], isNot(original));
+        layout = layout.move(slot, -1, 2, index: 1);
+        expect(layout[slot], original);
+        expect(layout.pieces(slot)[1].x, slot.width / 2);
+        expect(layout.pieces(slot)[1].y, 1 - slot.height / 2);
+      }
+      final restored = Progress.decode(
+        Progress.empty(DateTime(2026, 12, 26)).withRoom(layout).encode(),
+      ).room;
+      expect(restored.toJson(), layout.toJson());
+      final reset = restored.resetCurrent();
+      expect(reset.pieces(RoomSlot.plush), hasLength(1));
+      expect(
+        reset.switchStyle(RoomStyle.forest).pieces(RoomSlot.house),
+        hasLength(2),
+      );
+      expect(
+        () => RoomLayout.fromJson({
+          'wall': {
+            'item': 'flower_wall',
+            'x': .5,
+            'y': .24,
+            'extra': [
+              {'item': 'brick_wall', 'x': .5, 'y': .24},
+            ],
+          },
+        }),
+        throwsFormatException,
+      );
+    },
+  );
+
+  testWidgets(
+    'add, move, switch and remove individual plush toys on a small phone',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      RoomLayout? saved;
+      final initial = const RoomLayout.initial().switchStyle(RoomStyle.sunlit);
+      Future<void> open(RoomLayout room) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: MyRoom(
+              key: ObjectKey(room),
+              playerName: 'アキ',
+              initial: room,
+              onSave: (value) async {
+                saved = RoomLayout.fromJson(value.toJson());
+                return true;
+              },
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> tap(String name) async {
+        final button = find.byKey(ValueKey(name));
+        await tester.ensureVisible(button);
+        await tester.pumpAndSettle();
+        await tester.tap(button);
+        await tester.pumpAndSettle();
+      }
+
+      await open(initial);
+      await tap('edit-room');
+      expect(find.byKey(const ValueKey('add-room-item')), findsNothing);
+      await tap('category-indoorFloor');
+      expect(find.text('追加'), findsNothing);
+      await tap('room-plush');
+      await tap('add-room-item');
+      expect(find.text('2 / 2'), findsOneWidget);
+      await tap('choose-bunny');
+      final copy = find.byKey(const ValueKey('room-plush-1'));
+      final original = find.byKey(const ValueKey('room-plush'));
+      final before = tester.getCenter(original);
+      await tester.drag(copy, const Offset(40, 35));
+      await tester.pumpAndSettle();
+      expect(tester.getCenter(original), before);
+      await tap('add-room-item');
+      expect(find.text('3 / 3'), findsOneWidget);
+      await tap('save-room');
+      final pieces = saved!.pieces(RoomSlot.plush);
+      expect(pieces.map((p) => p.item), ['teddy', 'bunny', 'bunny']);
+      expect(pieces[1].x, greaterThan(pieces[0].x));
+
+      await open(saved!);
+      await tap('room-plush');
+      await tester.tap(find.byTooltip('次の家具'));
+      await tester.pumpAndSettle();
+      expect(find.text('2 / 3'), findsOneWidget);
+      await tap('choose-none');
+      expect(find.text('2 / 2'), findsOneWidget);
+      await tap('save-room');
+      expect(saved!.pieces(RoomSlot.plush), [pieces.first, pieces.last]);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  test(
     'legacy progress opens a furnished room and later changes survive rollover',
     () {
       final today = DateTime(2026, 12, 26);

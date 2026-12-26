@@ -35,6 +35,7 @@ class _MyRoomState extends State<MyRoom> {
   late RoomLayout saved = widget.initial;
   late RoomLayout draft = saved;
   RoomSlot? selected;
+  int selectedIndex = 0;
   bool saving = false;
   final categories = {for (final slot in RoomSlot.values) slot: GlobalKey()};
 
@@ -47,9 +48,15 @@ class _MyRoomState extends State<MyRoom> {
     _select(draft.style.slots.first);
   }
 
-  void _select(RoomSlot slot) {
-    if (saving || selected == slot) return;
-    setState(() => selected = slot);
+  void _select(RoomSlot slot, [int index = 0]) {
+    if (saving || (selected == slot && selectedIndex == index)) return;
+    if (selected == null) ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    final sameCategory = selected == slot;
+    setState(() {
+      selected = slot;
+      selectedIndex = index;
+    });
+    if (sameCategory) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final tab = categories[slot]!.currentContext;
       if (tab == null) return;
@@ -58,6 +65,20 @@ class _MyRoomState extends State<MyRoom> {
         alignment: .5,
         duration: const Duration(milliseconds: 180),
       );
+    });
+  }
+
+  void _duplicate(RoomSlot slot) {
+    setState(() {
+      draft = draft.duplicate(slot, index: selectedIndex);
+      selectedIndex = draft.pieces(slot).length - 1;
+    });
+  }
+
+  void _choose(RoomSlot slot, String? item) {
+    setState(() {
+      draft = draft.choose(slot, item, index: selectedIndex);
+      if (selectedIndex >= draft.pieces(slot).length) selectedIndex--;
     });
   }
 
@@ -166,10 +187,19 @@ class _MyRoomState extends State<MyRoom> {
                     final scene = _RoomScene(
                       layout: draft,
                       selected: selected,
+                      selectedIndex: selectedIndex,
                       onSelect: _select,
-                      onMove: (slot, x, y) {
+                      onMove: (slot, index, delta) {
                         if (!saving) {
-                          setState(() => draft = draft.move(slot, x, y));
+                          final piece = draft.pieces(slot)[index];
+                          setState(
+                            () => draft = draft.move(
+                              slot,
+                              piece.x + delta.dx,
+                              piece.y + delta.dy,
+                              index: index,
+                            ),
+                          );
                         }
                       },
                     );
@@ -259,6 +289,8 @@ class _MyRoomState extends State<MyRoom> {
 
   Widget _editor(RoomSlot slot) {
     final items = slot.choices;
+    final pieces = draft.pieces(slot);
+    final current = pieces[selectedIndex].item;
     final choices = [
       ...items.keys,
       if (slot != RoomSlot.wall && slot != RoomSlot.indoorFloor) null,
@@ -289,7 +321,9 @@ class _MyRoomState extends State<MyRoom> {
                           color: wood,
                           fontWeight: FontWeight.bold,
                         ),
-                        onSelected: (_) => _select(category),
+                        onSelected: (_) {
+                          if (category != selected) _select(category);
+                        },
                       ),
                     ),
                 ],
@@ -312,10 +346,8 @@ class _MyRoomState extends State<MyRoom> {
                           child: _Choice(
                             item: item,
                             label: items[item] ?? 'はずす',
-                            active: draft[slot].item == item,
-                            onTap: () => setState(
-                              () => draft = draft.choose(slot, item),
-                            ),
+                            active: current == item,
+                            onTap: () => _choose(slot, item),
                           ),
                         ),
                     ],
@@ -325,14 +357,64 @@ class _MyRoomState extends State<MyRoom> {
             ),
             Row(
               children: [
-                Expanded(
-                  child: Text(
-                    slot.fixed ? '${slot.label}の柄を選んでね' : '家具をドラッグして移動',
-                    style: const TextStyle(fontSize: 12, color: wood),
+                if (pieces.length > 1)
+                  Expanded(
+                    child: Row(
+                      children: [
+                        IconButton(
+                          tooltip: '前の家具',
+                          icon: const Icon(Icons.chevron_left),
+                          onPressed: () => _select(
+                            slot,
+                            (selectedIndex - 1) % pieces.length,
+                          ),
+                        ),
+                        Flexible(
+                          child: FittedBox(
+                            child: Text(
+                              '${selectedIndex + 1} / ${pieces.length}',
+                              style: const TextStyle(
+                                color: wood,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: '次の家具',
+                          icon: const Icon(Icons.chevron_right),
+                          onPressed: () => _select(
+                            slot,
+                            (selectedIndex + 1) % pieces.length,
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                else
+                  Expanded(
+                    child: Text(
+                      slot.fixed ? '${slot.label}の柄を選んでね' : 'ドラッグで移動',
+                      style: const TextStyle(fontSize: 12, color: wood),
+                    ),
                   ),
-                ),
+                if (!slot.fixed)
+                  FilledButton.icon(
+                    key: const ValueKey('add-room-item'),
+                    onPressed: () => _duplicate(slot),
+                    icon: const Icon(Icons.add, size: 18),
+                    label: const Text('追加'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: wood,
+                      foregroundColor: _cream,
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                    ),
+                  ),
                 TextButton.icon(
-                  onPressed: () => setState(() => draft = draft.resetCurrent()),
+                  onPressed: () => setState(() {
+                    draft = draft.resetCurrent();
+                    selectedIndex = 0;
+                  }),
                   icon: const Icon(Icons.restart_alt, size: 18),
                   label: const Text('初期配置'),
                   style: TextButton.styleFrom(foregroundColor: wood),
@@ -500,43 +582,58 @@ class _Interior extends StatelessWidget {
   );
 }
 
+typedef _Placement = ({RoomSlot slot, int index, RoomPiece piece});
+
 class _RoomScene extends StatelessWidget {
   const _RoomScene({
     required this.layout,
     required this.selected,
+    required this.selectedIndex,
     required this.onSelect,
     required this.onMove,
   });
   final RoomLayout layout;
   final RoomSlot? selected;
-  final ValueChanged<RoomSlot> onSelect;
-  final void Function(RoomSlot, double, double) onMove;
+  final int selectedIndex;
+  final void Function(RoomSlot, int) onSelect;
+  final void Function(RoomSlot, int, Offset) onMove;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       final size = constraints.maxWidth;
       final floor = layout[RoomSlot.floor].item;
-      final slots = layout.style.slots
-          .where((s) => !s.fixed && layout[s].item != null)
-          .toList();
-      // Furniture bases lie in [0, 1]. Plush toys can also be placed in the forest.
-      double depth(RoomSlot slot) {
-        if (slot == RoomSlot.rug) return -1;
-        final piece = layout[slot];
-        if (RoomSlot.plush.items.containsKey(piece.item)) return 2;
-        return piece.y + slot.height / 2;
+      final placements = [
+        for (final slot in layout.style.slots)
+          if (!slot.fixed)
+            for (final (index, piece) in layout.pieces(slot).indexed)
+              if (piece.item != null) (slot: slot, index: index, piece: piece),
+      ];
+      // Promote the selected copy within its layer so a covered piece can be dragged.
+      double depth(_Placement p) {
+        final active = p.slot == selected && p.index == selectedIndex;
+        if (p.slot == RoomSlot.rug) return active ? -1 : -2;
+        if (RoomSlot.plush.items.containsKey(p.piece.item)) {
+          return active ? 4 : 3;
+        }
+        return active ? 2 : p.piece.y + p.slot.height / 2;
       }
 
-      slots.sort((a, b) {
+      placements.sort((a, b) {
         final order = depth(a).compareTo(depth(b));
-        return order == 0 ? a.index.compareTo(b.index) : order;
+        if (order != 0) return order;
+        final category = a.slot.index.compareTo(b.slot.index);
+        return category == 0 ? a.index.compareTo(b.index) : category;
       });
       return Stack(
         fit: StackFit.expand,
         children: [
           if (layout.style == RoomStyle.sunlit)
-            _Interior(layout: layout, selected: selected, onSelect: onSelect)
+            _Interior(
+              layout: layout,
+              selected: selected,
+              onSelect: (slot) => onSelect(slot, 0),
+            )
           else
             Image.asset(
               '$_assets/clearing.png',
@@ -568,38 +665,35 @@ class _RoomScene extends StatelessWidget {
                 ),
               ),
             ),
-          for (final slot in slots)
+          for (final (:slot, :index, :piece) in placements)
             Positioned(
-              key: ValueKey('room-${slot.name}'),
-              left: (layout[slot].x - slot.width / 2) * size,
-              top: (layout[slot].y - slot.height / 2) * size,
+              key: ValueKey(
+                index == 0 ? 'room-${slot.name}' : 'room-${slot.name}-$index',
+              ),
+              left: (piece.x - slot.width / 2) * size,
+              top: (piece.y - slot.height / 2) * size,
               width: slot.width * size,
               height: slot.height * size,
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
-                onTap: () => onSelect(slot),
-                onPanStart: selected == null ? null : (_) => onSelect(slot),
+                onTap: () => onSelect(slot, index),
+                onPanStart: selected == null
+                    ? null
+                    : (_) => onSelect(slot, index),
                 onPanUpdate: selected == null
                     ? null
-                    : (details) {
-                        final piece = layout[slot];
-                        onMove(
-                          slot,
-                          piece.x + details.delta.dx / size,
-                          piece.y + details.delta.dy / size,
-                        );
-                      },
+                    : (details) => onMove(slot, index, details.delta / size),
                 child: DecoratedBox(
                   position: DecorationPosition.foreground,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(12),
-                    border: selected == slot
+                    border: selected == slot && selectedIndex == index
                         ? Border.all(color: gold, width: 2)
                         : null,
                   ),
                   child: Image.asset(
-                    _asset(layout[slot].item!),
-                    semanticLabel: slot.choices[layout[slot].item],
+                    _asset(piece.item!),
+                    semanticLabel: slot.choices[piece.item],
                     fit: BoxFit.contain,
                     gaplessPlayback: true,
                   ),

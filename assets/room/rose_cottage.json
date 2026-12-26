@@ -1,0 +1,56 @@
+{
+  "92e04af1-0258-44fa-a2ad-649ea904b4c8.png": ["islands", {
+    "size": [1536, 1024],
+    "threshold": 30,
+    "seeds": {
+      "rose_bookcase": [238, 226],
+      "rose_sofa": [758, 232],
+      "hydrangea_table": [1294, 215],
+      "rose_armchair": [208, 633],
+      "lace_nightstand": [566, 645],
+      "ribbon_window": [932, 606],
+      "rose_blanket": [1321, 607],
+      "rose_tea_set": [291, 923],
+      "rose_piggy_bank": [796, 910],
+      "white_yarn_basket": [1220, 903]
+    }
+  }],
+  "ced6ae33-5d19-4f5b-8044-af1a819821ce.png": ["islands", {
+    "size": [1536, 1024],
+    "threshold": 30,
+    "outlines": {
+      "floral_bedding": [[790, 746], [964, 746], [964, 873], [961, 880],
+                         [961, 892], [943, 920], [943, 977], [790, 977]]
+    },
+    "seeds": {
+      "berry_pudding_large": [153, 190],
+      "berry_pudding_small": [400, 197],
+      "orange_jelly": [621, 194],
+      "vegetable_basket": [890, 175],
+      "insect_net": [1170, 148],
+      "fish_basket": [1391, 188],
+      "flower_tea_set": [137, 423],
+      "paw_cookies": [381, 422],
+      "pastel_yarn_basket": [606, 408],
+      "stacked_books": [808, 409],
+      "open_book": [1025, 421],
+      "nisa_notebook": [1258, 405],
+      "economics_book": [1431, 406],
+      "pink_piggy_bank": [108, 629],
+      "coins": [296, 646],
+      "coin_jar": [442, 617],
+      "paw_purse": [582, 638],
+      "savings_memo": [764, 625],
+      "meal_tray": [1066, 635],
+      "stew_pot": [1387, 621],
+      "flower_apron": [105, 865],
+      "straw_hat": [284, 812],
+      "lace_parasol": [497, 816],
+      "gingham_blanket": [699, 870],
+      "floral_bedding": [905, 804],
+      "pink_pet_bed": [1090, 873],
+      "hydrangea_pitcher": [1278, 838],
+      "grandma_portrait": [1442, 851]
+    }
+  }]
+}
