@@ -1,11 +1,11 @@
 enum RoomStyle {
   forest('夜の森'),
-  sunlit('ひだまり');
+  sunlit('無地');
 
   const RoomStyle(this.label);
   final String label;
 
-  Iterable<RoomSlot> get slots => RoomSlot.values.where((s) => s.style == this);
+  Iterable<RoomSlot> get slots => RoomSlot.values.where((s) => s.preset && s.style == this);
 }
 
 /// Positions and sizes are fractions of the square scene, independent of the
@@ -95,7 +95,10 @@ enum RoomSlot {
     'flower_pillow': 'お花',
     'bear_pillow': 'くまの顔',
     'pink_pillow': '桃色チェック',
-  }, style: RoomStyle.sunlit);
+  }, style: RoomStyle.sunlit),
+  food('食べ物・食器', .55, .72, .20, .18, {}, preset: false),
+  hobby('趣味・本', .60, .75, .20, .20, {}, preset: false),
+  fabric('布・衣類', .45, .75, .28, .24, {}, preset: false);
 
   const RoomSlot(
     this.label,
@@ -105,21 +108,128 @@ enum RoomSlot {
     this.height,
     this.items, {
     this.style = RoomStyle.forest,
+    this.preset = true,
   });
+  final bool preset;
   final RoomStyle style;
   bool get fixed => this == floor || this == indoorFloor || this == wall;
   final String label;
   final double x, y, width, height;
   final Map<String, String> items;
 
-  // Borrow compatible items while retaining the original asset folder and defaults.
-  Map<String, String> get choices => switch (this) {
-    RoomSlot.light => {...items, ...lamp.items},
-    RoomSlot.lamp => {...items, ...light.items},
-    RoomSlot.ornament => {...items, ...plush.items},
-    RoomSlot.plush => {...items, ...ornament.items},
-    _ => items,
+  // Legacy slots remain readable, but the editor uses one category per kind.
+  RoomSlot get category => switch (this) {
+    indoorFloor => floor,
+    indoorBed => bed,
+    sofa => seat,
+    lamp => light,
+    greenery => plants,
+    _ => this,
   };
+
+  static Iterable<RoomSlot> get shared =>
+      values.where((slot) => slot.category == slot);
+
+  Map<String, String> get roseItems => switch (category) {
+    RoomSlot.seat => {
+      'rose_sofa': 'バラのソファ',
+      'rose_armchair': 'バラの椅子',
+    },
+    RoomSlot.table => {
+      'hydrangea_table': 'あじさいのテーブル',
+      'lace_nightstand': 'レースのサイドテーブル',
+    },
+    RoomSlot.storage => {
+      'rose_bookcase': 'バラの本棚',
+    },
+    RoomSlot.window => {
+      'ribbon_window': 'リボンの窓',
+    },
+    RoomSlot.wallArt => {
+      'grandma_portrait': 'おばあちゃんの肖像画',
+    },
+    RoomSlot.bed => {
+      'pink_pet_bed': '桃色のペットベッド',
+    },
+    RoomSlot.fabric => {
+      'rose_blanket': 'バラの毛布',
+      'gingham_blanket': 'チェックの毛布',
+      'floral_bedding': '花柄の寝具',
+      'flower_apron': '花柄エプロン',
+      'straw_hat': '麦わら帽子',
+      'lace_parasol': 'レースの日傘',
+    },
+    RoomSlot.food => {
+      'berry_pudding_large': '大きなベリープリン',
+      'berry_pudding_small': '小さなベリープリン',
+      'orange_jelly': 'オレンジゼリー',
+      'vegetable_basket': '野菜かご',
+      'fish_basket': '魚かご',
+      'paw_cookies': '肉球クッキー',
+      'meal_tray': 'お食事トレー',
+      'stew_pot': 'シチュー鍋',
+      'rose_tea_set': 'バラのティーセット',
+      'flower_tea_set': '花のティーセット',
+      'hydrangea_pitcher': 'あじさいの水差し',
+    },
+    RoomSlot.hobby => {
+      'insect_net': '虫取り網',
+      'white_yarn_basket': '白い毛糸かご',
+      'pastel_yarn_basket': 'パステルの毛糸かご',
+      'stacked_books': '積んだ本',
+      'open_book': '開いた本',
+      'nisa_notebook': 'NISAノート',
+      'economics_book': '経済の本',
+      'savings_memo': '貯金メモ',
+    },
+    RoomSlot.ornament => {
+      'rose_piggy_bank': 'バラの貯金箱',
+      'pink_piggy_bank': '桃色の貯金箱',
+      'coins': 'コイン',
+      'coin_jar': 'コインのびん',
+      'paw_purse': '肉球のお財布',
+    },
+    _ => const {},
+  };
+
+  Map<String, String> get choices => {
+    for (final slot in values)
+      if (slot.category == category) ...slot.items,
+    // Keep the previously shared toys and ornaments selectable.
+    if (category == ornament) ...plush.items,
+    if (category == plush) ...ornament.items,
+    ...roseItems,
+  };
+
+  static String assetFolder(String item) {
+    for (final slot in shared) {
+      if (slot.roseItems.containsKey(item)) return 'rose_cottage';
+    }
+    for (final slot in values) {
+      if (slot.items.containsKey(item)) {
+        return slot.style == RoomStyle.sunlit ? 'sunlit' : 'night_forest';
+      }
+    }
+    throw ArgumentError.value(item, 'item', 'Unknown room asset');
+  }
+
+  // The original item's dimensions, not the category currently displaying it.
+  ({double width, double height}) sizeFor(String? item) {
+    if (item != null) {
+      for (final slot in values) {
+        if (slot.items.containsKey(item)) {
+          return (width: slot.width, height: slot.height);
+        }
+      }
+      if (roseItems.containsKey(item)) {
+        if (item == 'rose_sofa' || item == 'rose_armchair') {
+          return (width: sofa.width, height: sofa.height);
+        }
+        return (width: width, height: height);
+      }
+    }
+    return (width: category.width, height: category.height);
+  }
 }
 
 typedef RoomPiece = ({String? item, double x, double y});
@@ -136,20 +246,41 @@ class RoomLayout {
   RoomLayout switchStyle(RoomStyle next) =>
       style == next ? this : RoomLayout._(next, _changes);
 
-  RoomLayout resetCurrent() => RoomLayout._(style, {
-    for (final entry in _changes.entries)
-      if (entry.key.style != style) entry.key: entry.value,
-  });
+  // Changing the background never changes the furnishings. A preset is an
+  // explicit reset of the entire shared scene.
+  RoomLayout resetCurrent() => RoomLayout.preset(style);
+
+  factory RoomLayout.preset(RoomStyle style) {
+    var layout = const RoomLayout.initial().switchStyle(style);
+    for (final slot in RoomSlot.shared) {
+      final sources = style.slots.where((s) => s.category == slot);
+      final source = sources.isEmpty ? slot : sources.single;
+      layout = layout._replace(slot, [(
+        item: sources.isEmpty ? null : source.items.keys.first,
+        x: slot.fixed ? slot.x : source.x,
+        y: slot.fixed ? slot.y : source.y,
+      )]);
+    }
+    return layout;
+  }
 
   // A single empty entry remembers the last position when a category is empty.
   // Index zero also represents the original single-item save format.
-  List<RoomPiece> pieces(RoomSlot slot) =>
-      _changes[slot] ??
-      List.unmodifiable([(item: slot.items.keys.first, x: slot.x, y: slot.y)]);
+  List<RoomPiece> pieces(RoomSlot slot) {
+    slot = slot.category;
+    return _changes[slot] ?? List.unmodifiable([(
+      item: slot.preset && slot.style == RoomStyle.forest
+          ? slot.items.keys.first
+          : null,
+      x: slot.x,
+      y: slot.y,
+    )]);
+  }
 
   RoomPiece operator [](RoomSlot slot) => pieces(slot).first;
 
   RoomLayout choose(RoomSlot slot, String? item, {int index = 0}) {
+    slot = slot.category;
     if (item != null && !slot.choices.containsKey(item)) {
       throw ArgumentError.value(item, slot.name);
     }
@@ -160,19 +291,24 @@ class RoomLayout {
     if (item == null && updated.length > 1) {
       updated.removeAt(index);
     } else {
-      updated[index] = (item: item, x: current.x, y: current.y);
+      updated[index] = slot.fixed
+          ? (item: item, x: slot.x, y: slot.y)
+          : _position(slot, item, current.x, current.y);
     }
     return _replace(slot, updated);
   }
 
-  static RoomPiece _position(RoomSlot slot, String? item, double x, double y) =>
-      (
-        item: item,
-        x: x.clamp(slot.width / 2, 1 - slot.width / 2),
-        y: y.clamp(slot.height / 2, 1 - slot.height / 2),
-      );
+  static RoomPiece _position(RoomSlot slot, String? item, double x, double y) {
+    final size = slot.sizeFor(item);
+    return (
+      item: item,
+      x: x.clamp(size.width / 2, 1 - size.width / 2),
+      y: y.clamp(size.height / 2, 1 - size.height / 2),
+    );
+  }
 
   RoomLayout move(RoomSlot slot, double x, double y, {int index = 0}) {
+    slot = slot.category;
     if (slot.fixed) return this;
     final current = pieces(slot);
     final moved = _position(slot, current[index].item, x, y);
@@ -181,14 +317,16 @@ class RoomLayout {
   }
 
   RoomLayout duplicate(RoomSlot slot, {int index = 0}) {
+    slot = slot.category;
     if (slot.fixed) return this;
     final current = pieces(slot);
     final source = current[index];
-    if (source.item == null) return choose(slot, slot.items.keys.first);
+    if (source.item == null) return choose(slot, slot.choices.keys.first, index: index);
     // Prefer an adjacent spot. For large furniture, try the other side or
     // above/below before falling back to a partially overlapping position.
-    final dx = slot.width;
-    final dy = slot.height;
+    final size = slot.sizeFor(source.item);
+    final dx = size.width;
+    final dy = size.height;
     var next = source;
     var best = -1.0;
     for (final (x, y) in [
@@ -224,6 +362,7 @@ class RoomLayout {
   }
 
   RoomLayout _replace(RoomSlot slot, List<RoomPiece> pieces) {
+    slot = slot.category;
     final changes = {..._changes, slot: List<RoomPiece>.unmodifiable(pieces)};
     if (pieces.length == 1 &&
         pieces.first == const RoomLayout.initial()[slot]) {
@@ -239,6 +378,7 @@ class RoomLayout {
   };
 
   Map<String, Object> toJson() => {
+    'version': 2,
     if (style != RoomStyle.forest) 'style': style.name,
     for (final entry in _changes.entries)
       entry.key.name: {
@@ -250,12 +390,24 @@ class RoomLayout {
 
   factory RoomLayout.fromJson(Object? data) {
     if (data is! Map) throw const FormatException('Invalid room layout');
-    var layout = const RoomLayout.initial();
-    if (data['style'] == RoomStyle.sunlit.name) {
-      layout = layout.switchStyle(RoomStyle.sunlit);
+    final version = data['version'];
+    if (version != null && version != 2) {
+      throw FormatException('Unknown room layout version: $version');
     }
+    final style = switch (data['style']) {
+      null || 'forest' => RoomStyle.forest,
+      'sunlit' => RoomStyle.sunlit,
+      _ => throw FormatException('Unknown room background: ${data['style']}'),
+    };
+    final legacy = version == null;
+    var layout = legacy
+        ? RoomLayout.preset(style)
+        : const RoomLayout.initial().switchStyle(style);
     for (final slot in RoomSlot.values) {
       if (!data.containsKey(slot.name)) continue;
+      if (!legacy && slot.category != slot) {
+        throw FormatException('Legacy category in version 2: ${slot.name}');
+      }
       final first = data[slot.name];
       if (first is! Map) {
         throw FormatException('Invalid placement: ${slot.name}');
@@ -276,22 +428,50 @@ class RoomLayout {
         if (item == null && extra.isNotEmpty) {
           throw FormatException('Empty placement: ${slot.name}');
         }
-        if (item != null && item is! String) {
-          throw FormatException('Invalid item: ${slot.name}');
+        if (item != null &&
+            (item is! String || !slot.choices.containsKey(item))) {
+          throw FormatException('Invalid item: ${slot.name}: $item');
         }
-        if (item != null && !slot.choices.containsKey(item)) continue;
+        final target = slot.category;
         pieces.add(
           slot.fixed
-              ? (item: item as String?, x: slot.x, y: slot.y)
+              ? (item: item as String?, x: target.x, y: target.y)
               : _position(
-                  slot,
+                  target,
                   item as String?,
                   (value['x'] as num).toDouble(),
                   (value['y'] as num).toDouble(),
                 ),
         );
       }
-      if (pieces.isNotEmpty) layout = layout._replace(slot, pieces);
+      if (!legacy || slot.style == style) {
+        layout = layout._replace(slot.category, pieces);
+      }
+    }
+    // The last active legacy room becomes the shared room. Explicitly placed
+    // furniture in the inactive room is retained too, without importing its
+    // untouched defaults or overriding the active wallpaper and floor.
+    if (legacy) {
+      for (final slot in RoomSlot.values) {
+        if (slot.style == style || slot.fixed || !data.containsKey(slot.name)) {
+          continue;
+        }
+        final first = data[slot.name] as Map;
+        final extra = first['extra'] as List? ?? const [];
+        final target = slot.category;
+        final imported = [
+          for (final value in [first, ...extra])
+            if (value['item'] != null)
+              _position(target, value['item'] as String,
+                  (value['x'] as num).toDouble(), (value['y'] as num).toDouble()),
+        ];
+        if (imported.isNotEmpty) {
+          layout = layout._replace(target, [
+            ...layout.pieces(target).where((p) => p.item != null),
+            ...imported,
+          ]);
+        }
+      }
     }
     return layout;
   }

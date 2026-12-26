@@ -6,12 +6,7 @@ import 'home_skin.dart';
 import 'room_layout.dart';
 
 const _assets = 'assets/room/night_forest';
-final _indoorItems = RoomStyle.sunlit.slots
-    .expand((slot) => slot.items.keys)
-    .toSet();
-String _asset(String id) => _indoorItems.contains(id)
-    ? 'assets/room/sunlit/$id.png'
-    : '$_assets/$id.png';
+String _asset(String id) => 'assets/room/${RoomSlot.assetFolder(id)}/$id.png';
 const _night = Color(0xff0a273a);
 const _cream = Color(0xfffff3d2);
 
@@ -41,11 +36,7 @@ class _MyRoomState extends State<MyRoom> {
 
   void _switchStyle(RoomStyle style) {
     if (saving || style == draft.style) return;
-    setState(() {
-      draft = draft.switchStyle(style);
-      selected = null;
-    });
-    _select(draft.style.slots.first);
+    setState(() => draft = draft.switchStyle(style));
   }
 
   void _select(RoomSlot slot, [int index = 0]) {
@@ -135,7 +126,7 @@ class _MyRoomState extends State<MyRoom> {
                     for (final style in RoomStyle.values)
                       ButtonSegment(
                         value: style,
-                        label: FittedBox(child: Text(style.label)),
+                        label: FittedBox(child: Text('背景：${style.label}')),
                       ),
                   ],
                   showSelectedIcon: false,
@@ -216,7 +207,7 @@ class _MyRoomState extends State<MyRoom> {
                                 vertical: 13,
                               ),
                             ),
-                            onPressed: () => _select(draft.style.slots.first),
+                            onPressed: () => _select(RoomSlot.shared.first),
                             icon: const Icon(Icons.chair_rounded),
                             label: const Text(
                               'もようがえ',
@@ -293,7 +284,7 @@ class _MyRoomState extends State<MyRoom> {
     final current = pieces[selectedIndex].item;
     final choices = [
       ...items.keys,
-      if (slot != RoomSlot.wall && slot != RoomSlot.indoorFloor) null,
+      null,
     ];
     return DecoratedBox(
       decoration: parchment(),
@@ -306,7 +297,7 @@ class _MyRoomState extends State<MyRoom> {
               scrollDirection: Axis.horizontal,
               child: Row(
                 children: [
-                  for (final category in draft.style.slots)
+                  for (final category in RoomSlot.shared)
                     Padding(
                       key: categories[category],
                       padding: const EdgeInsets.symmetric(horizontal: 2),
@@ -482,103 +473,47 @@ class _Choice extends StatelessWidget {
   );
 }
 
-class _Interior extends StatelessWidget {
-  const _Interior({
-    required this.layout,
-    required this.selected,
-    required this.onSelect,
+class _Surface extends StatelessWidget {
+  const _Surface({
+    required this.slot,
+    required this.item,
+    required this.active,
+    required this.onTap,
   });
-  final RoomLayout layout;
-  final RoomSlot? selected;
-  final ValueChanged<RoomSlot> onSelect;
-
-  Widget _surface(RoomSlot slot) {
-    final item = layout[slot].item;
-    final wall = slot == RoomSlot.wall;
-    return Expanded(
-      flex: wall ? 48 : 52,
-      child: GestureDetector(
-        key: ValueKey('room-${slot.name}'),
-        onTap: () => onSelect(slot),
-        child: Container(
-          color: wall ? const Color(0xffffebcd) : const Color(0xffdfa970),
-          foregroundDecoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: wall
-                  ? const [
-                      Color(0x44fff8dc),
-                      Color(0x08fff8dc),
-                      Color(0x42774a2b),
-                    ]
-                  : const [
-                      Color(0x84744725),
-                      Color(0x14ffdfac),
-                      Color(0x20734522),
-                    ],
-              stops: wall ? const [0, .72, 1] : const [0, .25, 1],
-            ),
-            border: selected == slot ? Border.all(color: gold, width: 3) : null,
-          ),
-          child: Semantics(
-            label: slot.items[item] ?? slot.label,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Mirror adjoining swatches so their edges line up.
-                if (item != null)
-                  for (final flipped in [false, true])
-                    Expanded(
-                      child: Transform.flip(
-                        flipX: flipped,
-                        child: Image.asset(
-                          _asset(item),
-                          fit: BoxFit.fill,
-                          gaplessPlayback: true,
-                          excludeFromSemantics: true,
-                        ),
-                      ),
-                    ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  final RoomSlot slot;
+  final String item;
+  final bool active;
+  final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Stack(
-    children: [
-      Column(
-        children: [_surface(RoomSlot.wall), _surface(RoomSlot.indoorFloor)],
+  Widget build(BuildContext context) => GestureDetector(
+    key: ValueKey('room-${slot.name}'),
+    onTap: onTap,
+    child: Container(
+      foregroundDecoration: BoxDecoration(
+        border: active ? Border.all(color: gold, width: 3) : null,
       ),
-      const Positioned.fill(
-        child: IgnorePointer(
-          child: Align(
-            alignment: Alignment(0, -.04),
-            child: FractionallySizedBox(
-              heightFactor: .026,
-              widthFactor: 1,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Color(0xffac6937),
-                      Color(0xffffdaa4),
-                      Color(0xffa66234),
-                    ],
+      child: Semantics(
+        label: slot.choices[item],
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final flipped in [false, true])
+              Expanded(
+                child: Transform.flip(
+                  flipX: flipped,
+                  child: Image.asset(
+                    _asset(item),
+                    fit: BoxFit.fill,
+                    gaplessPlayback: true,
+                    excludeFromSemantics: true,
                   ),
                 ),
               ),
-            ),
-          ),
+          ],
         ),
       ),
-    ],
+    ),
   );
 }
 
@@ -603,8 +538,10 @@ class _RoomScene extends StatelessWidget {
     builder: (context, constraints) {
       final size = constraints.maxWidth;
       final floor = layout[RoomSlot.floor].item;
+      final wall = layout[RoomSlot.wall].item;
+      final naturalFloor = RoomSlot.floor.items.containsKey(floor);
       final placements = [
-        for (final slot in layout.style.slots)
+        for (final slot in RoomSlot.shared)
           if (!slot.fixed)
             for (final (index, piece) in layout.pieces(slot).indexed)
               if (piece.item != null) (slot: slot, index: index, piece: piece),
@@ -616,7 +553,7 @@ class _RoomScene extends StatelessWidget {
         if (RoomSlot.plush.items.containsKey(p.piece.item)) {
           return active ? 4 : 3;
         }
-        return active ? 2 : p.piece.y + p.slot.height / 2;
+        return active ? 2 : p.piece.y + p.slot.sizeFor(p.piece.item).height / 2;
       }
 
       placements.sort((a, b) {
@@ -628,52 +565,67 @@ class _RoomScene extends StatelessWidget {
       return Stack(
         fit: StackFit.expand,
         children: [
-          if (layout.style == RoomStyle.sunlit)
-            _Interior(
-              layout: layout,
-              selected: selected,
-              onSelect: (slot) => onSelect(slot, 0),
-            )
-          else
+          if (layout.style == RoomStyle.forest)
             Image.asset(
               '$_assets/clearing.png',
               fit: BoxFit.cover,
               excludeFromSemantics: true,
-            ),
-          if (layout.style == RoomStyle.forest && floor != null)
+            )
+          else
+            const ColoredBox(color: Color(0xffffebcd)),
+          if (wall != null)
             Positioned.fill(
-              top: size * .44,
-              child: ShaderMask(
-                blendMode: BlendMode.dstIn,
-                // Fade the rectangular swatch into the clearing on all sides.
-                shaderCallback: (rect) => ui.Gradient.radial(
-                  Offset.zero,
-                  1,
-                  const [Colors.white, Color(0xddffffff), Colors.transparent],
-                  const [0, .58, 1],
-                  TileMode.clamp,
-                  (Matrix4.translationValues(rect.center.dx, rect.center.dy, 0)
-                        ..scaleByDouble(rect.width / 2, rect.height / 2, 1, 1))
-                      .storage,
-                ),
-                child: Image.asset(
-                  '$_assets/$floor.png',
-                  key: const ValueKey('room-floor'),
-                  fit: BoxFit.fill,
-                  gaplessPlayback: true,
-                  semanticLabel: RoomSlot.floor.items[floor],
-                ),
+              bottom: size * .52,
+              child: _Surface(
+                slot: RoomSlot.wall,
+                item: wall,
+                active: selected == RoomSlot.wall,
+                onTap: () => onSelect(RoomSlot.wall, 0),
               ),
+            ),
+          if (floor != null)
+            Positioned.fill(
+              top: size * (naturalFloor && wall == null ? .44 : .48),
+              child: naturalFloor && wall == null
+                  ? ShaderMask(
+                      blendMode: BlendMode.dstIn,
+                      shaderCallback: (rect) => ui.Gradient.radial(
+                        Offset.zero,
+                        1,
+                        const [Colors.white, Color(0xddffffff), Colors.transparent],
+                        const [0, .58, 1],
+                        TileMode.clamp,
+                        (Matrix4.translationValues(rect.center.dx, rect.center.dy, 0)
+                              ..scaleByDouble(rect.width / 2, rect.height / 2, 1, 1))
+                            .storage,
+                      ),
+                      child: GestureDetector(
+                        onTap: () => onSelect(RoomSlot.floor, 0),
+                        child: Image.asset(
+                          _asset(floor),
+                          key: const ValueKey('room-floor'),
+                          fit: BoxFit.fill,
+                          gaplessPlayback: true,
+                          semanticLabel: RoomSlot.floor.choices[floor],
+                        ),
+                      ),
+                    )
+                  : _Surface(
+                      slot: RoomSlot.floor,
+                      item: floor,
+                      active: selected == RoomSlot.floor,
+                      onTap: () => onSelect(RoomSlot.floor, 0),
+                    ),
             ),
           for (final (:slot, :index, :piece) in placements)
             Positioned(
               key: ValueKey(
                 index == 0 ? 'room-${slot.name}' : 'room-${slot.name}-$index',
               ),
-              left: (piece.x - slot.width / 2) * size,
-              top: (piece.y - slot.height / 2) * size,
-              width: slot.width * size,
-              height: slot.height * size,
+              left: (piece.x - slot.sizeFor(piece.item).width / 2) * size,
+              top: (piece.y - slot.sizeFor(piece.item).height / 2) * size,
+              width: slot.sizeFor(piece.item).width * size,
+              height: slot.sizeFor(piece.item).height * size,
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: () => onSelect(slot, index),

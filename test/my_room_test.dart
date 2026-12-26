@@ -8,51 +8,39 @@ import 'package:future_lift/room_layout.dart';
 import 'progress_test.dart' show MemoryStore;
 
 void main() {
-  test(
-    'all movable categories support independent copies and only one surface',
-    () {
-      var layout = const RoomLayout.initial();
-      for (final slot in RoomSlot.values) {
-        layout = layout.switchStyle(slot.style);
-        final original = layout[slot];
-        layout = layout.duplicate(slot);
-        if (slot.fixed) {
-          expect(layout.pieces(slot), [original]);
-          continue;
-        }
-        expect(layout.pieces(slot), hasLength(2));
-        expect(layout.pieces(slot)[1].item, original.item);
-        expect(layout.pieces(slot)[1], isNot(original));
-        layout = layout.move(slot, -1, 2, index: 1);
-        expect(layout[slot], original);
-        expect(layout.pieces(slot)[1].x, slot.width / 2);
-        expect(layout.pieces(slot)[1].y, 1 - slot.height / 2);
+  test('all shared categories allow independent copies except surfaces', () {
+    var layout = const RoomLayout.initial();
+    for (final slot in RoomSlot.shared) {
+      layout = layout.choose(slot, slot.choices.keys.first);
+      final original = layout[slot];
+      layout = layout.duplicate(slot);
+      if (slot.fixed) {
+        expect(layout.pieces(slot), [original]);
+        continue;
       }
-      final restored = Progress.decode(
-        Progress.empty(DateTime(2026, 12, 26)).withRoom(layout).encode(),
-      ).room;
-      expect(restored.toJson(), layout.toJson());
-      final reset = restored.resetCurrent();
-      expect(reset.pieces(RoomSlot.plush), hasLength(1));
-      expect(
-        reset.switchStyle(RoomStyle.forest).pieces(RoomSlot.house),
-        hasLength(2),
-      );
-      expect(
-        () => RoomLayout.fromJson({
-          'wall': {
-            'item': 'flower_wall',
-            'x': .5,
-            'y': .24,
-            'extra': [
-              {'item': 'brick_wall', 'x': .5, 'y': .24},
-            ],
-          },
-        }),
-        throwsFormatException,
-      );
-    },
-  );
+      expect(layout.pieces(slot), hasLength(2));
+      final size = slot.sizeFor(original.item);
+      layout = layout.move(slot, -1, 2, index: 1);
+      expect(layout[slot], original);
+      expect(layout.pieces(slot)[1].x, size.width / 2);
+      expect(layout.pieces(slot)[1].y, 1 - size.height / 2);
+    }
+    final restored = Progress.decode(
+      Progress.empty(DateTime(2026, 12, 26)).withRoom(layout).encode(),
+    ).room;
+    expect(restored.toJson(), layout.toJson());
+    expect(restored.resetCurrent().toJson(), const RoomLayout.initial().toJson());
+    expect(
+      () => RoomLayout.fromJson({
+        'version': 2,
+        'wall': {
+          'item': 'flower_wall', 'x': .5, 'y': .24,
+          'extra': [{'item': 'brick_wall', 'x': .5, 'y': .24}],
+        },
+      }),
+      throwsFormatException,
+    );
+  });
 
   testWidgets(
     'add, move, switch and remove individual plush toys on a small phone',
@@ -61,7 +49,7 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       RoomLayout? saved;
-      final initial = const RoomLayout.initial().switchStyle(RoomStyle.sunlit);
+      final initial = RoomLayout.preset(RoomStyle.sunlit);
       Future<void> open(RoomLayout room) async {
         await tester.pumpWidget(
           MaterialApp(
@@ -89,8 +77,8 @@ void main() {
 
       await open(initial);
       await tap('edit-room');
+      await tap('category-floor');
       expect(find.byKey(const ValueKey('add-room-item')), findsNothing);
-      await tap('category-indoorFloor');
       expect(find.text('追加'), findsNothing);
       await tap('room-plush');
       await tap('add-room-item');
@@ -167,49 +155,51 @@ void main() {
     },
   );
 
-  testWidgets('both room collections and the night clearing are bundled', (
-    tester,
-  ) async {
-    final assets = (await AssetManifest.loadFromAssetBundle(rootBundle))
-        .listAssets();
-    for (final style in RoomStyle.values) {
-      final items = style.slots.expand((slot) => slot.items.keys).toSet();
-      final inside = style == RoomStyle.sunlit;
-      expect(items, hasLength(inside ? 27 : 21));
-      final folder = inside ? 'sunlit' : 'night_forest';
-      for (final item in [...items, if (!inside) 'clearing']) {
-        expect(assets, contains('assets/room/$folder/$item.png'));
-      }
+  testWidgets('every shared furniture and surface asset is bundled', (tester) async {
+    final assets = (await AssetManifest.loadFromAssetBundle(rootBundle)).listAssets();
+    final items = RoomSlot.shared.expand((slot) => slot.choices.keys).toSet();
+    expect(items, hasLength(86));
+    for (final item in items) {
+      expect(assets, contains('assets/room/${RoomSlot.assetFolder(item)}/$item.png'));
     }
+    expect(assets, contains('assets/room/night_forest/clearing.png'));
   });
 
-  test(
-    'room switching and reset preserve the other style and legacy placements',
-    () {
-      final forest = const RoomLayout.initial()
-          .choose(RoomSlot.house, 'rock_house')
-          .choose(RoomSlot.light, 'cream_lamp');
-      final indoor = forest
-          .switchStyle(RoomStyle.sunlit)
-          .choose(RoomSlot.wall, 'leaf_wall')
-          .choose(RoomSlot.lamp, 'star_jar')
-          .move(RoomSlot.sofa, .47, .54);
-      final restored = RoomLayout.fromJson(indoor.toJson());
-      expect(restored.style, RoomStyle.sunlit);
-      expect(restored[RoomSlot.sofa].x, .47);
-      expect(restored[RoomSlot.lamp].item, 'star_jar');
-      expect(
-        restored.resetCurrent().switchStyle(RoomStyle.forest).toJson(),
-        forest.toJson(),
-      );
-      expect(
-        RoomLayout.fromJson({
-          'house': {'item': 'rock_house', 'x': .5, 'y': .4},
-        }).style,
-        RoomStyle.forest,
-      );
-    },
-  );
+  test('background, wall, floor and furniture are independent', () {
+    final room = const RoomLayout.initial()
+        .choose(RoomSlot.wall, 'flower_wall')
+        .choose(RoomSlot.floor, 'pine_floor')
+        .choose(RoomSlot.seat, 'rose_sofa')
+        .choose(RoomSlot.light, 'cream_lamp')
+        .move(RoomSlot.seat, .47, .54);
+    final switched = room.switchStyle(RoomStyle.sunlit);
+    for (final slot in RoomSlot.shared) {
+      expect(switched.pieces(slot), room.pieces(slot));
+    }
+    final restored = RoomLayout.fromJson(switched.toJson());
+    expect(restored.toJson(), switched.toJson());
+    expect(restored[RoomSlot.seat].item, 'rose_sofa');
+    expect(restored.choose(RoomSlot.wall, null)[RoomSlot.floor].item, 'pine_floor');
+    expect(restored.resetCurrent()[RoomSlot.seat].item, 'bear_sofa');
+  });
+
+  test('legacy active room and explicit inactive furniture survive migration', () {
+    final room = RoomLayout.fromJson({
+      'style': 'sunlit',
+      'wall': {'item': 'leaf_wall', 'x': .5, 'y': .24},
+      'indoorFloor': {'item': 'tatami', 'x': .5, 'y': .74},
+      'sofa': {'item': 'gingham_chair', 'x': .47, 'y': .54},
+      'house': {'item': 'rock_house', 'x': .5, 'y': .4},
+      'light': {'item': 'star_jar', 'x': .8, 'y': .6},
+    });
+    expect(room.style, RoomStyle.sunlit);
+    expect(room[RoomSlot.wall].item, 'leaf_wall');
+    expect(room[RoomSlot.floor].item, 'tatami');
+    expect(room[RoomSlot.seat].item, 'gingham_chair');
+    expect(room[RoomSlot.house].item, 'rock_house');
+    expect(room.pieces(RoomSlot.light).map((p) => p.item), ['cream_lamp', 'star_jar']);
+    expect(RoomLayout.fromJson(room.toJson()).toJson(), room.toJson());
+  });
 
   testWidgets('plush toys stay above overlapping furniture in both rooms', (
     tester,
@@ -217,11 +207,10 @@ void main() {
     for (final style in RoomStyle.values) {
       final indoor = style == RoomStyle.sunlit;
       final slot = indoor ? RoomSlot.plush : RoomSlot.ornament;
-      final furniture = indoor ? RoomSlot.sofa : RoomSlot.house;
+      final furniture = indoor ? RoomSlot.seat : RoomSlot.house;
       for (final toy in RoomSlot.plush.items.keys) {
         // The normal depth sort would put the taller furniture in front.
-        final layout = const RoomLayout.initial()
-            .switchStyle(style)
+        final layout = RoomLayout.preset(style)
             .choose(slot, toy)
             .move(slot, furniture.x, furniture.y);
         await tester.pumpWidget(
@@ -275,22 +264,22 @@ void main() {
 
       Finder key(String name) => find.byKey(ValueKey(name));
       await tap(key('edit-room'));
-      await tap(find.text('ひだまり'));
-      expect(key('room-sofa'), findsOneWidget);
-      expect(key('room-house'), findsNothing);
-      await tap(key('choose-brick_wall'));
-      await tap(key('category-indoorFloor'));
-      await tap(key('choose-tatami'));
-      await tap(key('category-sofa'));
-      await tap(key('choose-gingham_chair'));
-      await tap(find.text('夜の森'));
+      await tap(find.text('背景：無地'));
       expect(key('room-house'), findsOneWidget);
-      await tap(find.text('ひだまり'));
+      await tap(key('category-wall'));
+      await tap(key('choose-brick_wall'));
+      await tap(key('category-floor'));
+      await tap(key('choose-tatami'));
+      await tap(key('category-seat'));
+      await tap(key('choose-rose_sofa'));
+      await tap(find.text('背景：夜の森'));
+      expect(key('room-house'), findsOneWidget);
+      expect(key('room-seat'), findsOneWidget);
       await tap(key('save-room'));
-      expect(saved!.style, RoomStyle.sunlit);
+      expect(saved!.style, RoomStyle.forest);
       expect(saved![RoomSlot.wall].item, 'brick_wall');
-      expect(saved![RoomSlot.indoorFloor].item, 'tatami');
-      expect(saved![RoomSlot.sofa].item, 'gingham_chair');
+      expect(saved![RoomSlot.floor].item, 'tatami');
+      expect(saved![RoomSlot.seat].item, 'rose_sofa');
       expect(tester.takeException(), isNull);
     },
   );
