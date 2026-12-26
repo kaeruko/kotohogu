@@ -120,6 +120,8 @@ flutter:
     - assets/gacya/resident_nameplate.png
     - assets/gacya/summon_glow.png
     - assets/kotohogu/
+    - assets/room/night_forest/
+    - assets/room/sunlit/
     - assets/kotohogu/parts/
     - assets/quests/
     - assets/characters/013_kotohogisu/

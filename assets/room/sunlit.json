@@ -1,0 +1,24 @@
+{
+  "be742e0e-9cba-4d8b-8827-544090096a3d.png": ["islands", {
+    "size": [1536, 1024],
+    "threshold": 36,
+    "seeds": {
+      "bear_sofa": [244, 188], "tea_table": [617, 168],
+      "gingham_chair": [849, 178], "ivy_bookcase": [1068, 158],
+      "cream_lamp": [1253, 165], "monstera": [1416, 168],
+      "flower_bed": [251, 500], "flower_chest": [600, 459],
+      "curtain_window": [863, 444], "meadow_picture": [1112, 436],
+      "bear_shelf": [1368, 462],
+      "paw_rug": [141, 724], "leaf_rug": [377, 716],
+      "pink_pillow": [592, 707], "flower_pillow": [757, 710],
+      "bear_pillow": [923, 706], "teddy": [1099, 687],
+      "bunny": [1261, 686], "penguin": [1413, 696],
+      "flower_wall": [113, 902], "panel_wall": [304, 902],
+      "brick_wall": [489, 903], "leaf_wall": [677, 903],
+      "pine_floor": [865, 903], "herringbone_floor": [1050, 903],
+      "stone_floor": [1235, 904], "tatami": [1422, 903]
+    },
+    "swatches": ["flower_wall", "panel_wall", "brick_wall", "leaf_wall",
+                 "pine_floor", "herringbone_floor", "stone_floor", "tatami"]
+  }]
+}

@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:future_lift/celebration.dart';
 import 'package:future_lift/clap_characters.dart';
 import 'package:future_lift/main.dart';
+import 'package:future_lift/room_layout.dart';
 import 'package:future_lift/gacha_hud.dart';
 import 'package:future_lift/home_skin.dart';
 import 'package:future_lift/missions_screen.dart';
@@ -160,6 +161,55 @@ void main() {
     await tester.pumpAndSettle();
     return controller;
   }
+
+  testWidgets('home room edits persist and menu opens the same room', (tester) async {
+    tester.view.physicalSize = const Size(360, 740);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final store = MemoryStore();
+    final controller = await launch(tester, store);
+    Future<void> tap(String key) async {
+      final target = find.byKey(ValueKey(key));
+      await tester.ensureVisible(target);
+      await tester.pumpAndSettle();
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+
+    await tap('open-room');
+    await tap('edit-room');
+    await tap('choose-rock_house');
+    await tap('category-floor');
+    await tap('choose-stone_path');
+    await tap('category-bed');
+    await tap('choose-log_bed');
+    final bed = find.byKey(const ValueKey('room-bed'));
+    await tester.drag(bed, const Offset(60, 0));
+    await tester.pumpAndSettle();
+    await tap('category-light');
+    await tap('choose-none');
+    await tap('save-room');
+    final room = (await store.load())!.room;
+    expect(room[RoomSlot.house].item, 'rock_house');
+    expect(room[RoomSlot.floor].item, 'stone_path');
+    expect(room[RoomSlot.bed].item, 'log_bed');
+    expect(room[RoomSlot.bed].x, greaterThan(RoomSlot.bed.x));
+    expect(room[RoomSlot.light].item, isNull);
+    expect(controller.progress!.room.toJson(), room.toJson());
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tap('footer-menu');
+    await tap('menu-room');
+    expect(find.bySemanticsLabel('岩の家'), findsOneWidget);
+    expect(find.byKey(const ValueKey('room-light')), findsNothing);
+    await tap('edit-room');
+    await tap('choose-tree_house');
+    await tester.tap(find.byTooltip('キャンセル'));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('岩の家'), findsOneWidget);
+    expect((await store.load())!.room.toJson(), room.toJson());
+    await tester.pumpWidget(const SizedBox());
+  });
 
   testWidgets('home wallpaper follows the town night schedule while open',
       (tester) async {

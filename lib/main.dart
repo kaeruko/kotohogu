@@ -20,6 +20,7 @@ import 'progress.dart';
 import 'town_transfer.dart';
 import 'home_skin.dart';
 import 'game_home.dart';
+import 'my_room.dart';
 import 'missions_screen.dart';
 import 'history_screen.dart';
 import 'debug_menu_screen.dart';
@@ -258,6 +259,18 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
     _townScrollController.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
+  }
+
+  void _openRoom() {
+    final progress = controller.progress;
+    if (progress == null || controller.busy || controller.failure != null) return;
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => MyRoom(
+        playerName: progress.playerName,
+        initial: progress.room,
+        onSave: controller.saveRoom,
+      ),
+    ));
   }
 
   Future<void> _openStory() async {
@@ -1108,6 +1121,7 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
                           progress: progress,
                           onMissions: () => _selectPage(1),
                           onTown: () => _selectPage(2),
+                          onRoom: controller.busy ? null : _openRoom,
                           onResident: _showDialogue,
                           night: _clubScene(progress).night,
                         ),
@@ -1332,6 +1346,16 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
                               subtitle: const Text('機種変更・データの引き継ぎ'),
                               trailing: const Icon(Icons.chevron_right),
                               onTap: controller.busy ? null : _openTownTransfer,
+                            ),
+                          ),
+                          Card(
+                            child: ListTile(
+                              key: const ValueKey('menu-room'),
+                              leading: const Icon(Icons.cottage_rounded),
+                              title: const Text('マイルーム'),
+                              subtitle: const Text('夜の森とひだまりの部屋をもようがえ'),
+                              trailing: const Icon(Icons.chevron_right),
+                              onTap: controller.busy ? null : _openRoom,
                             ),
                           ),
                           if (developerToolsAvailable && _developerMenuUnlocked)

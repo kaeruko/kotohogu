@@ -15,6 +15,7 @@ class GameHome extends StatefulWidget {
     required this.progress,
     required this.onMissions,
     required this.onTown,
+    this.onRoom,
     required this.onResident,
     this.debugTownResidents,
     this.night = false,
@@ -23,6 +24,7 @@ class GameHome extends StatefulWidget {
   final VoidCallback onMissions;
 
   final VoidCallback onTown;
+  final VoidCallback? onRoom;
   final ValueChanged<TownResident> onResident;
   /// A temporary debug-only selection; null uses owned residents.
   final List<TownResident>? debugTownResidents;
@@ -102,10 +104,7 @@ class _GameHomeState extends State<GameHome> {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                // The painted town itself is the entry point; no floating
-                // title or button should cover the cherry-blossom scenery.
-                // Limit the hotspot to the upper town so resident Tips and
-                // the mission/town signs remain independently tappable.
+                // Keep the town, room and resident tap targets independent.
                 Positioned(
                   top: sceneHeight * .05,
                   left: 0,
@@ -124,6 +123,24 @@ class _GameHomeState extends State<GameHome> {
                     ),
                   ),
                 ),
+                if (widget.onRoom != null)
+                  Positioned(
+                    left: 12,
+                    top: 4,
+                    child: FilledButton.icon(
+                      key: const ValueKey('open-room'),
+                      onPressed: widget.onRoom,
+                      style: FilledButton.styleFrom(
+                        backgroundColor: const Color(0xFFFFF4D5),
+                        foregroundColor: const Color(0xFF623518),
+                        side: const BorderSide(color: gold, width: 2),
+                        elevation: 3,
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                      ),
+                      icon: const Icon(Icons.cottage_rounded, size: 20),
+                      label: const Text('マイルーム'),
+                    ),
+                  ),
                 Positioned(
                   top: sceneHeight * .31,
                   left: 22,

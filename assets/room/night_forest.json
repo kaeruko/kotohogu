@@ -1,0 +1,19 @@
+{
+  "night_forest_xl_01.png": ["xl", ["tree_house"]],
+  "night_forest_xl_02.png": ["xl", ["rock_house"]],
+  "night_forest_l_01.png": ["l", [
+    "log_bed", "hammock",
+    "hanging_lights", "nest_bed"
+  ]],
+  "night_forest_m_01.png": ["m", [
+    "stump", "standing_lamp", "mushrooms",
+    "fern", "moss_rocks", "owl_statue"
+  ]],
+  "night_forest_m_02.png": ["m", [
+    "potted_plant", "leaf_seat", "check_cushion",
+    "single_leaf", "moon_books", "star_jar"
+  ]],
+  "night_forest_tile_01.png": ["tile", ["fallen_leaves"]],
+  "night_forest_tile_02.png": ["tile", ["moss"]],
+  "night_forest_tile_03.png": ["tile", ["stone_path"]]
+}
