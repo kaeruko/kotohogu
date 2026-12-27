@@ -208,11 +208,14 @@ void main() {
       final indoor = style == RoomStyle.sunlit;
       final slot = indoor ? RoomSlot.plush : RoomSlot.ornament;
       final furniture = indoor ? RoomSlot.seat : RoomSlot.house;
+      final preset = RoomLayout.preset(style);
+      // Shared categories can use a different position in each room preset.
+      final target = preset[furniture];
       for (final toy in RoomSlot.plush.items.keys) {
         // The normal depth sort would put the taller furniture in front.
-        final layout = RoomLayout.preset(style)
+        final layout = preset
             .choose(slot, toy)
-            .move(slot, furniture.x, furniture.y);
+            .move(slot, target.x, target.y);
         await tester.pumpWidget(
           MaterialApp(
             home: MyRoom(
@@ -224,6 +227,12 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
+        expect(
+          tester.getCenter(find.byKey(ValueKey('room-${slot.name}'))),
+          offsetMoreOrLessEquals(
+            tester.getCenter(find.byKey(ValueKey('room-${furniture.name}'))),
+          ),
+        );
         expect(
           find.byKey(ValueKey('room-${slot.name}')).hitTestable(),
           findsOneWidget,
