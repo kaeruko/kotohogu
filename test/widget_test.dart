@@ -1394,26 +1394,26 @@ void main() {
 
     expect(
       displayedAsset(),
-      'assets/characters/013_kotohogisu/walk_left_01.png',
+      'assets/characters/013_kotohogisu/walk_left_01.webp',
     );
     await tester.pump(const Duration(milliseconds: 350));
     expect(displayedAsset(), startsWith('assets/characters/013_kotohogisu/walk_left_'));
     await tester.pumpAndSettle();
     expect(
       displayedAsset(),
-      'assets/characters/013_kotohogisu/idle_front_01.png',
+      'assets/characters/013_kotohogisu/idle_front_01.webp',
     );
     await tester.tap(find.byKey(const ValueKey('kotohogisu-next')));
     await tester.pumpAndSettle();
     expect(
       displayedAsset(),
-      'assets/characters/013_kotohogisu/clap_front_01.png',
+      'assets/characters/013_kotohogisu/clap_front_01.webp',
     );
     await tester.tap(find.byKey(const ValueKey('kotohogisu-next')));
     await tester.pumpAndSettle();
     expect(
       displayedAsset(),
-      'assets/characters/013_kotohogisu/clap_front_02.png',
+      'assets/characters/013_kotohogisu/clap_front_02.webp',
     );
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
@@ -1439,7 +1439,7 @@ void main() {
     );
     expect(
       (image.image as AssetImage).assetName,
-      'assets/characters/013_kotohogisu/idle_front_01.png',
+      'assets/characters/013_kotohogisu/idle_front_01.webp',
     );
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());

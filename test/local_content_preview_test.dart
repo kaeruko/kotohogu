@@ -36,8 +36,8 @@ void main() {
     expect(result.linesFor('038_owl').single.id, '038_owl_001');
     expect(remoteSpriteUri(
       localServerUri('http://10.0.2.2:8765'),
-      result.residentById('038_owl'), 'walk_front_04.png',
-    ).toString(), 'http://10.0.2.2:8765/api/runtime/sprites/038_owl/walk_front_04.png');
+      result.residentById('038_owl'), 'walk_front_04.webp',
+    ).toString(), 'http://10.0.2.2:8765/api/runtime/sprites/038_owl/walk_front_04.webp');
   });
 
   test('checked-in CMS catalog with 21 first greetings loads for app startup', () {
@@ -126,8 +126,8 @@ void main() {
       id: '038_owl', label: 'ふくろう', artFolder: '038_owl',
       profile: '', homeAreaId: 'park',
     );
-    expect(remoteSpriteUri(base, person, 'idle_front_01.png').toString(),
-        'https://d1234.cloudfront.net/releases/$hash/api/runtime/sprites/038_owl/idle_front_01.png');
+    expect(remoteSpriteUri(base, person, 'idle_front_01.webp').toString(),
+        'https://d1234.cloudfront.net/releases/$hash/api/runtime/sprites/038_owl/idle_front_01.webp');
     for (final bad in [
       'https://d1234.cloudfront.net/',
       'https://d1234.cloudfront.net/current.json',
@@ -144,8 +144,11 @@ void main() {
   test('unexpected image filename is rejected', () {
     const character = RemoteResident(id: '038_owl', label: 'new',
         artFolder: '038_owl', profile: '', homeAreaId: 'park');
-    expect(() => remoteSpriteUri(localServerUri('http://127.0.0.1:8765'),
-      character, '../other.png'), throwsArgumentError);
+    final base = localServerUri('http://127.0.0.1:8765');
+    expect(() => remoteSpriteUri(base, character, '../other.webp'),
+        throwsArgumentError);
+    expect(() => remoteSpriteUri(base, character, 'idle_front_01.png'),
+        throwsArgumentError);
   });
 
   test('duplicate or orphan residents and incompatible versions fail fast', () {

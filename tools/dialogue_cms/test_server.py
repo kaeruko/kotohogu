@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from server import (portrait_path, runtime_catalog, runtime_sprite_path,
+from server import (portrait_path, runtime_catalog, runtime_sprite_path, sprite_bytes,
                     validate, write_document)
 from characters import (archive_code_blockers, validate_archive_dependencies, validate_archive_code_references,
                          load_catalog, validate_catalog, generate_dart, generate_pubspec,
@@ -83,13 +83,24 @@ class CmsTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "requires AND"):
             validate(doc)
 
-    def test_character_portrait_resolves_idle_png_only(self):
+    def test_character_assets_are_individual_webp_frames(self):
+        source = PUBSPEC.read_text("utf-8")
+        self.assertEqual(generate_pubspec(source, load_catalog()["characters"]), source)
+        assets = [line.strip()[2:] for line in source.splitlines()
+                  if line.startswith("    - assets/characters/")]
+        self.assertEqual(len(assets), len(set(assets)))
+        for asset in assets:
+            self.assertTrue(asset.endswith(".webp"), asset)
+            self.assertNotIn("sheet", asset)
+            self.assertTrue((PUBSPEC.parent / asset).is_file(), asset)
+
+    def test_character_portrait_resolves_idle_webp_only(self):
         catalog = load_catalog()
         folder = next(row["artFolder"] for row in catalog["characters"]
                       if row["id"] == "037_tora")
         image = portrait_path(folder)
-        self.assertEqual(image.name, "idle_front_01.png")
-        self.assertTrue(image.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))
+        self.assertEqual(image.name, "idle_front_01.webp")
+        self.assertEqual(sprite_bytes(image)[8:16], b"WEBPVP8L")
         for invalid in ("", ".", "..", "../characters", "037_tora/../001_shiba",
                         "037_tora?file=other", "/tmp", None):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
@@ -109,16 +120,17 @@ class CmsTests(unittest.TestCase):
         self.assertEqual(len(characters), len(result["characters"]))
 
     def test_runtime_sprite_paths_are_explicit_and_safe(self):
-        image = runtime_sprite_path("037_tora", "idle_front_01.png")
+        image = runtime_sprite_path("037_tora", "idle_front_01.webp")
         self.assertTrue(image.is_file())
-        self.assertTrue(image.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))
-        self.assertEqual(runtime_sprite_path("037_tora", "clap_front_02.png").suffix, ".png")
+        self.assertEqual(sprite_bytes(image)[8:16], b"WEBPVP8L")
+        self.assertEqual(runtime_sprite_path("037_tora", "clap_front_02.webp").suffix, ".webp")
         for folder, filename in (
-            ("../../tmp", "idle_front_01.png"),
+            ("../../tmp", "idle_front_01.webp"),
             ("037_tora", "../../characters.json"),
             ("037_tora", "preview_clap.gif"),
-            ("037_tora", "random.png"),
-            ("99999_unregistered", "idle_front_01.png"),
+            ("037_tora", "random.webp"),
+            ("037_tora", "idle_front_01.png"),
+            ("99999_unregistered", "idle_front_01.webp"),
         ):
             with self.subTest(folder=folder, filename=filename):
                 with self.assertRaises(ValueError):

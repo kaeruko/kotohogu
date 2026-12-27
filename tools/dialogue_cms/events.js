@@ -317,7 +317,7 @@ async function preview(){
     $('scene').append(bg);
     [...data.cast,...data.passersby].forEach(id=>{
       const image=el('img');image.className='person';image.alt=names[id]||id;
-      image.src='/api/runtime/sprites/'+folders[id]+'/idle_front_01.png';
+      image.src='/api/runtime/sprites/'+folders[id]+'/idle_front_01.webp';
       const [x,y]=data.positions[id],scale=y<.55?1.2:y<.72?1.4:1.5;
       image.style.width=76*scale/941*100+'%';
       image.style.left=(x+(76-76*scale)/2/941)*100+'%';

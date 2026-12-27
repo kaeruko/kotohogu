@@ -138,7 +138,7 @@ jobs:
             curl --fail --silent --show-error \
               --retry 3 --retry-all-errors --retry-delay 2 \
               -H 'Cache-Control: no-cache' \
-              "https://$CONTENT_DOMAIN/current.json" -o "$current"
+              "https://$CONTENT_DOMAIN/releases/webp-current.json" -o "$current"
             if python3 - "$current" "$RELEASE_ID" <<'PY'
           import json
           import sys
@@ -151,7 +151,7 @@ jobs:
               break
             fi
             if [[ "$attempt" == 6 ]]; then
-              echo "::error::CloudFront current.json did not expose release $RELEASE_ID"
+              echo "::error::CloudFront webp-current.json did not expose release $RELEASE_ID"
               exit 1
             fi
             sleep 5
@@ -177,7 +177,7 @@ jobs:
           expected = sys.argv[3]
           if current.get("releaseId") != expected:
               raise SystemExit(
-                  f"current.json release mismatch: {current.get('releaseId')} != {expected}"
+                  f"webp-current.json release mismatch: {current.get('releaseId')} != {expected}"
               )
           if manifest.get("releaseId") != expected:
               raise SystemExit(
@@ -185,7 +185,7 @@ jobs:
               )
           actual_hash = hashlib.sha256(manifest_bytes).hexdigest()
           if current.get("manifestSha256") != actual_hash:
-              raise SystemExit("public manifest hash does not match current.json")
+              raise SystemExit("public manifest hash does not match webp-current.json")
           story = [obj for obj in manifest["objects"] if obj["path"] == "api/runtime/story"]
           if len(story) != 1 or story[0]["sha256"] != hashlib.sha256(Path(sys.argv[4]).read_bytes()).hexdigest():
               raise SystemExit("public Sudoku story does not match the manifest")
@@ -197,6 +197,6 @@ jobs:
             echo "### AWS content published"
             echo "- Commit: \`$GITHUB_SHA\`"
             echo "- Release: \`$RELEASE_ID\`"
-            echo "- [current.json](https://$CONTENT_DOMAIN/current.json)"
+            echo "- [webp-current.json](https://$CONTENT_DOMAIN/releases/webp-current.json)"
             echo "- [Release manifest](https://$CONTENT_DOMAIN/releases/$RELEASE_ID/manifest.json)"
           } >> "$GITHUB_STEP_SUMMARY"

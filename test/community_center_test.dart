@@ -147,13 +147,13 @@ void main() {
       return (image.image as AssetImage).assetName;
     }
 
-    expect(File('assets/characters/057_kamo_taisou/idle_front_01.png').existsSync(), isTrue);
+    expect(File('assets/characters/057_kamo_taisou/idle_front_01.webp').existsSync(), isTrue);
     for (var frame = 1; frame <= 4; frame++) {
       final number = frame.toString().padLeft(2, '0');
-      expect(File('assets/characters/057_kamo_taisou/walk_front_$number.png').existsSync(), isTrue);
+      expect(File('assets/characters/057_kamo_taisou/walk_front_$number.webp').existsSync(), isTrue);
       expect(
         File(
-          '${CommunityCenterRoom.kneeExerciseSpriteFolder}/walk_front_$number.png',
+          '${CommunityCenterRoom.kneeExerciseSpriteFolder}/walk_front_$number.webp',
         ).existsSync(),
         isTrue,
       );
@@ -162,11 +162,11 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: CommunityCenterRoom()));
     expect(
       displayedAsset(TownResident.c051_dog_aunt),
-      '${CommunityCenterRoom.kneeExerciseSpriteFolder}/walk_front_01.png',
+      '${CommunityCenterRoom.kneeExerciseSpriteFolder}/walk_front_01.webp',
     );
     expect(
       displayedAsset(TownResident.c057_kamo),
-      'assets/characters/057_kamo_taisou/walk_front_01.png',
+      'assets/characters/057_kamo_taisou/walk_front_01.webp',
     );
     expect(
       displayedAsset(TownResident.c031_kimono_fox),
@@ -179,11 +179,11 @@ void main() {
     await tester.pump(const Duration(milliseconds: 450));
     expect(
       displayedAsset(TownResident.c051_dog_aunt),
-      '${CommunityCenterRoom.kneeExerciseSpriteFolder}/walk_front_02.png',
+      '${CommunityCenterRoom.kneeExerciseSpriteFolder}/walk_front_02.webp',
     );
     expect(
       displayedAsset(TownResident.c057_kamo),
-      'assets/characters/057_kamo_taisou/walk_front_02.png',
+      'assets/characters/057_kamo_taisou/walk_front_02.webp',
     );
 
     // The system's reduced-motion preference disables both animations.
@@ -197,16 +197,16 @@ void main() {
     ));
     expect(
       displayedAsset(TownResident.c051_dog_aunt),
-      '${CommunityCenterRoom.kneeExerciseSpriteFolder}/idle_front_01.png',
+      '${CommunityCenterRoom.kneeExerciseSpriteFolder}/idle_front_01.webp',
     );
     expect(
       displayedAsset(TownResident.c057_kamo),
-      'assets/characters/057_kamo_taisou/idle_front_01.png',
+      'assets/characters/057_kamo_taisou/idle_front_01.webp',
     );
     await tester.pump(const Duration(milliseconds: 600));
     expect(
       displayedAsset(TownResident.c051_dog_aunt),
-      '${CommunityCenterRoom.kneeExerciseSpriteFolder}/idle_front_01.png',
+      '${CommunityCenterRoom.kneeExerciseSpriteFolder}/idle_front_01.webp',
     );
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
@@ -244,14 +244,14 @@ void main() {
       return (image.image as AssetImage).assetName;
     }
 
-    expect(kamoAsset(), 'assets/characters/057_kamo_taisou/walk_front_01.png');
-    expect(displayedAsset(), contains('walk_front_01.png'));
+    expect(kamoAsset(), 'assets/characters/057_kamo_taisou/walk_front_01.webp');
+    expect(displayedAsset(), contains('walk_front_01.webp'));
     await tester.tap(attendee);
     await tester.pump();
-    expect(displayedAsset(), contains('idle_front_01.png'));
+    expect(displayedAsset(), contains('idle_front_01.webp'));
     await tester.pump(const Duration(milliseconds: 600));
-    expect(displayedAsset(), contains('idle_front_01.png'));
-    expect(kamoAsset(), 'assets/characters/057_kamo_taisou/idle_front_01.png');
+    expect(displayedAsset(), contains('idle_front_01.webp'));
+    expect(kamoAsset(), 'assets/characters/057_kamo_taisou/idle_front_01.webp');
 
     conversation.complete();
     await tester.pump();

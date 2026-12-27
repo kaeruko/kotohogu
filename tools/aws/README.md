@@ -41,7 +41,7 @@ if ($LASTEXITCODE -ne 0 -or -not $roleArn -or $roleArn -eq "None") { throw "GitH
 gh variable set AWS_CONTENT_DEPLOY_ROLE_ARN --body $roleArn
 ```
 
-以後は `assets/characters/`、`assets/dialogues/dialogues.json`、`assets/events/oyasumi_club.json`、`assets/story/`、CMS／AWS発行ツールの変更を `main` へpushすると自動発行します。再発行したい場合は GitHub の **Actions** → **Publish AWS content** → **Run workflow** でブランチ `main` を選んで手動実行もできます。ワークフローはCMS／発行ツールとFlutter側の配信契約テスト、S3への不変リリース発行、`current.json` 更新、CloudFrontからの公開確認を順番に行います。同時発行は直列化され、AWS認証はOIDCの短期セッションだけを使います。READMEだけの変更など、配信内容に影響しないpushでは実行しません。
+以後は `assets/characters/`、`assets/dialogues/dialogues.json`、`assets/events/oyasumi_club.json`、`assets/story/`、CMS／AWS発行ツールの変更を `main` へpushすると自動発行します。再発行したい場合は GitHub の **Actions** → **Publish AWS content** → **Run workflow** でブランチ `main` を選んで手動実行もできます。ワークフローはCMS／発行ツールとFlutter側の配信契約テスト、S3への不変リリース発行、`releases/webp-current.json` 更新、CloudFrontからの公開確認を順番に行います。同時発行は直列化され、AWS認証はOIDCの短期セッションだけを使います。READMEだけの変更など、配信内容に影響しないpushでは実行しません。
 
 CloudFront作成直後はDNS/証明書反映に時間がかかります。必要に応じて次のコマンドで配信の準備完了を待てます。
 
@@ -63,13 +63,13 @@ python tools/aws/publish_content.py --stack kotohogu-content --region ap-northea
 - `releases/<sha256>/api/runtime/catalog` : 公開用住民カタログ（CMS管理UIや個人データは含みません）
 - `releases/<sha256>/api/runtime/oyasumi` : おやすみクラブの配信設定（章・出演者・会話・解放条件）
 - `releases/<sha256>/api/runtime/story` と `api/runtime/story-images/` : 数独ストーリーと参照する挿絵
-- `releases/<sha256>/api/runtime/sprites/<folder>/*.png` : 実際に使うPNGのみ（元のスプライトシート、プレビューGIFなどはアップしません）
+- `releases/<sha256>/api/runtime/sprites/<folder>/*.webp` : 実際に使う可逆圧縮WebPのみ（元のスプライトシート、プレビューGIFなどはアップしません）
 - `releases/<sha256>/manifest.json` : 全ファイルのSHA-256とサイズ一覧
-- `current.json` : 最新の確定したリリースへの参照先（**最後に**更新）
+- `releases/webp-current.json` : 最新の確定したリリースへの参照先（**最後に**更新）
 
 S3への転送後はキーとサイズを照合し、最新版ポインタを更新するまで以前の配信を維持します。同じ内容の再実行では同じリリースIDになります。アップロード失敗時は例外と診断情報を出して停止し、自動の経路切り替えはしません。
 
-**重要**：新しいアプリはGoogle Driveの `kotohogu_api.txt` に記載されたURLからCloudFrontドメインを特定し、そのドメインの `/current.json` を毎回取得して最新版リリースを確定します。新しいCMSデータを公開するときは、上記 `publish_content.py` だけでよく、**Google Driveファイルは書き換えないでください**。更新されたリリースは次回の起動・再読み込み時に反映されます。古いアプリは従来の固定リリースURLを直接使うため、最新版への自動追従にはアプリの更新が必要です。
+**重要**：新しいアプリはGoogle Driveの `kotohogu_api.txt` に記載されたURLからCloudFrontドメインを特定し、そのドメインの `/releases/webp-current.json` を毎回取得して最新版リリースを確定します。新しいCMSデータを公開するときは、上記 `publish_content.py` だけでよく、**Google Driveファイルは書き換えないでください**。更新されたリリースは次回の起動・再読み込み時に反映されます。旧アプリ用の /current.json と固定リリース、配信済みPNGは保持します。
 
 ### 数独ストーリーを更新する
 
@@ -87,8 +87,8 @@ S3への転送後はキーとサイズを照合し、最新版ポインタを更
 ```powershell
 # 発行後の表示にある URL を使う
 $domain = "<ContentDomain>"
-curl.exe --fail-with-body "https://$domain/current.json"
-if ($LASTEXITCODE -ne 0) { throw "CloudFront current.json が取得できません" }
+curl.exe --fail-with-body "https://$domain/releases/webp-current.json"
+if ($LASTEXITCODE -ne 0) { throw "CloudFront releases/webp-current.json が取得できません" }
 ```
 
 ローカルの配信テストと同様に、Flutterデバッグ起動で **固定のリリースURL** を指定して確認できます（末尾の `/` を必ず付ける）。AWSのHTTPSから読みます。
@@ -111,13 +111,13 @@ flutter analyze
 
 ## Google DriveからCloudFrontの接続先を管理する（固定URL方式）
 
-コトホグのCloudFront接続先はGoogle Driveの公開テキスト `kotohogu_api.txt` に記載した1行のURLで管理します。新しいアプリはそのURLを**CloudFrontの接続先情報**として扱い、AWSの `/current.json` で最新版を確定します。アプリにCloudFrontのURLはハードコードしていません。
+コトホグのCloudFront接続先はGoogle Driveの公開テキスト `kotohogu_api.txt` に記載した1行のURLで管理します。新しいアプリはそのURLを**CloudFrontの接続先情報**として扱い、AWSの `/releases/webp-current.json` で最新版を確定します。アプリにCloudFrontのURLはハードコードしていません。
 
 - DriveのファイルIDはアプリに登録します。ファイル共有は「リンクを知っている全員：閲覧者」を設定します。アクセストークン・AWS認証情報を入れないでください。
-- 通常起動ではDriveの `/uc?export=download&id=...&t=...` を取得し、その1行を検証後、CloudFrontの `/current.json` を1回取得してリリースIDを確定します。続いてその不変リリースのキャラ・セリフ・PNGのみを読みます。`current.json` の取得・検証に失敗した場合は、古いデータへの自動切り替えをせず停止します。
-- 現在のDriveファイルは `https://<CloudFrontドメイン>/releases/<SHA-256>/` の形式です。新しいアプリはこのURLの**ドメイン部分を利用して `/current.json` を読む**ため、Driveの値を変更する必要はありません。将来 `https://<CloudFrontドメイン>/current.json` と直接書く形式も新しいアプリで認識できますが、古いアプリとの互換性のため、今は変更しないでください。
-- CMS更新時には `python tools/aws/publish_content.py --stack kotohogu-content --region ap-northeast-1 --profile new-aws` を実行するだけで、新しいリリースと `/current.json` が更新されます。`Pinned release base URL` のコピーやGoogle Driveの編集は不要です。リリース成功の表示とCloudFrontの `/current.json` の取得確認をしてください。
-- アプリがDriveを再取得する場面では、CloudFrontの `/current.json` も改めて読んで最新リリースを確定します。Drive/CloudFront/JSONが失敗したらエラーを表示し、バンドル済みのキャラへ暗黙には切り替えません。切り替わったリリースの画像とセリフは同じハッシュの場所から読みます。
+- 通常起動ではDriveの `/uc?export=download&id=...&t=...` を取得し、その1行を検証後、CloudFrontの `/releases/webp-current.json` を1回取得してリリースIDを確定します。続いてその不変リリースのキャラ・セリフ・WebPのみを読みます。`releases/webp-current.json` の取得・検証に失敗した場合は、古いデータへの自動切り替えをせず停止します。
+- 現在のDriveファイルは `https://<CloudFrontドメイン>/releases/<SHA-256>/` の形式です。新しいアプリはこのURLの**ドメイン部分を利用して `/releases/webp-current.json` を読む**ため、Driveの値を変更する必要はありません。将来 `https://<CloudFrontドメイン>/releases/webp-current.json` と直接書く形式も新しいアプリで認識できますが、古いアプリとの互換性のため、今は変更しないでください。
+- CMS更新時には `python tools/aws/publish_content.py --stack kotohogu-content --region ap-northeast-1 --profile new-aws` を実行するだけで、新しいリリースと `/releases/webp-current.json` が更新されます。`Pinned release base URL` のコピーやGoogle Driveの編集は不要です。リリース成功の表示とCloudFrontの `/releases/webp-current.json` の取得確認をしてください。
+- アプリがDriveを再取得する場面では、CloudFrontの `/releases/webp-current.json` も改めて読んで最新リリースを確定します。Drive/CloudFront/JSONが失敗したらエラーを表示し、バンドル済みのキャラへ暗黙には切り替えません。切り替わったリリースの画像とセリフは同じハッシュの場所から読みます。
 - `--dart-define=KOTOHOGU_LOCAL_CONTENT_URL=http://10.0.2.2:8765` のデバッグ上書きは維持します。リリースビルドでこの上書きを指定するとエラーで停止します。
 
 Google Drive経由の本編起動（URLを直接指定する必要なし）：

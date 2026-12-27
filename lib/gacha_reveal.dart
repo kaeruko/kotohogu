@@ -46,7 +46,7 @@ class _GachaRevealState extends State<GachaReveal>
     final remote = _remoteResident;
     if (hosted != null && remote != null) {
       final uri = remoteSpriteUri(
-          hosted.baseUri, remote, 'idle_front_01.png');
+          hosted.baseUri, remote, 'idle_front_01.webp');
       return Image.network(
         uri.toString(),
         key: const ValueKey('gacha-stage-resident'),

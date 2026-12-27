@@ -352,7 +352,7 @@ void main() {
                   resident == TownResident.shiba
               ? 'right'
               : direction.name;
-          expect(path, endsWith('walk_${assetDirection}_$suffix.png'));
+          expect(path, endsWith('walk_${assetDirection}_$suffix.webp'));
         }
       }
       expect(resident.mirrorWalk(WalkDirection.left),

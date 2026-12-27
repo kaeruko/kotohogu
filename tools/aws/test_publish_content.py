@@ -20,10 +20,9 @@ class PublishContentTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.base = Path(self.tmp.name)
-        self.png = self.base / "frame.png"
-        self.png.write_bytes(
-            publisher.PNG_SIGNATURE + b"\x00\x00\x00\x0dIHDR"
-            + b"\x00" * 13
+        self.webp = self.base / "frame.webp"
+        self.webp.write_bytes(
+            (publisher.ROOT / "assets/characters/001_shiba/idle_front_01.webp").read_bytes()
         )
         self.catalog = {
             "version": 1,
@@ -38,7 +37,7 @@ class PublishContentTests(unittest.TestCase):
         with (patch.object(publisher, "runtime_catalog", return_value=self.catalog),
               patch.object(publisher, "load_story", return_value=story),
               patch.object(publisher, "runtime_sprite_path",
-                           return_value=self.png)):
+                           return_value=self.webp)):
             first, records, current = publisher.prepare(self.base / "one")
             second, second_records, current2 = publisher.prepare(self.base / "two")
         self.assertEqual(first, second)
@@ -64,6 +63,8 @@ class PublishContentTests(unittest.TestCase):
                 publisher.digest((self.base / "one" / row["path"]).read_bytes()),
                 row["sha256"],
             )
+            if row["path"].startswith("api/runtime/sprites/"):
+                self.assertTrue(row["path"].endswith(".webp"))
             self.assertNotIn("preview", row["path"])
             self.assertNotIn("sheet", row["path"])
         manifest = json.loads((self.base / "one" / "manifest.json").read_text("utf-8"))
@@ -73,7 +74,7 @@ class PublishContentTests(unittest.TestCase):
         self.assertEqual(current["manifestSha256"],
                          publisher.digest((self.base / "one" / "manifest.json").read_bytes()))
 
-    def test_missing_png_fails_before_publishing_pointer(self):
+    def test_missing_webp_fails_before_publishing_pointer(self):
         with (patch.object(publisher, "runtime_catalog", return_value=self.catalog),
               patch.object(publisher, "load_story", return_value={"coverImage": "unused.png", "episodes": []}),
               patch.object(publisher, "story_image_bytes", return_value=b"art"),
@@ -83,14 +84,22 @@ class PublishContentTests(unittest.TestCase):
                 publisher.prepare(self.base / "broken")
         self.assertFalse((self.base / "broken" / "manifest.json").exists())
 
-    def test_non_png_rejected_without_substitution(self):
-        self.png.write_bytes(b"not-png")
+    def test_non_webp_rejected_without_substitution(self):
+        self.webp.write_bytes(b"not-webp")
         with (patch.object(publisher, "runtime_catalog", return_value=self.catalog),
               patch.object(publisher, "load_story", return_value={"coverImage": "unused.png", "episodes": []}),
               patch.object(publisher, "story_image_bytes", return_value=b"art"),
-              patch.object(publisher, "runtime_sprite_path", return_value=self.png)):
-            with self.assertRaisesRegex(ValueError, "Invalid PNG sprite"):
+              patch.object(publisher, "runtime_sprite_path", return_value=self.webp)):
+            with self.assertRaisesRegex(ValueError, "Invalid WebP sprite"):
                 publisher.prepare(self.base / "invalid")
+
+    def test_sprite_rejects_truncated_and_lossy_frames(self):
+        data = self.webp.read_bytes()
+        for invalid in (data[:-2], data.replace(b"VP8L", b"VP8 ", 1)):
+            with self.subTest(header=invalid[:20]):
+                self.webp.write_bytes(invalid)
+                with self.assertRaisesRegex(ValueError, "Invalid WebP sprite"):
+                    publisher.sprite_bytes(self.webp)
 
     def test_content_publisher_accepts_a_shorter_rewritten_story(self):
         actual_catalog = publisher.runtime_catalog()
@@ -102,7 +111,7 @@ class PublishContentTests(unittest.TestCase):
         with (patch.object(publisher, "runtime_catalog", return_value=self.catalog),
               patch.object(publisher, "load_story", return_value=shorter),
               patch.object(publisher, "runtime_sprite_path",
-                           return_value=self.png)):
+                           return_value=self.webp)):
             _, records, _ = publisher.prepare(self.base / "rewritten")
         saved = json.loads((self.base / "rewritten" /
                             "api/runtime/story").read_text("utf-8"))
@@ -113,11 +122,43 @@ class PublishContentTests(unittest.TestCase):
     def test_explicit_shiba_mirror_exception_only(self):
         shiba = publisher.frames_for({"id": "001_shiba"})
         owl = publisher.frames_for({"id": "038_owl"})
-        self.assertNotIn("walk_left_01.png", shiba)
-        self.assertIn("walk_left_01.png", owl)
-        self.assertIn("walk_right_01.png", shiba)
+        self.assertNotIn("walk_left_01.webp", shiba)
+        self.assertIn("walk_left_01.webp", owl)
+        self.assertIn("walk_right_01.webp", shiba)
         self.assertEqual(len(shiba), 15)
         self.assertEqual(len(owl), 19)
+
+    def test_publish_updates_only_webp_pointer_after_verification(self):
+        args = SimpleNamespace(region="ap-northeast-1", stack="test", profile=None)
+        calls = []
+
+        def record_aws(_args, *command):
+            calls.append(command)
+            if command[:2] == ("s3", "cp") and command[2].startswith("s3://"):
+                Path(command[3]).write_bytes(publisher.encode_json(pointer))
+
+        def prepare(stage):
+            (stage / publisher.STORY_IMAGES).mkdir(parents=True)
+            return pointer["releaseId"], [], pointer
+
+        pointer = {"releaseId": "a" * 64}
+        with (patch.object(publisher.shutil, "which", return_value="aws"),
+              patch.object(publisher, "aws_json", return_value={"Account": "test"}),
+              patch.object(publisher, "stack_outputs", return_value={
+                  "ContentBucketName": "bucket", "ContentDomain": "example.org"}),
+              patch.object(publisher, "prepare", side_effect=prepare),
+              patch.object(publisher, "verify_release", side_effect=lambda *_: calls.append(("verify",))),
+              patch.object(publisher, "aws", side_effect=record_aws)):
+            publisher.publish(args)
+        sync = next(call for call in calls if call[:2] == ("s3", "sync"))
+        self.assertEqual(sync[sync.index("--include") + 1], "*.webp")
+        self.assertEqual(sync[sync.index("--content-type") + 1], "image/webp")
+        self.assertNotIn("--delete", sync)
+        self.assertEqual(calls[-3], ("verify",))
+        self.assertEqual(calls[-2][3], "s3://bucket/releases/webp-current.json")
+        self.assertEqual(calls[-1][2], calls[-2][3])
+        for call in calls:
+            self.assertNotIn("s3://bucket/current.json", call)
 
     def test_incomplete_s3_release_rejected(self):
         args = SimpleNamespace(region="ap-northeast-1", profile=None)
@@ -129,7 +170,7 @@ class PublishContentTests(unittest.TestCase):
                 publisher.verify_release(
                     args, "bucket", "releases/abc/",
                     [{"path": "api/runtime/catalog", "size": 1}],
-                    self.png,
+                    self.webp,
                 )
 
     def test_aws_failure_preserves_cause_and_stderr(self):

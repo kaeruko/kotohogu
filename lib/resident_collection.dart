@@ -183,10 +183,10 @@ enum TownResident {
   final String homeAreaId;
   static List<TownResident> get gachaPool =>
       values.where((resident) => !resident.archived && resident.inGacha).toList(growable: false);
-  String get idleAsset => 'assets/characters/$artFolder/idle_front_01.png';
+  String get idleAsset => 'assets/characters/$artFolder/idle_front_01.webp';
   List<String> get clapAssets => [
     for (final frame in ['01', '02'])
-      'assets/characters/$artFolder/clap_front_$frame.png',
+      'assets/characters/$artFolder/clap_front_$frame.webp',
   ];
   /// Walking assets use four real poses per direction.
   /// Shiba's left-facing frames were never supplied; mirror its right poses.
@@ -197,7 +197,7 @@ enum TownResident {
     final side = direction == WalkDirection.left && this == TownResident.shiba
         ? WalkDirection.right : direction;
     final number = (frame + 1).toString().padLeft(2, '0');
-    return 'assets/characters/$artFolder/walk_${side.name}_$number.png';
+    return 'assets/characters/$artFolder/walk_${side.name}_$number.webp';
   }
 
   /// Exercise poses are deliberately separate from ordinary walking/applause.
@@ -207,12 +207,12 @@ enum TownResident {
       return frame == null ? idleAsset : walkAsset(WalkDirection.front, frame);
     }
     const folder = 'assets/characters/057_kamo_taisou';
-    if (frame == null) return '$folder/idle_front_01.png';
+    if (frame == null) return '$folder/idle_front_01.webp';
     if (frame < 0 || frame >= 4) {
       throw RangeError.range(frame, 0, 3, 'frame');
     }
     final number = (frame + 1).toString().padLeft(2, '0');
-    return '$folder/walk_front_$number.png';
+    return '$folder/walk_front_$number.webp';
   }
 
   bool mirrorWalk(WalkDirection direction) =>

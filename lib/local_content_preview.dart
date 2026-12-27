@@ -6,9 +6,9 @@ import 'package:flutter/material.dart';
 // Preview-only entrypoint; the shipped game and saved collection are unchanged.
 const _contentUrl = String.fromEnvironment('KOTOHOGU_LOCAL_CONTENT_URL');
 final supportedFrames = List<String>.unmodifiable([
-  'idle_front_01.png', 'clap_front_01.png', 'clap_front_02.png',
+  'idle_front_01.webp', 'clap_front_01.webp', 'clap_front_02.webp',
   for (final direction in ['front', 'back', 'left', 'right'])
-    for (var n = 1; n <= 4; n++) 'walk_${direction}_0$n.png',
+    for (var n = 1; n <= 4; n++) 'walk_${direction}_0$n.webp',
 ]);
 
 void main() {
@@ -273,7 +273,7 @@ class RemoteResidentAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final uri = remoteSpriteUri(baseUri, resident, 'idle_front_01.png');
+    final uri = remoteSpriteUri(baseUri, resident, 'idle_front_01.webp');
     return Image.network(
       uri.toString(),
       width: size,
@@ -311,7 +311,7 @@ class LocalContentPreviewScreen extends StatefulWidget {
 class _LocalContentPreviewScreenState extends State<LocalContentPreviewScreen> {
   late Future<RemoteContentCatalog> _catalog;
   String? _residentId;
-  String _frame = 'idle_front_01.png';
+  String _frame = 'idle_front_01.webp';
 
   @override
   void initState() {
@@ -322,7 +322,7 @@ class _LocalContentPreviewScreenState extends State<LocalContentPreviewScreen> {
   void _reload() {
     setState(() {
       _catalog = fetchLocalContent(widget.baseUri);
-      _frame = 'idle_front_01.png';
+      _frame = 'idle_front_01.webp';
     });
   }
 
@@ -374,7 +374,7 @@ class _LocalContentPreviewScreenState extends State<LocalContentPreviewScreen> {
                 selected: id == character.id,
                 onSelected: (_) => setState(() {
                   _residentId = character.id;
-                  _frame = 'idle_front_01.png';
+                  _frame = 'idle_front_01.webp';
                 }),
               ),
           ],

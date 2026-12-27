@@ -1,11 +1,11 @@
 ﻿#requires -Version 5.1
 <#
 .SYNOPSIS
-  コトホグの4x4スプライトシート(PNG/WebP)を個別PNG/GIFに変換します。
+  コトホグの4x4スプライトシート(PNG/WebP)を可逆圧縮WebP/GIFに変換します。
 .EXAMPLE
   .\Split-KotohoguSprites.ps1 -InputPng 'C:\Users\mail\Downloads\cat.png' -Name '004_neko'
 .EXAMPLE
-  .\Split-KotohoguSprites.ps1 -InputPng '.\006_kuma_sitting_sheet_4x4.png' -Name '006_kuma_sitting' -Align BottomCenter
+  .\Split-KotohoguSprites.ps1 -InputImage '.\006_kuma_sitting_sheet_4x4.webp' -Name '006_kuma_sitting' -Align BottomCenter
 .NOTES
   -Align Keep（既定）: 元のコマ位置を維持。
   -Align Center: 最大の前景連結成分（本体）を中央に配置。
@@ -293,7 +293,7 @@ foreach ($animation in $animations) {
 Kotohogu sprite package: $Name
 Source: $($inputFile.Name)
 Source size: ${width}x${height}
-Output PNG: 288x288 pixels, transparent
+Output lossless WebP: 288x288 pixels, transparent
 Alignment: $Align (Keep = original; Center = largest foreground component center; BottomCenter = component bottom boundary at y=264)
 Alpha noise removal: $AlphaNoisePercent percent (0 = disabled)
 Anchor mask: alpha > 5%, 8-connected, largest foreground component
@@ -305,7 +305,7 @@ walk_left_01..04: horizontal flips of right walk
 idle_front_01: idle
 clap_front_01..02: clap
 sleep_front_01: optional sleep pose (IncludeSleep=$IncludeSleep)
-${Name}_sheet_4x4.png: 4x4 sprite sheet
+${Name}_sheet_4x4.webp: 4x4 sprite sheet
 preview_*.gif: animation previews
 
 IMPORTANT:
@@ -314,18 +314,46 @@ Detached effects move with the character. This script does not reconstruct overl
 Inspect the preview before adding assets to the app.
 "@ | Set-Content -LiteralPath (Join-Path $outDir 'README.txt') -Encoding UTF8
 
-# 期待するPNGの個数・寸法を検証
-$pngs = @(Get-ChildItem -LiteralPath $outDir -Filter '*.png' -File)
-$expectedPngs = if ($IncludeSleep) { 21 } else { 20 }
-if ($pngs.Count -ne $expectedPngs) {
-    throw "PNGファイル数が想定外です。expected=$expectedPngs, actual=$($pngs.Count), output=$outDir"
+# 位置調整とプレビュー生成後に一度だけ可逆圧縮し、透過部分を含むRGBAを照合する。
+$frames = @(Get-ChildItem -LiteralPath $outDir -Filter '*.png' -File -ErrorAction Stop)
+$expectedCount = if ($IncludeSleep) { 21 } else { 20 }
+if ($frames.Count -ne $expectedCount) {
+    throw "画像数が想定外です: expected=$expectedCount, actual=$($frames.Count), output=$outDir"
 }
-foreach ($png in $pngs) {
-    $dimension = (& $script:MagickExe identify -format '%wx%h' $png.FullName) -join ''
-    if ($LASTEXITCODE -ne 0 -or $dimension -ne $(if ($png.Name -eq "${Name}_sheet_4x4.png") { '1152x1152' } else { '288x288' })) {
-        throw "画像サイズ検証失敗: $($png.FullName) (actual=$dimension, exit=$LASTEXITCODE)"
+foreach ($frame in $frames) {
+    $target = [IO.Path]::ChangeExtension($frame.FullName, '.webp')
+    if (Test-Path -LiteralPath $target) { throw "出力先が既にあります: $target" }
+}
+function Get-RgbaSignature {
+    param([string] $Path)
+    $result = Invoke-Magick -Arguments @($Path, '-alpha', 'on', '-depth', '8', '-format', '%m|%wx%h|%#', 'info:')
+    return ($result -join '').Split('|')
+}
+foreach ($frame in $frames) {
+    $target = [IO.Path]::ChangeExtension($frame.FullName, '.webp')
+    $size = if ($frame.FullName -eq $sheet) { '1152x1152' } else { '288x288' }
+    $before = @(Get-RgbaSignature $frame.FullName)
+    if ($before.Count -ne 3 -or $before[0] -ne 'PNG' -or $before[1] -ne $size -or !$before[2]) {
+        throw "変換元の検証失敗: $($frame.FullName) (expected=$size, actual=$before)"
+    }
+    Invoke-Magick -Arguments @($frame.FullName, '-strip', '-define', 'webp:lossless=true',
+        '-define', 'webp:exact=true', $target)
+    $bytes = [IO.File]::ReadAllBytes($target)
+    if ($bytes.Length -lt 26 -or [Text.Encoding]::ASCII.GetString($bytes, 8, 8) -cne 'WEBPVP8L') {
+        throw "可逆圧縮WebPの検証失敗: $target (bytes=$($bytes.Length))"
+    }
+    $after = @(Get-RgbaSignature $target)
+    if ($after.Count -ne 3 -or $after[0] -ne 'WEBP' -or $after[1] -ne $size -or $after[2] -ne $before[2]) {
+        throw "寸法・RGBAの検証失敗: $target (expected=$before, actual=$after)"
     }
 }
+$webps = @(Get-ChildItem -LiteralPath $outDir -Filter '*.webp' -File -ErrorAction Stop)
+if ($webps.Count -ne $expectedCount) {
+    throw "WebP数が想定外です: expected=$expectedCount, actual=$($webps.Count), output=$outDir"
+}
+foreach ($frame in $frames) {
+    Remove-Item -LiteralPath $frame.FullName -ErrorAction Stop
+}
 
-Write-Host "完了（個別PNG/GIF）: $outDir"
+Write-Host "完了（可逆圧縮WebP/GIF）: $outDir"
 Write-Host "注意: はみ出しや本体とつながったエフェクトは自動修復しません。プレビューを確認してください。"

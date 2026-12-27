@@ -217,7 +217,7 @@ function updatePortrait(figure,row){
   picture.onerror=()=>{
     figure.classList.add("load-error");
     picture.hidden=true;
-    caption.textContent="立ち絵を読み込めません：assets/characters/"+row.artFolder+"/idle_front_01.png";
+    caption.textContent="立ち絵を読み込めません：assets/characters/"+row.artFolder+"/idle_front_01.webp";
   };
   picture.src="/api/portrait?folder="+encodeURIComponent(row.artFolder);
 }
@@ -825,7 +825,7 @@ function renderCharacterEditor(){
     ? `画像フォルダ: assets/characters/${row.artFolder}/（登録済みの設定を維持）`
     : `画像フォルダ: assets/characters/${row.artFolder}/（IDから自動設定）`);
   folderHint.id="characterArtFolderHint";folderHint.className="hint";
-  append(box,"p","キャラIDと画像フォルダ名は同一です。PNGは assets/characters/〈キャラID〉/ に置いてください。").className="hint";
+  append(box,"p","キャラIDと画像フォルダ名は同一です。可逆圧縮WebPは assets/characters/〈キャラID〉/ に置いてください。").className="hint";
   for(const [field,title] of [["inGacha","ガチャに登場する"],["walkInTown","屋外に登場する（美容室所属の子は対象外）"]]){
     const label=append(box,"label");label.className="controls";
     const input=append(label,"input");input.type="checkbox";input.checked=row[field];

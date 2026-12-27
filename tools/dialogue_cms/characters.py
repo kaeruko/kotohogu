@@ -27,6 +27,16 @@ AREA_IDS = {"plaza", "park", "shopping", "village", "library", "salon"}
 DIRECTIONS = ("front", "back", "left", "right")
 
 
+def frames_for(resident):
+    names = ["idle_front_01.webp", "clap_front_01.webp", "clap_front_02.webp"]
+    for direction in DIRECTIONS:
+        # Shiba's left walk is mirrored by Flutter.
+        if resident["id"] == "001_shiba" and direction == "left":
+            continue
+        names.extend(f"walk_{direction}_{frame:02d}.webp" for frame in range(1, 5))
+    return names
+
+
 def load_catalog():
     return json.loads(CATALOG.read_text(encoding="utf-8"))
 
@@ -90,13 +100,7 @@ def validate_catalog(document, previous=None, *, characters_root=None):
         directory = root / folder
         if not directory.is_dir() or not directory.resolve().is_relative_to(root.resolve()):
             raise ValueError(f"Sprite folder not found: {folder}")
-        required = ["idle_front_01.png", "clap_front_01.png", "clap_front_02.png"]
-        required += [
-            f"walk_{direction}_{frame:02d}.png"
-            for direction in DIRECTIONS
-            for frame in range(1, 5)
-            if not (identifier == "001_shiba" and direction == "left")
-        ]
+        required = frames_for(row)
         missing = [name for name in required if not (directory / name).is_file()]
         if missing:
             raise ValueError(f"Missing sprite in {folder}: {missing[0]}")
@@ -183,9 +187,12 @@ def generate_dart(source, characters):
 
 def generate_pubspec(source, characters):
     # The tutorial character is registered separately, without gacha access.
-    folders = sorted({row["artFolder"] for row in characters
-                      if row["artFolder"] != "013_kotohogisu"})
-    rows = "\n".join(f"    - assets/characters/{folder}/" for folder in folders)
+    rows = "\n".join(
+        f"    - assets/characters/{row['artFolder']}/{frame}"
+        for row in sorted(characters, key=lambda item: item["artFolder"])
+        if row["artFolder"] != "013_kotohogisu"
+        for frame in frames_for(row)
+    )
     return replace_section(source, ASSETS_START, ASSETS_END, rows)
 
 

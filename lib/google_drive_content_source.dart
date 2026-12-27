@@ -55,7 +55,9 @@ Uri parseGoogleDriveContentEndpoint(String body) {
   return pinnedUri;
 }
 
-/// The mutable pointer lives at the CDN root. No query, fragment, or user info.
+// Legacy clients continue reading the PNG release at /current.json.
+const _webpPointer = '/releases/webp-current.json';
+
 bool isCurrentReleasePointerUri(Uri uri) =>
     uri.scheme == 'https' &&
     uri.host.isNotEmpty &&
@@ -63,12 +65,12 @@ bool isCurrentReleasePointerUri(Uri uri) =>
     uri.userInfo.isEmpty &&
     !uri.hasQuery &&
     !uri.hasFragment &&
-    uri.path == '/current.json';
+    (uri.path == '/current.json' || uri.path == _webpPointer);
 
 /// Validate the exact publishing format. Never infer or try another release.
 Uri parseCurrentReleasePointer(Uri pointerUri, String body) {
   if (!isCurrentReleasePointerUri(pointerUri)) {
-    throw FormatException('Expected an HTTPS /current.json URI: $pointerUri');
+    throw FormatException('Expected an HTTPS release pointer URI: $pointerUri');
   }
   final json = objectOf(jsonDecode(body), 'current.json');
   requireFields(json, {
@@ -126,21 +128,18 @@ Future<String> _downloadCurrentReleasePointer(Uri uri) async {
 
 /// The Drive file is deliberately not changed when a new release is published.
 /// Old app versions can still read the pinned Drive URL directly, while the
-/// current app uses that URL to identify the CDN and loads /current.json.
+/// current app uses that URL to identify the CDN and loads the WebP release pointer.
 Future<Uri> resolveDriveReleaseBaseUri(
   Uri configuredEndpoint, {
   Future<String> Function(Uri uri)? fetchPointer,
 }) async {
-  final Uri pointerUri;
-  if (isCurrentReleasePointerUri(configuredEndpoint)) {
-    pointerUri = configuredEndpoint;
-  } else {
-    final pinned = contentPreviewUri(configuredEndpoint.toString());
-    if (pinned.scheme != 'https') {
-      throw FormatException('Drive release origin must be HTTPS');
-    }
-    pointerUri = pinned.resolve('/current.json');
+  final origin = isCurrentReleasePointerUri(configuredEndpoint)
+      ? configuredEndpoint
+      : contentPreviewUri(configuredEndpoint.toString());
+  if (origin.scheme != 'https') {
+    throw FormatException('Drive release origin must be HTTPS');
   }
+  final pointerUri = origin.resolve(_webpPointer);
   final pointerBody =
       await (fetchPointer ?? _downloadCurrentReleasePointer)(pointerUri);
   return parseCurrentReleasePointer(pointerUri, pointerBody);

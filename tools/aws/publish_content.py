@@ -1,7 +1,7 @@
 """Publish immutable CMS snapshots using AWS CLI v2 (no Python AWS SDK).
 
 Required: an existing CloudFormation stack from tools/aws/content-stack.yaml.
-Only the final 'current.json' object is mutable. Upload and verify all release
+Only the WebP release pointer is mutable. Upload and verify all release
 objects first; failures stop without changing the active release pointer.
 """
 from __future__ import annotations
@@ -19,16 +19,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "dialogue_cms"))
-from server import runtime_catalog, runtime_sprite_path  # noqa: E402
+from server import runtime_catalog, runtime_sprite_path, sprite_bytes  # noqa: E402
 from events import load as load_oyasumi_event  # noqa: E402
 from timed_events import runtime_document as load_timed_events  # noqa: E402
-from characters import DIRECTIONS  # noqa: E402
+from characters import frames_for  # noqa: E402
 from story import (load_story, story_images,
                    story_image_bytes, story_image_mime)  # noqa: E402
 
-PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
-FRAMES = ("idle_front_01.png", "clap_front_01.png", "clap_front_02.png")
-SPRITE_DIRECTIONS = tuple(DIRECTIONS)
+WEBP_POINTER = "releases/webp-current.json"
 IMMUTABLE = "public,max-age=31536000,immutable"
 NO_CACHE = "no-store,no-cache,must-revalidate"
 STORY_PATH = Path("api/runtime/story")
@@ -42,18 +40,6 @@ def encode_json(payload):
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
-
-
-def frames_for(resident):
-    names = list(FRAMES)
-    for direction in SPRITE_DIRECTIONS:
-        if resident["id"] == "001_shiba" and direction == "left":
-            # The project's existing sprite contract explicitly mirrors right.
-            # Do not invent files or silently substitute another source image.
-            continue
-        names.extend(f"walk_{direction}_{frame:02d}.png"
-                     for frame in range(1, 5))
-    return names
 
 
 def _record(stage, relative, data, records):
@@ -87,9 +73,7 @@ def prepare(stage):
     for resident in catalog["characters"]:
         for frame in frames_for(resident):
             path = runtime_sprite_path(resident["artFolder"], frame)
-            raw = path.read_bytes()
-            if len(raw) < 24 or not raw.startswith(PNG_SIGNATURE) or raw[12:16] != b"IHDR":
-                raise ValueError(f"Invalid PNG sprite: {path}")
+            raw = sprite_bytes(path)
             relative = Path("api/runtime/sprites") / resident["artFolder"] / frame
             _record(stage, relative, raw, records)
     records.sort(key=lambda row: row["path"])
@@ -195,8 +179,8 @@ def publish(args):
         # CLI sync does not delete other releases or publish the live pointer.
         aws(args, "s3", "sync", str(stage / "api" / "runtime" / "sprites"),
             f"s3://{bucket}/{prefix}api/runtime/sprites/",
-            "--exclude", "*", "--include", "*.png",
-            "--content-type", "image/png", "--cache-control", IMMUTABLE,
+            "--exclude", "*", "--include", "*.webp",
+            "--content-type", "image/webp", "--cache-control", IMMUTABLE,
             "--sse", "AES256", "--only-show-errors", "--no-progress")
         upload(args, bucket, stage / "api" / "runtime" / "catalog",
                prefix + "api/runtime/catalog", "application/json", IMMUTABLE)
@@ -212,17 +196,17 @@ def publish(args):
         upload(args, bucket, stage / "manifest.json", prefix + "manifest.json",
                "application/json", IMMUTABLE)
         verify_release(args, bucket, prefix, records, stage / "manifest.json")
-        # Once every object is present, update the sole mutable entry point.
+        # Once every object is present, leave the legacy PNG pointer pinned.
         current = Path(tempdir) / "current.json"
         current.write_bytes(encode_json(pointer))
-        upload(args, bucket, current, "current.json", "application/json", NO_CACHE)
+        upload(args, bucket, current, WEBP_POINTER, "application/json", NO_CACHE)
         back = Path(tempdir) / "current-verified.json"
-        aws(args, "s3", "cp", f"s3://{bucket}/current.json", str(back),
+        aws(args, "s3", "cp", f"s3://{bucket}/{WEBP_POINTER}", str(back),
             "--only-show-errors", "--no-progress")
         if back.read_bytes() != current.read_bytes():
-            raise RuntimeError("Published current.json could not be verified")
+            raise RuntimeError(f"Published {WEBP_POINTER} could not be verified")
 
-    print(f"Published: https://{domain}/current.json", flush=True)
+    print(f"Published: https://{domain}/{WEBP_POINTER}", flush=True)
     print(f"Pinned release base URL: https://{domain}/releases/{release_id}/",
           flush=True)
     print("AWS upload confirmed; HTTPS/CloudFront retrieval must still be tested.",

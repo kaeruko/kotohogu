@@ -6,7 +6,7 @@ const owned=new Set();
 const current=()=>config.facilities.find(r=>r.id===$('room').value);
 const person=id=>characters.find(c=>c.id===id);
 const selected=()=>current().placements.find(p=>p.residentId===selectedId);
-const portrait=id=>'/api/runtime/sprites/'+person(id).artFolder+'/idle_front_01.png';
+const portrait=id=>'/api/runtime/sprites/'+person(id).artFolder+'/idle_front_01.webp';
 const publicRoom=room=>room.id==='community_center';
 const fixedClinicStaff=room=>room.id==='hospital';
 async function request(url,options){const response=await fetch(url,options);const data=await response.json();if(!response.ok)throw Error(data.error||'読み込みに失敗しました');return data;}

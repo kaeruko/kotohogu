@@ -95,7 +95,7 @@ flutter emulators --launch "YOUR_EMULATOR_ID"
 .\scripts\run_android.ps1 -DeviceId emulator-5554
 ~~~
 
-**通常起動の注意：** 現在はGoogle Driveの接続先情報とCloudFrontの `current.json` を使うため、ネットワークが必要です。CMSのローカルサーバーは不要です。データ取得や検証が失敗した場合は、別データへ自動切り替えせず停止します。
+**通常起動の注意：** 現在はGoogle Driveの接続先情報とCloudFrontの `releases/webp-current.json` を使うため、ネットワークが必要です。CMSのローカルサーバーは不要です。データ取得や検証が失敗した場合は、別データへ自動切り替えせず停止します。
 
 ### Androidエミュレーターで `not enough space` と表示されたとき
 
@@ -165,7 +165,7 @@ python tools/aws/publish_content.py --stack kotohogu-content --region ap-northea
 
 `new-aws` はこの環境で使用していたプロファイル名の例です。実際に設定済みのAWS CLIプロファイルが異なる場合は、**2コマンドとも同じ正しい名前へ明示的に置き換え**てください。アカウントを確認できない場合はアップロードしないでください。CMSの編集内容を先に保存してください。発行に `server.py` の起動は不要です。
 
-ツールがキャラ・セリフ・画像・イベント・ストーリーなどを検証し、S3へ不変リリースを転送・照合したあと、最後にCloudFront用の `current.json` を更新します。発行結果のURLとCloudFrontの `current.json` を確認してください。**Google Driveの `kotohogu_api.txt` は毎回編集しません**。対象ファイルを `main` にpushするとGitHub Actionsの **Publish AWS content** からも配信されます。詳細は [AWS配信手順](tools/aws/README.md)。
+ツールがキャラ・セリフ・画像・イベント・ストーリーなどを検証し、S3へ不変リリースを転送・照合したあと、最後にCloudFront用の `releases/webp-current.json` を更新します。発行結果のURLとCloudFrontの `releases/webp-current.json` を確認してください。**Google Driveの `kotohogu_api.txt` は毎回編集しません**。対象ファイルを `main` にpushするとGitHub Actionsの **Publish AWS content** からも配信されます。詳細は [AWS配信手順](tools/aws/README.md)。
 
 ### 停止・確認
 
@@ -186,7 +186,7 @@ flutter run -t lib/main.dart
 
 複数デバイスがある場合は `flutter run -d <device-id> -t lib/main.dart` で指定してください。Flutter SDKやAndroid SDK／Xcodeのセットアップは利用する環境に応じて事前に行います。
 
-**現在の通常起動はネットワーク接続が必要です。** アプリは起動時にGoogle Driveの公開テキストからCloudFrontの接続先を特定し、そのCloudFrontの `current.json` から最新の不変リリースを確定して配信データを取得します。Drive・`current.json`・JSONの取得や検証に失敗した場合はエラーを表示して止まり、別のデータへ暗黙に切り替えません。
+**現在の通常起動はネットワーク接続が必要です。** アプリは起動時にGoogle Driveの公開テキストからCloudFrontの接続先を特定し、そのCloudFrontの `releases/webp-current.json` から最新の不変リリースを確定して配信データを取得します。Drive・`releases/webp-current.json`・JSONの取得や検証に失敗した場合はエラーを表示して止まり、別のデータへ暗黙に切り替えません。
 
 ### アプリアイコン
 
@@ -255,12 +255,12 @@ tools/aws/publish_content.py
           ↑
 Google Driveの kotohogu_api.txt に接続先URLを記載
           ↑
-アプリがDriveの接続先からCloudFront /current.jsonを読み、最新リリースを取得
+アプリがDriveの接続先からCloudFront /releases/webp-current.jsonを読み、最新リリースを取得
 ```
 
-配信するJSON・スプライトは検証後に**内容に基づく不変のリリースパス**へアップロードされます。`current.json` は最新版を指し、新しいアプリはGoogle Driveに保存した接続先URLからこのポインタを取得して参照するリリースを決めます。これにより、**普段のCMS更新ではAWSへのアップロードだけでよく、Google Driveの変更は不要**です。旧アプリは従来の固定リリースを参照し続けるため、最新版に追従するにはアプリ更新が必要です。
+配信するJSON・スプライトは検証後に**内容に基づく不変のリリースパス**へアップロードされます。`releases/webp-current.json` は最新版を指し、新しいアプリはGoogle Driveに保存した接続先URLからこのポインタを取得して参照するリリースを決めます。これにより、**普段のCMS更新ではAWSへのアップロードだけでよく、Google Driveの変更は不要**です。旧アプリ用の /current.json と配信済みリリースは保持します。
 
-住民・セリフ・スプライトなどの配信対象を `main` へpushすると、GitHub Actions の **Publish AWS content** が自動発行します。必要なら `main` ブランチから手動実行もできます。GitHub OIDC の短期認証を使うため、AWSアクセスキーをGitHubへ保存する必要はありません。公開前にCMS・発行ツール・Flutter側の配信契約を検証し、公開後にCloudFrontの `current.json` とマニフェストまで確認します。
+住民・セリフ・スプライトなどの配信対象を `main` へpushすると、GitHub Actions の **Publish AWS content** が自動発行します。必要なら `main` ブランチから手動実行もできます。GitHub OIDC の短期認証を使うため、AWSアクセスキーをGitHubへ保存する必要はありません。公開前にCMS・発行ツール・Flutter側の配信契約を検証し、公開後にCloudFrontの `releases/webp-current.json` とマニフェストまで確認します。
 
 ローカルから発行する場合の例：
 
@@ -269,7 +269,7 @@ $awsProfile = 'kotohogu' # 実際に設定したAWS CLIプロファイル名に�
 python tools/aws/publish_content.py --stack kotohogu-content --region ap-northeast-1 --profile $awsProfile
 ```
 
-発行後、CloudFrontの `/current.json` が更新されます。**既存の `kotohogu_api.txt` は書き換えないでください**。新しいアプリではそこに記載されたURLのCloudFrontドメインから最新版を取得します。発行時に出る `Pinned release base URL` は特定のリリースを手動確認するためにも利用できます。
+発行後、CloudFrontの `/releases/webp-current.json` が更新されます。**既存の `kotohogu_api.txt` は書き換えないでください**。新しいアプリではそこに記載されたURLのCloudFrontドメインから最新版を取得します。発行時に出る `Pinned release base URL` は特定のリリースを手動確認するためにも利用できます。
 
 初回のインフラ構築、AWS権限、公開内容の検証、Drive共有設定については [AWS配信の手順](tools/aws/README.md) を参照してください。認証情報、署名鍵、パスワードはGitへコミットしないでください。
 
@@ -343,6 +343,10 @@ GitHub Actionsでは、Flutterの解析・テスト・WebビルドやPythonの�
 
 `037_tora` は引退済みのIDとして残します。ガチャ・まち・拍手・配信カタログには登場しません。公民館の体操教室は `057_kamo` が引き継ぎます。新しいアプリで旧セーブを読み込むとコーチの獲得数をかもにいさんに合算し、消費済みの抽選回数とことほぎ残高を保持します。旧コーチの達成会話3本の既読も新IDに引き継ぎます。初回挨拶は新しい住民として読めます。旧アプリの公民館表示は更新されないため、アプリの再ビルドとコンテンツ配信の両方が必要です。
 
+### キャラクター画像
+
+PNG・WebPの原画を分割すると、各コマと再構成シートを可逆圧縮WebPで出力します。一括版では同じ出力名の入力が複数あると分割前に停止します。原画と確認用GIFは保管し、Flutterには実行用の各コマだけを登録します。通常キャラの一覧はCMSで保存すると更新されます。体操・着席などの追加ポーズは pubspec.yaml のCMS生成範囲外に個別登録してください。
+
 ### スプライト分割時の位置調整
 
 `assets/characters/Split-KotohoguSprites.ps1` に `-Align` を指定できます。`Keep`（既定）は従来の位置を維持、`Center` は各288×288コマのキャラ本体を上下左右中央に、`BottomCenter` は左右中央かつ本体の最下端をy=264（下24pxの余白）に揃えます。本体はアルファ5%超の最大8近傍前景連結成分を基準にし、離れたエフェクトは中心計算から除外しますが画像全体を一緒に移動します。本体とつながったエフェクトは区別できません。歩行の上下動を維持したい場合は `Keep`、座りポーズには `BottomCenter` を推奨します。`-AlphaNoisePercent 2` を明示すると不透明度2%以下の画素を完全透過にします（既定0、許容0〜4の整数）。位置調整による縮尺変更はありません。本体を特定できないコマ・境界に接したコマ・移動後に効果線を含めて収まらないコマはエラーで停止します。既存フォルダは上書きしません。途中で停止した場合は出力フォルダが残ります。
@@ -356,4 +360,4 @@ cd C:\Users\mail\work\kotohogu\assets\characters
 
 ### 公園のベンチと居眠り
 
-昼の通常の公園では、だいくさん（右のベンチ、30秒休憩、5回に1回居眠り）とかもにいさん（左のベンチ、15秒休憩、居眠りなし）が散歩→移動→着席→散歩を繰り返します。会話を始めると居眠りを解除し、その休憩中は再び眠りません。イベント・夜景・アニメーション軽減中はベンチ演出を行いません。かもにいさんは未整列の既存素材のため、座り正面1コマのみ使用し、実測した本体の中心・足元で補正します。現在の座標・時間は `lib/park_bench.dart` のアプリ内設定です（AWSによる変更には未対応）。新規画像を含むため再ビルドが必要です。右下に居眠りポーズがある4×4シートは分割時に `-IncludeSleep` を指定すると `sleep_front_01.png` も生成されます。通常の15コマシートでは指定しません。
+昼の通常の公園では、だいくさん（右のベンチ、30秒休憩、5回に1回居眠り）とかもにいさん（左のベンチ、15秒休憩、居眠りなし）が散歩→移動→着席→散歩を繰り返します。会話を始めると居眠りを解除し、その休憩中は再び眠りません。イベント・夜景・アニメーション軽減中はベンチ演出を行いません。かもにいさんは未整列の既存素材のため、座り正面1コマのみ使用し、実測した本体の中心・足元で補正します。現在の座標・時間は `lib/park_bench.dart` のアプリ内設定です（AWSによる変更には未対応）。新規画像を含むため再ビルドが必要です。右下に居眠りポーズがある4×4シートは分割時に `-IncludeSleep` を指定すると `sleep_front_01.webp` も生成されます。通常の15コマシートでは指定しません。

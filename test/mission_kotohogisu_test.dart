@@ -31,11 +31,11 @@ void main() {
 
     expect(find.byKey(const ValueKey('mission-kotohogisu')), findsOneWidget);
     expect(find.text('セルフケア一覧'), findsWidgets);
-    expect(asset(), 'assets/characters/013_kotohogisu/walk_right_01.png');
+    expect(asset(), 'assets/characters/013_kotohogisu/walk_right_01.webp');
 
     final initialPosition = tester.getTopLeft(mascot);
     await tester.pump(const Duration(milliseconds: 190));
-    expect(asset(), 'assets/characters/013_kotohogisu/walk_right_02.png');
+    expect(asset(), 'assets/characters/013_kotohogisu/walk_right_02.webp');
     expect(tester.getTopLeft(mascot).dx, greaterThan(initialPosition.dx));
 
     for (var i = 0; i < 7; i++) {
@@ -73,10 +73,10 @@ void main() {
     final mascot = find.byKey(const ValueKey('mission-kotohogisu-sprite'));
     String asset() =>
         (tester.widget<Image>(mascot).image as AssetImage).assetName;
-    expect(asset(), 'assets/characters/013_kotohogisu/idle_front_01.png');
+    expect(asset(), 'assets/characters/013_kotohogisu/idle_front_01.webp');
     final initialPosition = tester.getTopLeft(mascot);
     await tester.pump(const Duration(seconds: 3));
-    expect(asset(), 'assets/characters/013_kotohogisu/idle_front_01.png');
+    expect(asset(), 'assets/characters/013_kotohogisu/idle_front_01.webp');
     expect(tester.getTopLeft(mascot), initialPosition);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());

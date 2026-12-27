@@ -24,6 +24,32 @@ INDEX = Path(__file__).with_name("index.html")
 SPRITES = ROOT / "assets" / "characters"
 
 
+def sprite_bytes(image):
+    """Require a single lossless WebP frame, including in extended RIFF files."""
+    raw = image.read_bytes()
+    if (len(raw) < 26 or raw[:4] != b"RIFF" or raw[8:12] != b"WEBP"
+            or int.from_bytes(raw[4:8], "little") != len(raw) - 8):
+        raise ValueError(f"Invalid WebP sprite: {image} (RIFF header or length)")
+    offset = 12
+    found = False
+    while offset < len(raw):
+        tag = raw[offset:offset + 4]
+        size = int.from_bytes(raw[offset + 4:offset + 8], "little")
+        end = offset + 8 + size + (size & 1)
+        if (offset + 8 > len(raw) or end > len(raw)
+                or tag in (b"VP8 ", b"ANIM", b"ANMF")):
+            raise ValueError(f"Invalid WebP sprite: {image} (chunk={tag!r}, offset={offset})")
+        if tag == b"VP8L":
+            if (found or size <= 5 or raw[offset + 8] != 0x2f
+                    or raw[offset + 12] & 0xe0):
+                raise ValueError(f"Invalid WebP sprite: {image} (VP8L at {offset})")
+            found = True
+        offset = end
+    if not found:
+        raise ValueError(f"Invalid WebP sprite: {image} (missing VP8L)")
+    return raw
+
+
 def portrait_path(folder):
     """Read only the front idle sprite from a safe asset directory."""
     if (not isinstance(folder, str)
@@ -31,18 +57,18 @@ def portrait_path(folder):
             or ".." in folder):
         raise ValueError("Invalid character sprite folder")
     root = SPRITES.resolve()
-    image = (root / folder / "idle_front_01.png").resolve()
+    image = (root / folder / "idle_front_01.webp").resolve()
     if not image.is_relative_to(root):
         raise ValueError("Portrait path escapes the sprite directory")
     if not image.is_file():
         raise FileNotFoundError(
-            f"Portrait not found: assets/characters/{folder}/idle_front_01.png")
+            f"Portrait not found: assets/characters/{folder}/idle_front_01.webp")
     return image
 
 
 RUNTIME_SPRITE_FILE = re.compile(
     r"(?:idle_front_01|clap_front_0[12]|"
-    r"walk_(?:front|back|left|right)_0[1-4])\.png\Z"
+    r"walk_(?:front|back|left|right)_0[1-4])\.webp\Z"
 )
 
 
@@ -407,10 +433,8 @@ class Handler(BaseHTTPRequestHandler):
                 if set(args) != {"folder"} or len(args["folder"]) != 1:
                     raise ValueError("Exactly one portrait folder is required")
                 image = portrait_path(args["folder"][0])
-                raw = image.read_bytes()
-                if not raw.startswith(b"\x89PNG\r\n\x1a\n"):
-                    raise OSError(f"Not a valid PNG: {image}")
-                self._headers(200, "image/png", len(raw))
+                raw = sprite_bytes(image)
+                self._headers(200, "image/webp", len(raw))
                 self.wfile.write(raw)
             except ValueError as exc:
                 self._send(400, {"error": str(exc)})
@@ -459,10 +483,8 @@ class Handler(BaseHTTPRequestHandler):
                 if len(segments) != 2:
                     raise ValueError("Runtime sprite requires folder and filename")
                 image = runtime_sprite_path(*segments)
-                raw = image.read_bytes()
-                if not raw.startswith(b"\x89PNG\r\n\x1a\n"):
-                    raise OSError(f"Invalid PNG file: {image}")
-                self._headers(200, "image/png", len(raw))
+                raw = sprite_bytes(image)
+                self._headers(200, "image/webp", len(raw))
                 self.wfile.write(raw)
             except ValueError as exc:
                 self._send(400, {"error": str(exc)})

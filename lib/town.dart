@@ -746,8 +746,8 @@ class _TownSceneState extends State<TownScene> {
     final walking = pose.direction != null &&
         !_remotePauseStarted.containsKey(resident.id) && !reduced;
     final filename = walking
-        ? 'walk_${pose.direction!.name}_0${pose.frame + 1}.png'
-        : 'idle_front_01.png';
+        ? 'walk_${pose.direction!.name}_0${pose.frame + 1}.webp'
+        : 'idle_front_01.webp';
     final uri = remoteSpriteUri(baseUri, resident, filename);
     final scale = size * _townResidentScale(origin.$2) *
         _townAreaResidentScale(widget.area);

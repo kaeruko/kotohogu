@@ -75,7 +75,7 @@ class _CommunityCenterRoomState extends State<CommunityCenterRoom> {
     // A conversation or reduced-motion setting keeps everyone still.
     if (!_animationsEnabled || _talking) {
       return isAttendee
-          ? '${CommunityCenterRoom.kneeExerciseSpriteFolder}/idle_front_01.png'
+          ? '${CommunityCenterRoom.kneeExerciseSpriteFolder}/idle_front_01.webp'
           : resident.exerciseFrontAsset(null);
     }
 
@@ -83,7 +83,7 @@ class _CommunityCenterRoomState extends State<CommunityCenterRoom> {
     final frame = (_exerciseTicks ~/ 3) % 4;
     if (isAttendee) {
       final number = (frame + 1).toString().padLeft(2, '0');
-      return '${CommunityCenterRoom.kneeExerciseSpriteFolder}/walk_front_$number.png';
+      return '${CommunityCenterRoom.kneeExerciseSpriteFolder}/walk_front_$number.webp';
     }
     return resident.exerciseFrontAsset(frame);
   }

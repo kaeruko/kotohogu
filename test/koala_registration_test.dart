@@ -11,12 +11,12 @@ void main() {
     expect(koala.walkInTown, isTrue);
     expect(koala.inGacha, isTrue);
     expect(TownResident.gachaPool, contains(koala));
-    expect(koala.idleAsset, 'assets/characters/049_koara/idle_front_01.png');
+    expect(koala.idleAsset, 'assets/characters/049_koara/idle_front_01.webp');
     expect(koala.clapAssets, [
-      'assets/characters/049_koara/clap_front_01.png',
-      'assets/characters/049_koara/clap_front_02.png',
+      'assets/characters/049_koara/clap_front_01.webp',
+      'assets/characters/049_koara/clap_front_02.webp',
     ]);
     expect(koala.walkAsset(WalkDirection.right, 0),
-        'assets/characters/049_koara/walk_right_01.png');
+        'assets/characters/049_koara/walk_right_01.webp');
   });
 }

@@ -47,7 +47,7 @@ void main() {
     expect(parseGoogleDriveContentEndpoint(' $pointer\n').toString(), pointer);
   });
 
-  test('existing pinned Drive file resolves latest release from current.json',
+  test('pinned and legacy Drive URLs resolve only the WebP release',
       () async {
     const pointer = 'https://d2aowvb1pjx3w2.cloudfront.net/current.json';
     const manifestHash =
@@ -57,7 +57,8 @@ void main() {
       Uri.parse(url),
       fetchPointer: (uri) async {
         calls++;
-        expect(uri.toString(), pointer);
+        expect(uri.toString(),
+            'https://d2aowvb1pjx3w2.cloudfront.net/releases/webp-current.json');
         return jsonEncode({
           'schemaVersion': 1,
           'releaseId': sha,
@@ -76,7 +77,8 @@ void main() {
     final direct = await resolveDriveReleaseBaseUri(
       Uri.parse(pointer),
       fetchPointer: (uri) async {
-        expect(uri.toString(), pointer);
+        expect(uri.toString(),
+            'https://d2aowvb1pjx3w2.cloudfront.net/releases/webp-current.json');
         return jsonEncode({
           'schemaVersion': 1,
           'releaseId': sha,

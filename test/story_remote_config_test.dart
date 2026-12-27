@@ -65,7 +65,7 @@ void main() {
         remoteSpriteUri(
           base,
           residents.residentById(speaker),
-          'idle_front_01.png',
+          'idle_front_01.webp',
         ),
       );
     },

@@ -22,7 +22,7 @@ void main() {
     expect(seated.walk.y + .045, closeTo(bear.seatY, 1e-9));
     expect(pose(19599).sleeping, isFalse);
     expect(pose(19600).sleeping, isTrue);
-    expect(pose(19600).asset, '${bear.folder}/sleep_front_01.png');
+    expect(pose(19600).asset, '${bear.folder}/sleep_front_01.webp');
     expect(pose(44599).sleeping, isTrue);
     expect(pose(44600).sleeping, isFalse);
     expect(pose(30000).sleeping, isTrue);
@@ -54,10 +54,10 @@ void main() {
     for (final bench in parkBenches.values) {
       for (var i = 1; i <= 4; i++) {
         final frame = i.toString().padLeft(2, '0');
-        expect(File('${bench.folder}/walk_front_$frame.png').existsSync(), isTrue);
+        expect(File('${bench.folder}/walk_front_$frame.webp').existsSync(), isTrue);
       }
       if (bench.sleepEvery > 0) {
-        expect(File('${bench.folder}/sleep_front_01.png').existsSync(), isTrue);
+        expect(File('${bench.folder}/sleep_front_01.webp').existsSync(), isTrue);
       }
     }
   });

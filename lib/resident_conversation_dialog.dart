@@ -337,7 +337,7 @@ class RemoteVisitorConversationDialog extends StatelessWidget {
                 remoteSpriteUri(
                   baseUri,
                   speaker,
-                  'idle_front_01.png',
+                  'idle_front_01.webp',
                 ).toString(),
                 fit: BoxFit.contain,
                 errorBuilder: (context, error, stackTrace) => Tooltip(

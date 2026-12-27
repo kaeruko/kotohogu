@@ -73,12 +73,12 @@ class _KotohogisuTutorialState extends State<KotohogisuTutorial> {
                                     1;
                                 final suffix =
                                     frame.toString().padLeft(2, '0');
-                                sprite = '${base}walk_left_$suffix.png';
+                                sprite = '${base}walk_left_$suffix.webp';
                               } else {
                                 sprite = switch (_step) {
-                                  0 => '${base}idle_front_01.png',
-                                  1 => '${base}clap_front_01.png',
-                                  _ => '${base}clap_front_02.png',
+                                  0 => '${base}idle_front_01.webp',
+                                  1 => '${base}clap_front_01.webp',
+                                  _ => '${base}clap_front_02.webp',
                                 };
                               }
                               return Transform.translate(

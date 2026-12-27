@@ -54,7 +54,7 @@ class _FirstCareGuideState extends State<FirstCareGuide> {
                       Row(
                         children: [
                           Image.asset(
-                            'assets/characters/013_kotohogisu/idle_front_01.png',
+                            'assets/characters/013_kotohogisu/idle_front_01.webp',
                             width: 76,
                             height: 76,
                             fit: BoxFit.contain,

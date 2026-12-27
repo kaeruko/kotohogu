@@ -35,7 +35,7 @@ StoryCatalog parseHostedStory(
     for (final resident in residents.characters)
       resident.id: StorySpeaker.hosted(
         resident.label,
-        remoteSpriteUri(baseUri, resident, 'idle_front_01.png'),
+        remoteSpriteUri(baseUri, resident, 'idle_front_01.webp'),
       ),
   };
   final ids = <String>{};

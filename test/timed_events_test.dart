@@ -157,10 +157,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 450));
     expect(asset(), contains('057_kamo_taisou/walk_front_'));
     await tester.pumpWidget(scene(true));
-    expect(asset(), 'assets/characters/057_kamo_taisou/idle_front_01.png');
-    expect(kamo.idleAsset, 'assets/characters/057_kamo/idle_front_01.png');
+    expect(asset(), 'assets/characters/057_kamo_taisou/idle_front_01.webp');
+    expect(kamo.idleAsset, 'assets/characters/057_kamo/idle_front_01.webp');
     expect(kamo.walkAsset(WalkDirection.front, 0),
-        'assets/characters/057_kamo/walk_front_01.png');
+        'assets/characters/057_kamo/walk_front_01.webp');
     expect(kamo.clapAssets.every((path) => path.startsWith('assets/characters/057_kamo/')), isTrue);
     expect(() => kamo.exerciseFrontAsset(4), throwsRangeError);
     expect(tester.takeException(), isNull);

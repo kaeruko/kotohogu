@@ -75,8 +75,8 @@ class ParkBench {
       final frame = resident == TownResident.c057_kamo ? 1
           : talking ? 2 : ((phase - sitStart) ~/ 2400) % 4 + 1;
       final number = frame.toString().padLeft(2, '0');
-      final asset = sleep ? '$folder/sleep_front_01.png'
-          : '$folder/walk_front_$number.png';
+      final asset = sleep ? '$folder/sleep_front_01.webp'
+          : '$folder/walk_front_$number.webp';
       return ParkBenchPose(TownWalkPose(x: targetX, y: targetY,
           direction: null, frame: 0), asset: asset, sleeping: sleep,
           visualScale: seatedScale);
