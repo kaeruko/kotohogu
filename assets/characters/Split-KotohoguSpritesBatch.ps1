@@ -16,10 +16,12 @@
 .NOTES
   ImageMagick 7 の magick コマンドが必要です。
   -SkipExisting は完成済みの出力フォルダがある場合にスキップします。
-  ファイル一覧を検証し、欠損がある場合は停止します。
+  ファイル一覧を検証し、欠損・空ファイル・未知のPNGがある場合は停止します。
+  既存出力の sleep_front_01.png は任意の追加素材として許容します。
   -Align と -AlphaNoisePercent は分割スクリプトへ渡します。Keep（既定）/ Center / BottomCenter。
   -SkipExisting は既存画像の位置を変更しません。
-  -IncludeSleep は対象の全シートに右下の居眠りポーズを要求します。混在時は個別分割してください。
+  -IncludeSleep は新規分割の全シートに右下の居眠りポーズを要求し、既存出力にも居眠り画像を要求します。
+  新規分割で居眠りポーズの有無が混在する場合は個別分割してください。
   ZIPファイルは生成しません。既存のZIPは変更しません。
 #>
 [CmdletBinding(SupportsShouldProcess = $true)]
@@ -94,7 +96,11 @@ function Assert-CompleteSpriteOutput {
         'preview_walk_right.gif',
         'preview_clap.gif'
     )
-    if ($IncludeSleep) { $required += 'sleep_front_01.png' }
+    # 既存出力は居眠りポーズの有無が混在する。存在する場合も必須ファイルと同様に検証する。
+    $sleepPath = Join-Path $Directory 'sleep_front_01.png'
+    if ($IncludeSleep -or (Test-Path -LiteralPath $sleepPath)) {
+        $required += 'sleep_front_01.png'
+    }
     foreach ($direction in @('front', 'back', 'right', 'left')) {
         for ($frame = 1; $frame -le 4; $frame++) {
             $required += ("walk_${direction}_{0:D2}.png" -f $frame)
@@ -111,10 +117,11 @@ function Assert-CompleteSpriteOutput {
             throw "既存の出力ファイルが空です: $filePath"
         }
     }
-    $actualPngs = @(Get-ChildItem -LiteralPath $Directory -Filter '*.png' -File)
-    $expectedPngs = if ($IncludeSleep) { 21 } else { 20 }
-    if ($actualPngs.Count -ne $expectedPngs) {
-        throw "既存の出力PNGの数が想定外です: $Directory (expected=$expectedPngs, actual=$($actualPngs.Count))"
+    $actualPngs = @(Get-ChildItem -LiteralPath $Directory -Filter '*.png' -File -ErrorAction Stop)
+    $expectedPngs = @($required | Where-Object { $_ -like '*.png' })
+    $unexpectedPngs = @($actualPngs | Where-Object { $_.Name -notin $expectedPngs } | ForEach-Object { $_.Name })
+    if ($unexpectedPngs.Count -gt 0 -or $actualPngs.Count -ne $expectedPngs.Count) {
+        throw "既存の出力PNGが想定外です: $Directory (expected=$($expectedPngs.Count), actual=$($actualPngs.Count), unexpected=$($unexpectedPngs -join ', '))"
     }
 }
 
