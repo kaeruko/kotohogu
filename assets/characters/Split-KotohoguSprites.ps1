@@ -1,7 +1,7 @@
 ﻿#requires -Version 5.1
 <#
 .SYNOPSIS
-  コトホグの4x4スプライトシート(PNG)を個別PNG/GIFに変換します。
+  コトホグの4x4スプライトシート(PNG/WebP)を個別PNG/GIFに変換します。
 .EXAMPLE
   .\Split-KotohoguSprites.ps1 -InputPng 'C:\Users\mail\Downloads\cat.png' -Name '004_neko'
 .EXAMPLE
@@ -21,6 +21,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true, Position = 0)]
+    [Alias('InputImage')]
     [string] $InputPng,
     [Parameter()]
     [string] $Name,
@@ -170,8 +171,8 @@ function Align-SpriteFrame {
 $magickCommand = Get-Command 'magick' -ErrorAction Stop
 $script:MagickExe = $magickCommand.Source
 $inputFile = Get-Item -LiteralPath $InputPng -ErrorAction Stop
-if ($inputFile.PSIsContainer -or $inputFile.Extension -ine '.png') {
-    throw "入力はPNGファイルで指定してください: $InputPng"
+if ($inputFile.PSIsContainer -or $inputFile.Extension -notin @('.png', '.webp')) {
+    throw "入力はPNGまたはWebPファイルで指定してください: $InputPng"
 }
 $source = $inputFile.FullName
 
@@ -193,8 +194,9 @@ if (Test-Path -LiteralPath $outDir) {
 $meta = & $script:MagickExe identify -format '%m|%w|%h|%[channels]|%[opaque]' $source
 if ($LASTEXITCODE -ne 0) { throw "ImageMagick identify failed (exit=$LASTEXITCODE): $source" }
 $parts = ($meta -join '').Trim() -split '\|'
-if ($parts.Count -ne 5 -or $parts[0] -cne 'PNG') {
-    throw "PNGのメタデータ取得に失敗しました: $meta"
+$expectedFormat = if ($inputFile.Extension -ieq '.webp') { 'WEBP' } else { 'PNG' }
+if ($parts.Count -ne 5 -or $parts[0] -cne $expectedFormat) {
+    throw "画像形式またはメタデータが不正です (expected=$expectedFormat): $meta"
 }
 $width = [int]::Parse($parts[1], [System.Globalization.CultureInfo]::InvariantCulture)
 $height = [int]::Parse($parts[2], [System.Globalization.CultureInfo]::InvariantCulture)
@@ -202,7 +204,7 @@ if ($width -ne $height -or $width -lt 400) {
     throw "4x4の正方形スプライトシートを指定してください。実際: ${width}x${height}"
 }
 if ($parts[3] -notmatch 'a' -or $parts[4] -ne 'False') {
-    throw "透過PNGではありません (channels=$($parts[3]), opaque=$($parts[4]))。背景を透過させてから実行してください。"
+    throw "透過画像ではありません (channels=$($parts[3]), opaque=$($parts[4]))。背景を透過させてから実行してください。"
 }
 
 New-Item -ItemType Directory -Path $outDir -ErrorAction Stop | Out-Null
