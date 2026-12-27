@@ -9670,6 +9670,43 @@
       "once": false,
       "logic": "all",
       "conditions": []
+    },
+    {
+      "id": "043_senior_cat_015",
+      "residentId": "043_senior_cat",
+      "text": "とんこさん、月桂樹の葉を燃やすとお金が入ってくるんですって！ ローズマリーやシナモンも使うそうよ。",
+      "priority": 25,
+      "once": true,
+      "logic": "all",
+      "conditions": [
+        {
+          "type": "site",
+          "siteId": "town"
+        },
+        {
+          "type": "townTogether",
+          "otherResidentId": "041_pig_middle"
+        }
+      ],
+      "reply": {
+        "residentId": "041_pig_middle",
+        "text": "あらぁ……燃やさなくても、お料理に入れたらいい香りになるわよぉ。"
+      },
+      "closing": "とんこさん、夢がないわねぇ。……でも、そのお茶もいただこうかしら。"
+    },
+    {
+      "id": "041_pig_middle_059",
+      "residentId": "041_pig_middle",
+      "text": "おちゃねこさんに「夢がないわねぇ」って言われちゃったの。うふふ。いい香りのお茶で明日もがんばろうって思えるなら、それはそれで素敵じゃない？",
+      "priority": 15,
+      "once": true,
+      "logic": "all",
+      "conditions": [
+        {
+          "type": "seenDialogue",
+          "dialogueId": "043_senior_cat_015"
+        }
+      ]
     }
   ]
 }
