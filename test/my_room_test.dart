@@ -159,7 +159,7 @@ void main() {
   testWidgets('every shared furniture and surface asset is bundled', (tester) async {
     final assets = (await AssetManifest.loadFromAssetBundle(rootBundle)).listAssets();
     final items = RoomSlot.shared.expand((slot) => slot.choices.keys).toSet();
-    expect(items, hasLength(105));
+    expect(items, hasLength(129));
     expect(RoomSlot.floor.choices, hasLength(26));
     expect(items.where(RoomSlot.isTiledFloor), hasLength(19));
     for (final item in items) {

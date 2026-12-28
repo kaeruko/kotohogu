@@ -23,6 +23,34 @@ const _indoorFloorTiles = <String, String>{
   'woven_floor_01': '織物の床',
 };
 
+// 6x4の夜の森シートから切り出した壁紙。assets/room/wallpapers/ に置く。
+const _nightWallpapers = <String, String>{
+  'night_bamboo_panda_01': '竹とパンダ',
+  'night_blue_mushroom_01': '青いきのこ',
+  'night_blue_mushroom_02': '青いきのこの群れ',
+  'night_branch_lantern_01': '枝のランタン',
+  'night_clover_mushroom_01': 'クローバーときのこ',
+  'night_crescent_01': '三日月',
+  'night_crescent_vine_01': '三日月とつる花',
+  'night_dark_leaves_01': '夜の葉っぱ',
+  'night_fern_01': 'シダ',
+  'night_forest_flowers_01': '森の花',
+  'night_full_moon_01': '満月',
+  'night_green_canopy_01': '緑の木々',
+  'night_green_canopy_02': '緑の茂み',
+  'night_hanging_lights_01': '吊るし灯り',
+  'night_leaf_panda_01': '葉っぱとパンダ',
+  'night_leaves_flower_01': '葉と白い花',
+  'night_moon_pond_01': '月と池',
+  'night_mushroom_lantern_01': 'きのことランタン',
+  'night_owl_branch_01': '枝のフクロウ',
+  'night_owl_fern_01': 'フクロウとシダ',
+  'night_red_panda_01': 'レッサーパンダ',
+  'night_red_panda_02': 'まるまるレッサーパンダ',
+  'night_star_jar_01': '星のびん',
+  'night_star_sprout_01': '星空と双葉',
+};
+
 enum RoomStyle {
   forest('夜の森'),
   sunlit('無地');
@@ -49,6 +77,7 @@ enum RoomSlot {
     'panel_wall': '板張り',
     'brick_wall': '白れんが',
     'leaf_wall': '若葉柄',
+    ..._nightWallpapers,
   }, style: RoomStyle.sunlit),
   bed('寝床', .31, .72, .48, .29, {
     'hammock': 'ハンモック',
@@ -236,13 +265,18 @@ enum RoomSlot {
   static bool isTiledFloor(String? item) =>
       _outdoorFloorTiles.containsKey(item) || _indoorFloorTiles.containsKey(item);
 
+  static bool isNightWallpaper(String? item) =>
+      _nightWallpapers.containsKey(item);
+
   static String assetPath(String item) {
-    final extension = isTiledFloor(item) ? 'webp' : 'png';
+    final extension =
+        isTiledFloor(item) || isNightWallpaper(item) ? 'webp' : 'png';
     return 'assets/room/${assetFolder(item)}/$item.$extension';
   }
 
   static String assetFolder(String item) {
     if (isTiledFloor(item)) return 'floors';
+    if (isNightWallpaper(item)) return 'wallpapers';
     for (final slot in shared) {
       if (slot.roseItems.containsKey(item)) return 'rose_cottage';
     }
