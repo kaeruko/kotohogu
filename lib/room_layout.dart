@@ -1,3 +1,28 @@
+const _outdoorFloorTiles = <String, String>{
+  'grass_clover_01': 'クローバーの草地',
+  'grass_clover_02': 'クローバーのじゅうたん',
+  'grass_flower_01': '白い花の草地',
+  'grass_flower_02': '小花の草地',
+  'grass_leaf_01': '若葉の草地',
+  'moss_sprout_01': '双葉と苔',
+  'soil_autumn_01': '紅葉の地面',
+  'soil_autumn_02': '秋の落ち葉',
+  'soil_forest_01': '森の林床',
+  'soil_pebble_01': '小石の土',
+  'soil_pebble_02': '石ころの道',
+  'soil_plain_01': '明るい土',
+  'soil_sprout_01': '双葉の庭',
+};
+
+const _indoorFloorTiles = <String, String>{
+  'wood_floor_01': 'はちみつ色の木の床',
+  'wood_floor_02': '茶色の木の床',
+  'wood_floor_03': '白木の床',
+  'tatami_01': '縁なし畳',
+  'tatami_02': '縁付き畳',
+  'woven_floor_01': '織物の床',
+};
+
 enum RoomStyle {
   forest('夜の森'),
   sunlit('無地');
@@ -16,6 +41,7 @@ enum RoomSlot {
     'moss': '苔のじゅうたん',
     'fallen_leaves': '落ち葉',
     'stone_path': '石畳',
+    ..._outdoorFloorTiles,
   }),
   bed('寝床', .31, .72, .48, .29, {
     'hammock': 'ハンモック',
@@ -54,6 +80,7 @@ enum RoomSlot {
     'herringbone_floor': '寄せ木',
     'stone_floor': '石の床',
     'tatami': 'たたみ',
+    ..._indoorFloorTiles,
   }, style: RoomStyle.sunlit),
   sofa('椅子', .325, .49, .46, .33, {
     'bear_sofa': 'くまのソファ',
@@ -201,7 +228,16 @@ enum RoomSlot {
     ...roseItems,
   };
 
+  static bool isTiledFloor(String? item) =>
+      _outdoorFloorTiles.containsKey(item) || _indoorFloorTiles.containsKey(item);
+
+  static String assetPath(String item) {
+    final extension = isTiledFloor(item) ? 'webp' : 'png';
+    return 'assets/room/${assetFolder(item)}/$item.$extension';
+  }
+
   static String assetFolder(String item) {
+    if (isTiledFloor(item)) return 'floors';
     for (final slot in shared) {
       if (slot.roseItems.containsKey(item)) return 'rose_cottage';
     }

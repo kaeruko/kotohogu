@@ -123,6 +123,7 @@ flutter:
     - assets/room/night_forest/
     - assets/room/sunlit/
     - assets/room/rose_cottage/
+    - assets/room/floors/
     - assets/kotohogu/parts/
     - assets/quests/
     - assets/characters/013_kotohogisu/idle_front_01.webp

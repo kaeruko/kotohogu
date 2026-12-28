@@ -6,7 +6,7 @@ import 'home_skin.dart';
 import 'room_layout.dart';
 
 const _assets = 'assets/room/night_forest';
-String _asset(String id) => 'assets/room/${RoomSlot.assetFolder(id)}/$id.png';
+String _asset(String id) => RoomSlot.assetPath(id);
 const _night = Color(0xff0a273a);
 const _cream = Color(0xfffff3d2);
 
@@ -473,6 +473,35 @@ class _Choice extends StatelessWidget {
   );
 }
 
+// New 256px square floor textures repeat without stretching or mirroring.
+class _TiledFloor extends StatelessWidget {
+  const _TiledFloor({super.key, required this.item, this.semanticLabel});
+
+  final String item;
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final tileSize = constraints.maxWidth / 4;
+      if (tileSize <= 0 || constraints.maxHeight <= 0) {
+        return const SizedBox.shrink();
+      }
+      return Image.asset(
+        _asset(item),
+        key: const ValueKey('room-floor-texture'),
+        scale: 256 / tileSize,
+        fit: BoxFit.none,
+        repeat: ImageRepeat.repeat,
+        alignment: Alignment.topLeft,
+        gaplessPlayback: true,
+        semanticLabel: semanticLabel,
+        excludeFromSemantics: semanticLabel == null,
+      );
+    },
+  );
+}
+
 class _Surface extends StatelessWidget {
   const _Surface({
     required this.slot,
@@ -495,23 +524,25 @@ class _Surface extends StatelessWidget {
       ),
       child: Semantics(
         label: slot.choices[item],
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final flipped in [false, true])
-              Expanded(
-                child: Transform.flip(
-                  flipX: flipped,
-                  child: Image.asset(
-                    _asset(item),
-                    fit: BoxFit.fill,
-                    gaplessPlayback: true,
-                    excludeFromSemantics: true,
-                  ),
-                ),
+        child: RoomSlot.isTiledFloor(item)
+            ? _TiledFloor(item: item)
+            : Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final flipped in [false, true])
+                    Expanded(
+                      child: Transform.flip(
+                        flipX: flipped,
+                        child: Image.asset(
+                          _asset(item),
+                          fit: BoxFit.fill,
+                          gaplessPlayback: true,
+                          excludeFromSemantics: true,
+                        ),
+                      ),
+                    ),
+                ],
               ),
-          ],
-        ),
       ),
     ),
   );
@@ -601,13 +632,19 @@ class _RoomScene extends StatelessWidget {
                       ),
                       child: GestureDetector(
                         onTap: () => onSelect(RoomSlot.floor, 0),
-                        child: Image.asset(
-                          _asset(floor),
-                          key: const ValueKey('room-floor'),
-                          fit: BoxFit.fill,
-                          gaplessPlayback: true,
-                          semanticLabel: RoomSlot.floor.choices[floor],
-                        ),
+                        child: RoomSlot.isTiledFloor(floor)
+                            ? _TiledFloor(
+                                key: const ValueKey('room-floor'),
+                                item: floor,
+                                semanticLabel: RoomSlot.floor.choices[floor],
+                              )
+                            : Image.asset(
+                                _asset(floor),
+                                key: const ValueKey('room-floor'),
+                                fit: BoxFit.fill,
+                                gaplessPlayback: true,
+                                semanticLabel: RoomSlot.floor.choices[floor],
+                              ),
                       ),
                     )
                   : _Surface(

@@ -158,11 +158,55 @@ void main() {
   testWidgets('every shared furniture and surface asset is bundled', (tester) async {
     final assets = (await AssetManifest.loadFromAssetBundle(rootBundle)).listAssets();
     final items = RoomSlot.shared.expand((slot) => slot.choices.keys).toSet();
-    expect(items, hasLength(86));
+    expect(items, hasLength(105));
+    expect(RoomSlot.floor.choices, hasLength(26));
+    expect(items.where(RoomSlot.isTiledFloor), hasLength(19));
     for (final item in items) {
-      expect(assets, contains('assets/room/${RoomSlot.assetFolder(item)}/$item.png'));
+      expect(assets, contains(RoomSlot.assetPath(item)));
     }
     expect(assets, contains('assets/room/night_forest/clearing.png'));
+  });
+
+  test('all new floor choices round-trip without changing the presets', () {
+    for (final item in RoomSlot.floor.choices.keys.where(RoomSlot.isTiledFloor)) {
+      final layout = const RoomLayout.initial().choose(RoomSlot.floor, item);
+      expect(RoomLayout.fromJson(layout.toJson())[RoomSlot.floor].item, item);
+      expect(RoomSlot.assetPath(item), 'assets/room/floors/$item.webp');
+      expect(layout.resetCurrent()[RoomSlot.floor].item, 'moss');
+    }
+    expect(RoomLayout.preset(RoomStyle.sunlit)[RoomSlot.floor].item, 'pine_floor');
+  });
+
+  testWidgets('new indoor and outdoor floors repeat square textures', (
+    tester,
+  ) async {
+    for (final (style, item) in [
+      (RoomStyle.sunlit, 'wood_floor_02'),
+      (RoomStyle.forest, 'grass_flower_01'),
+    ]) {
+      final layout = RoomLayout.preset(style).choose(RoomSlot.floor, item);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MyRoom(
+            key: ValueKey(item),
+            playerName: 'アキ',
+            initial: layout,
+            onSave: (_) async => true,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final texture = find.byKey(const ValueKey('room-floor-texture'));
+      expect(texture, findsOneWidget);
+      final image = tester.widget<Image>(texture);
+      expect(image.repeat, ImageRepeat.repeat);
+      expect(image.fit, BoxFit.none);
+      expect(image.alignment, Alignment.topLeft);
+      final provider = image.image as ExactAssetImage;
+      expect(provider.assetName, RoomSlot.assetPath(item));
+      expect(256 / provider.scale, closeTo(tester.getSize(texture).width / 4, .01));
+      expect(tester.takeException(), isNull);
+    }
   });
 
   test('background, wall, floor and furniture are independent', () {
