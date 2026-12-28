@@ -1,0 +1,31 @@
+{
+  "night_forest.webp": [
+    "tile_grid",
+    [
+      "night_leaves_flower_01",
+      "night_clover_mushroom_01",
+      "night_crescent_01",
+      "night_branch_lantern_01",
+      "night_green_canopy_01",
+      "night_owl_branch_01",
+      "night_red_panda_01",
+      "night_bamboo_panda_01",
+      "night_crescent_vine_01",
+      "night_mushroom_lantern_01",
+      "night_forest_flowers_01",
+      "night_star_jar_01",
+      "night_star_sprout_01",
+      "night_blue_mushroom_01",
+      "night_owl_fern_01",
+      "night_leaf_panda_01",
+      "night_full_moon_01",
+      "night_green_canopy_02",
+      "night_dark_leaves_01",
+      "night_blue_mushroom_02",
+      "night_hanging_lights_01",
+      "night_red_panda_02",
+      "night_fern_01",
+      "night_moon_pond_01"
+    ]
+  ]
+}
