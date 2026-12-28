@@ -319,7 +319,7 @@ enum RoomSlot {
   }
 }
 
-typedef RoomPiece = ({String? item, double x, double y});
+typedef RoomPiece = ({String? item, double x, double y, bool flipped});
 
 class RoomLayout {
   static const double sceneAspectRatio = 2 / 3;
@@ -350,6 +350,7 @@ class RoomLayout {
         item: null,
         x: slot.x,
         y: slot.y,
+        flipped: false,
       )]);
     }
     return layout;
@@ -364,6 +365,7 @@ class RoomLayout {
         item: sources.isEmpty ? null : source.items.keys.first,
         x: slot.fixed ? slot.x : source.x,
         y: slot.fixed ? slot.y : source.y,
+        flipped: false,
       )]);
     }
     return layout;
@@ -379,6 +381,7 @@ class RoomLayout {
           : null,
       x: slot.x,
       y: slot.y,
+      flipped: false,
     )]);
   }
 
@@ -397,18 +400,31 @@ class RoomLayout {
       updated.removeAt(index);
     } else {
       updated[index] = slot.fixed
-          ? (item: item, x: slot.x, y: slot.y)
-          : _position(slot, item, current.x, current.y);
+          ? (item: item, x: slot.x, y: slot.y, flipped: false)
+          : _position(
+              slot,
+              item,
+              current.x,
+              current.y,
+              flipped: current.flipped,
+            );
     }
     return _replace(slot, updated);
   }
 
-  static RoomPiece _position(RoomSlot slot, String? item, double x, double y) {
+  static RoomPiece _position(
+    RoomSlot slot,
+    String? item,
+    double x,
+    double y, {
+    bool flipped = false,
+  }) {
     final size = slot.placementSizeFor(item);
     return (
       item: item,
       x: x.clamp(size.width / 2, 1 - size.width / 2),
       y: y.clamp(size.height / 2, 1 - size.height / 2),
+      flipped: flipped,
     );
   }
 
@@ -416,7 +432,13 @@ class RoomLayout {
     slot = slot.category;
     if (slot.fixed) return this;
     final current = pieces(slot);
-    final moved = _position(slot, current[index].item, x, y);
+    final moved = _position(
+      slot,
+      current[index].item,
+      x,
+      y,
+      flipped: current[index].flipped,
+    );
     if (current[index] == moved) return this;
     return _replace(slot, current.toList()..[index] = moved);
   }
@@ -449,6 +471,7 @@ class RoomLayout {
         source.item,
         source.x + x,
         source.y + y,
+        flipped: source.flipped,
       );
       var space = 1.0;
       for (final other in current) {
@@ -466,6 +489,24 @@ class RoomLayout {
     return _replace(slot, [...current, next]);
   }
 
+  // Mirror the selected copy left-right. Surfaces cannot be flipped,
+  // and an empty entry has nothing to mirror.
+  RoomLayout flip(RoomSlot slot, {int index = 0}) {
+    slot = slot.category;
+    if (slot.fixed) return this;
+    final current = pieces(slot);
+    final source = current[index];
+    if (source.item == null) return this;
+    final updated = current.toList()
+      ..[index] = (
+        item: source.item,
+        x: source.x,
+        y: source.y,
+        flipped: !source.flipped,
+      );
+    return _replace(slot, updated);
+  }
+
   RoomLayout _replace(RoomSlot slot, List<RoomPiece> pieces) {
     slot = slot.category;
     final changes = {..._changes, slot: List<RoomPiece>.unmodifiable(pieces)};
@@ -480,6 +521,7 @@ class RoomLayout {
     'item': piece.item,
     'x': piece.x,
     'y': piece.y,
+    if (piece.flipped) 'flipped': true,
   };
 
   Map<String, Object> toJson() => {
@@ -526,7 +568,8 @@ class RoomLayout {
         if (value is! Map ||
             !value.containsKey('item') ||
             value['x'] is! num ||
-            value['y'] is! num) {
+            value['y'] is! num ||
+            (value['flipped'] != null && value['flipped'] is! bool)) {
           throw FormatException('Invalid placement: ${slot.name}');
         }
         final item = value['item'];
@@ -540,12 +583,18 @@ class RoomLayout {
         final target = slot.category;
         pieces.add(
           slot.fixed
-              ? (item: item as String?, x: target.x, y: target.y)
+              ? (
+                  item: item as String?,
+                  x: target.x,
+                  y: target.y,
+                  flipped: false,
+                )
               : _position(
                   target,
                   item as String?,
                   (value['x'] as num).toDouble(),
                   (value['y'] as num).toDouble(),
+                  flipped: value['flipped'] == true,
                 ),
         );
       }
