@@ -303,6 +303,20 @@ class RoomLayout {
   // explicit reset of the entire shared scene.
   RoomLayout resetCurrent() => RoomLayout.preset(style);
 
+  // Clear every shared category, including all copies and both surfaces.
+  // Keep the background and an empty entry so each category can be used again.
+  RoomLayout clearAll() {
+    var layout = this;
+    for (final slot in RoomSlot.shared) {
+      layout = layout._replace(slot, [(
+        item: null,
+        x: slot.x,
+        y: slot.y,
+      )]);
+    }
+    return layout;
+  }
+
   factory RoomLayout.preset(RoomStyle style) {
     var layout = const RoomLayout.initial().switchStyle(style);
     for (final slot in RoomSlot.shared) {

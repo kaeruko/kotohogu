@@ -397,6 +397,75 @@ void main() {
     },
   );
 
+  test('clear all removes every copy and surface and preserves the background', () {
+    for (final style in RoomStyle.values) {
+      final furnished = RoomLayout.preset(style)
+          .choose(RoomSlot.plush, 'teddy')
+          .duplicate(RoomSlot.plush)
+          .choose(RoomSlot.floor, 'wood_floor_03')
+          .choose(RoomSlot.wall, 'flower_wall');
+      final empty = furnished.clearAll();
+      expect(empty.style, style);
+      final restored = RoomLayout.fromJson(empty.toJson());
+      expect(restored.toJson(), empty.toJson());
+      for (final slot in RoomSlot.shared) {
+        expect(restored.pieces(slot), hasLength(1));
+        expect(restored[slot].item, isNull);
+      }
+      expect(restored.clearAll().toJson(), empty.toJson());
+      expect(restored.duplicate(RoomSlot.plush)[RoomSlot.plush].item, 'teddy');
+      expect(restored.resetCurrent().toJson(), RoomLayout.preset(style).toJson());
+      expect(furnished.pieces(RoomSlot.plush), hasLength(2));
+    }
+  });
+
+  testWidgets('clear all can be canceled or saved on a small phone', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final initial = RoomLayout.preset(RoomStyle.sunlit)
+        .choose(RoomSlot.plush, 'teddy')
+        .duplicate(RoomSlot.plush);
+    RoomLayout? saved;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MyRoom(
+          playerName: 'アキ',
+          initial: initial,
+          onSave: (value) async {
+            saved = value;
+            return true;
+          },
+        ),
+      ),
+    );
+    Finder key(String name) => find.byKey(ValueKey(name));
+    Future<void> tap(Finder target) async {
+      await tester.ensureVisible(target);
+      await tester.pumpAndSettle();
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+    await tap(key('edit-room'));
+    await tap(key('clear-room'));
+    expect(key('room-plush'), findsNothing);
+    expect(key('room-plush-1'), findsNothing);
+    expect(key('room-floor'), findsNothing);
+    expect(key('room-wall'), findsNothing);
+    expect(saved, isNull);
+    await tap(find.byTooltip('キャンセル'));
+    expect(key('room-plush-1'), findsOneWidget);
+    expect(key('room-floor'), findsOneWidget);
+    await tap(key('edit-room'));
+    await tap(key('clear-room'));
+    await tap(key('save-room'));
+    expect(saved!.toJson(), initial.clearAll().toJson());
+    expect(key('room-floor'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('compact room can restore a removed item, reset and cancel', (
     tester,
   ) async {

@@ -324,6 +324,36 @@ class _MyRoomState extends State<MyRoom> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton.icon(
+                  key: const ValueKey('clear-room'),
+                  onPressed: () => setState(() {
+                    draft = draft.clearAll();
+                    selectedIndex = 0;
+                  }),
+                  icon: const Icon(Icons.remove_circle_outline, size: 18),
+                  label: const Text('全部外す'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: wood,
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ),
+                TextButton.icon(
+                  onPressed: () => setState(() {
+                    draft = draft.resetCurrent();
+                    selectedIndex = 0;
+                  }),
+                  icon: const Icon(Icons.restart_alt, size: 18),
+                  label: const Text('初期配置'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: wood,
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ),
+              ],
+            ),
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
@@ -432,15 +462,7 @@ class _MyRoomState extends State<MyRoom> {
                       padding: const EdgeInsets.symmetric(horizontal: 10),
                     ),
                   ),
-                TextButton.icon(
-                  onPressed: () => setState(() {
-                    draft = draft.resetCurrent();
-                    selectedIndex = 0;
-                  }),
-                  icon: const Icon(Icons.restart_alt, size: 18),
-                  label: const Text('初期配置'),
-                  style: TextButton.styleFrom(foregroundColor: wood),
-                ),
+
               ],
             ),
           ],
