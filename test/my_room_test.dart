@@ -327,6 +327,86 @@ void main() {
     expect(restored.resetCurrent()[RoomSlot.seat].item, 'bear_sofa');
   });
 
+  test('flipping a piece mirrors it without moving it and survives save', () {
+    final room = RoomLayout.preset(RoomStyle.forest)
+        .choose(RoomSlot.plush, 'teddy');
+    final before = room[RoomSlot.plush];
+    final flipped = room.flip(RoomSlot.plush);
+    final piece = flipped[RoomSlot.plush];
+    expect(piece.flipped, isTrue);
+    expect(piece.item, before.item);
+    expect(piece.x, before.x);
+    expect(piece.y, before.y);
+    expect(flipped.flip(RoomSlot.plush).toJson(), room.toJson());
+    expect(
+      RoomLayout.fromJson(flipped.toJson())[RoomSlot.plush].flipped,
+      isTrue,
+    );
+    // Flipping a surface or an empty piece changes nothing.
+    expect(room.flip(RoomSlot.wall), same(room));
+    final emptied = room.choose(RoomSlot.plush, null);
+    expect(emptied.flip(RoomSlot.plush), same(emptied));
+    // A flipped piece keeps its direction when its item or copy changes.
+    expect(
+      flipped.choose(RoomSlot.plush, 'bunny')[RoomSlot.plush].flipped,
+      isTrue,
+    );
+    expect(
+      flipped.duplicate(RoomSlot.plush).pieces(RoomSlot.plush).last.flipped,
+      isTrue,
+    );
+    // Saves written before flipping still load unflipped.
+    expect(
+      RoomLayout.fromJson({
+        'version': 2,
+        'plush': {'item': 'teddy', 'x': .5, 'y': .8},
+      })[RoomSlot.plush].flipped,
+      isFalse,
+    );
+  });
+
+  testWidgets('flipping a plush toy mirrors it and the flip survives save',
+      (tester) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    RoomLayout? saved;
+    final initial = RoomLayout.preset(RoomStyle.sunlit);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MyRoom(
+          playerName: 'アキ',
+          initial: initial,
+          onSave: (value) async {
+            saved = value;
+            return true;
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    Future<void> tap(Finder target) async {
+      await tester.ensureVisible(target);
+      await tester.pumpAndSettle();
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+
+    Finder key(String name) => find.byKey(ValueKey(name));
+    await tap(key('edit-room'));
+    await tap(key('room-plush'));
+    await tap(key('flip-room-item'));
+    await tap(key('save-room'));
+    final piece = saved!.pieces(RoomSlot.plush).first;
+    expect(piece.flipped, isTrue);
+    expect(piece.item, 'teddy');
+    expect(
+      RoomLayout.fromJson(saved!.toJson())[RoomSlot.plush].flipped,
+      isTrue,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   test('legacy active room and explicit inactive furniture survive migration', () {
     final room = RoomLayout.fromJson({
       'style': 'sunlit',

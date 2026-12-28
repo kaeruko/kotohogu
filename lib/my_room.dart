@@ -76,6 +76,12 @@ class _MyRoomState extends State<MyRoom> {
     });
   }
 
+  void _flip(RoomSlot slot) {
+    setState(() {
+      draft = draft.flip(slot, index: selectedIndex);
+    });
+  }
+
   void _choose(RoomSlot slot, String? item) {
     setState(() {
       draft = draft.choose(slot, item, index: selectedIndex);
@@ -450,6 +456,22 @@ class _MyRoomState extends State<MyRoom> {
                       style: const TextStyle(fontSize: 12, color: wood),
                     ),
                   ),
+                if (!slot.fixed && current != null)
+                  OutlinedButton.icon(
+                    key: const ValueKey('flip-room-item'),
+                    onPressed: () => _flip(slot),
+                    icon: const Icon(Icons.flip, size: 18),
+                    label: const Text('反転'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: pieces[selectedIndex].flipped
+                          ? _cream
+                          : wood,
+                      backgroundColor:
+                          pieces[selectedIndex].flipped ? wood : null,
+                      side: const BorderSide(color: gold, width: 2),
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                    ),
+                  ),
                 if (!slot.fixed)
                   FilledButton.icon(
                     key: const ValueKey('add-room-item'),
@@ -786,11 +808,14 @@ class _RoomScene extends StatelessWidget {
                         ? Border.all(color: gold, width: 2)
                         : null,
                   ),
-                  child: Image.asset(
-                    _asset(piece.item!),
-                    semanticLabel: slot.choices[piece.item],
-                    fit: BoxFit.contain,
-                    gaplessPlayback: true,
+                  child: Transform.flip(
+                    flipX: piece.flipped,
+                    child: Image.asset(
+                      _asset(piece.item!),
+                      semanticLabel: slot.choices[piece.item],
+                      fit: BoxFit.contain,
+                      gaplessPlayback: true,
+                    ),
                   ),
                 ),
               ),
