@@ -124,6 +124,7 @@ flutter:
     - assets/room/sunlit/
     - assets/room/rose_cottage/
     - assets/room/floors/
+    - assets/room/wallpapers/
     - assets/kotohogu/parts/
     - assets/quests/
     - assets/characters/013_kotohogisu/idle_front_01.webp
