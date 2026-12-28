@@ -6,14 +6,17 @@
   ファイル名が「3桁の番号_英小文字名.png」または同名形式のWebPに一致する直下の画像を処理します。
   *_source.png と *_sheet_4x4.png は生成物・保存用素材として除外します（WebPも同様）。
   各画像の分割処理・透過検証は Split-KotohoguSprites.ps1 に委譲します。
-  既存の出力は上書きせず、エラー時はその場で停止します。
+  既存の出力は -Name と -Rebuild を明示した場合のみ更新し、エラー時は停止します。
 .EXAMPLE
   .\Split-KotohoguSpritesBatch.ps1 -SkipExisting
 .EXAMPLE
   .\Split-KotohoguSpritesBatch.ps1 -SkipExisting -WhatIf
 .EXAMPLE
   .\Split-KotohoguSpritesBatch.ps1 -InputDirectory 'C:\sprites' -OutputRoot 'C:\output'
+.EXAMPLE
+  .\Split-KotohoguSpritesBatch.ps1 -Name 051_dog_aunt -Rebuild
 .NOTES
+  -Name は対象シートを限定します。-Rebuild は生成・検証後に既存フォルダを一時領域へバックアップし、生成ファイルのみ更新します。
   ImageMagick 7 の magick コマンドが必要です。
   -SkipExisting は完成済みの出力フォルダがある場合にスキップします。
   ファイル一覧を検証し、欠損・空ファイル・未知の画像がある場合は停止します。
@@ -35,6 +38,11 @@ param(
     [Parameter()]
     [switch] $SkipExisting,
     [Parameter()]
+    [ValidatePattern('^[0-9]{3}_[a-z][a-z0-9_]*$')]
+    [string] $Name,
+    [Parameter()]
+    [switch] $Rebuild,
+    [Parameter()]
     [ValidateSet('Keep', 'Center', 'BottomCenter')]
     [string] $Align = 'Keep',
     [Parameter()]
@@ -46,6 +54,10 @@ param(
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+
+if ($Rebuild -and (-not $Name -or $SkipExisting)) {
+    throw "-Rebuild には -Name が必要です。-SkipExisting とは併用できません。"
+}
 
 $splitter = Join-Path $PSScriptRoot 'Split-KotohoguSprites.ps1'
 if (-not (Test-Path -LiteralPath $splitter -PathType Leaf)) {
@@ -64,6 +76,7 @@ if (-not $outputItem.PSIsContainer) {
 $inputs = @(
     Get-ChildItem -LiteralPath $inputItem.FullName -File -ErrorAction Stop |
         Where-Object {
+            (-not $Name -or $_.BaseName -ceq $Name) -and
             $_.Extension -in @('.png', '.webp') -and
             $_.BaseName -cmatch '^[0-9]{3}_[a-z][a-z0-9_]*$' -and
             $_.BaseName -cnotmatch '(_source|_sheet_4x4(_v[0-9]+)?)$'
@@ -142,6 +155,16 @@ foreach ($inputImage in $inputs) {
     $name = $inputImage.BaseName
     $outDir = Join-Path $outputItem.FullName $name
     if (Test-Path -LiteralPath $outDir) {
+        if ($Rebuild) {
+            if (-not (Test-Path -LiteralPath $outDir -PathType Container)) {
+                throw "再生成対象がフォルダではありません: $outDir"
+            }
+            if ((Test-Path -LiteralPath (Join-Path $outDir 'sleep_front_01.webp')) -and -not $IncludeSleep) {
+                throw "既存の居眠り素材を失わないよう -IncludeSleep を明示してください: $outDir"
+            }
+            $pending += $inputImage
+            continue
+        }
         if ($SkipExisting) {
             Assert-CompleteSpriteOutput -Directory $outDir -Name $name
             Write-Host "スキップ（出力済み）: $name"
@@ -163,7 +186,28 @@ foreach ($inputImage in $pending) {
     $name = $inputImage.BaseName
     if ($PSCmdlet.ShouldProcess($inputImage.FullName, "分割・GIF生成 ($name)")) {
         Write-Host "処理中: $($inputImage.Name)"
-        & $splitter -InputImage $inputImage.FullName -Name $name -OutputRoot $outputItem.FullName -Align $Align -AlphaNoisePercent $AlphaNoisePercent -IncludeSleep:$IncludeSleep
+        $outDir = Join-Path $outputItem.FullName $name
+        if ($Rebuild -and (Test-Path -LiteralPath $outDir)) {
+            # Generate and validate before moving any existing files.
+            $stage = Join-Path $outputItem.FullName ('.sprite-stage-' + [guid]::NewGuid().ToString('N'))
+            New-Item -ItemType Directory -Path $stage -ErrorAction Stop | Out-Null
+            & $splitter -InputImage $inputImage.FullName -Name $name -OutputRoot $stage -Align $Align -AlphaNoisePercent $AlphaNoisePercent -IncludeSleep:$IncludeSleep
+            $generated = Join-Path $stage $name
+            Assert-CompleteSpriteOutput -Directory $generated -Name $name
+            # Keep backups outside the repository's character asset tree.
+            $backupRoot = Join-Path ([System.IO.Path]::GetTempPath()) ('kotohogu-sprite-backup-' + [guid]::NewGuid().ToString('N'))
+            New-Item -ItemType Directory -Path $backupRoot -ErrorAction Stop | Out-Null
+            $backup = Join-Path $backupRoot $name
+            Copy-Item -LiteralPath $outDir -Destination $backup -Recurse -ErrorAction Stop
+            Write-Host "バックアップ: $backup"
+            # Replace generated files only; preserve unrelated custom assets.
+            foreach ($file in (Get-ChildItem -LiteralPath $generated -File -ErrorAction Stop)) {
+                Copy-Item -LiteralPath $file.FullName -Destination (Join-Path $outDir $file.Name) -Force -ErrorAction Stop
+            }
+            Remove-Item -LiteralPath $stage -Recurse -ErrorAction Stop
+        } else {
+            & $splitter -InputImage $inputImage.FullName -Name $name -OutputRoot $outputItem.FullName -Align $Align -AlphaNoisePercent $AlphaNoisePercent -IncludeSleep:$IncludeSleep
+        }
         $completed++
     }
 }

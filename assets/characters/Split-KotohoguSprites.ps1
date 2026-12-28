@@ -181,7 +181,11 @@ if ($Name -match '[\\/:*?"<>|]' -or $Name -eq '.' -or $Name -eq '..') {
     throw "出力名に使用できない文字が含まれています: $Name"
 }
 if ([string]::IsNullOrWhiteSpace($OutputRoot)) { $OutputRoot = $inputFile.DirectoryName }
-$outputBase = [System.IO.Path]::GetFullPath($OutputRoot)
+$outputItem = Get-Item -LiteralPath $OutputRoot -ErrorAction Stop
+if (-not $outputItem.PSIsContainer -or $outputItem.PSProvider.Name -ne 'FileSystem') {
+    throw "出力先はファイルシステムのフォルダで指定してください: $OutputRoot"
+}
+$outputBase = $outputItem.FullName
 if (-not (Test-Path -LiteralPath $outputBase -PathType Container)) {
     throw "出力先フォルダがありません: $outputBase"
 }
