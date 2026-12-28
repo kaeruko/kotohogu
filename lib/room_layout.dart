@@ -44,6 +44,12 @@ enum RoomSlot {
     'stone_path': '石畳',
     ..._outdoorFloorTiles,
   }),
+  wall('壁紙', .5, .24, 1, .48, {
+    'flower_wall': '小花柄',
+    'panel_wall': '板張り',
+    'brick_wall': '白れんが',
+    'leaf_wall': '若葉柄',
+  }, style: RoomStyle.sunlit),
   bed('寝床', .31, .72, .48, .29, {
     'hammock': 'ハンモック',
     'log_bed': '丸太の寝床',
@@ -70,12 +76,6 @@ enum RoomSlot {
   }),
   branch('枝飾り', .22, .115, .35, .22, {'hanging_lights': '枝の灯り'}),
   rocks('岩', .85, .92, .26, .16, {'moss_rocks': '苔むした岩'}),
-  wall('壁紙', .5, .24, 1, .48, {
-    'flower_wall': '小花柄',
-    'panel_wall': '板張り',
-    'brick_wall': '白れんが',
-    'leaf_wall': '若葉柄',
-  }, style: RoomStyle.sunlit),
   indoorFloor('床', .5, .74, 1, .52, {
     'pine_floor': '木の床',
     'herringbone_floor': '寄せ木',
@@ -229,6 +229,10 @@ enum RoomSlot {
     ...roseItems,
   };
 
+  // The original forest swatches have transparent margins and rounded corners.
+  static bool isLegacyForestFloor(String? item) =>
+      item == 'moss' || item == 'fallen_leaves' || item == 'stone_path';
+
   static bool isTiledFloor(String? item) =>
       _outdoorFloorTiles.containsKey(item) || _indoorFloorTiles.containsKey(item);
 
@@ -302,6 +306,20 @@ class RoomLayout {
   // Changing the background never changes the furnishings. A preset is an
   // explicit reset of the entire shared scene.
   RoomLayout resetCurrent() => RoomLayout.preset(style);
+
+  // Clear every shared category, including all copies and both surfaces.
+  // Keep the background and an empty entry so each category can be used again.
+  RoomLayout clearAll() {
+    var layout = this;
+    for (final slot in RoomSlot.shared) {
+      layout = layout._replace(slot, [(
+        item: null,
+        x: slot.x,
+        y: slot.y,
+      )]);
+    }
+    return layout;
+  }
 
   factory RoomLayout.preset(RoomStyle style) {
     var layout = const RoomLayout.initial().switchStyle(style);

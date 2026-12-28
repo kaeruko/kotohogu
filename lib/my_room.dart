@@ -324,6 +324,36 @@ class _MyRoomState extends State<MyRoom> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton.icon(
+                  key: const ValueKey('clear-room'),
+                  onPressed: () => setState(() {
+                    draft = draft.clearAll();
+                    selectedIndex = 0;
+                  }),
+                  icon: const Icon(Icons.remove_circle_outline, size: 18),
+                  label: const Text('全部外す'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: wood,
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ),
+                TextButton.icon(
+                  onPressed: () => setState(() {
+                    draft = draft.resetCurrent();
+                    selectedIndex = 0;
+                  }),
+                  icon: const Icon(Icons.restart_alt, size: 18),
+                  label: const Text('初期配置'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: wood,
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ),
+              ],
+            ),
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
@@ -432,15 +462,7 @@ class _MyRoomState extends State<MyRoom> {
                       padding: const EdgeInsets.symmetric(horizontal: 10),
                     ),
                   ),
-                TextButton.icon(
-                  onPressed: () => setState(() {
-                    draft = draft.resetCurrent();
-                    selectedIndex = 0;
-                  }),
-                  icon: const Icon(Icons.restart_alt, size: 18),
-                  label: const Text('初期配置'),
-                  style: TextButton.styleFrom(foregroundColor: wood),
-                ),
+
               ],
             ),
           ],
@@ -533,6 +555,54 @@ class _TiledFloor extends StatelessWidget {
   );
 }
 
+// The original forest swatches are RGBA samples with transparent borders.
+// Zoom into their opaque centers, then mirror adjoining square tiles.
+class _LegacyForestFloor extends StatelessWidget {
+  const _LegacyForestFloor({required this.item});
+
+  final String item;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final tileSize = constraints.maxWidth / 4;
+      if (tileSize <= 0 || constraints.maxHeight <= 0) {
+        return const SizedBox.shrink();
+      }
+      final rows = (constraints.maxHeight / tileSize).ceil();
+      return Stack(
+        key: const ValueKey('legacy-floor-tiles'),
+        clipBehavior: Clip.hardEdge,
+        children: [
+          for (var row = 0; row < rows; row++)
+            for (var column = 0; column < 4; column++)
+              Positioned(
+                left: column * tileSize,
+                top: row * tileSize,
+                width: tileSize,
+                height: tileSize,
+                child: ClipRect(
+                  child: Transform.flip(
+                    flipX: column.isOdd,
+                    flipY: row.isOdd,
+                    child: Transform.scale(
+                      scale: 1.4,
+                      child: Image.asset(
+                        _asset(item),
+                        fit: BoxFit.cover,
+                        gaplessPlayback: true,
+                        excludeFromSemantics: true,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+        ],
+      );
+    },
+  );
+}
+
 class _Surface extends StatelessWidget {
   const _Surface({
     required this.slot,
@@ -557,7 +627,9 @@ class _Surface extends StatelessWidget {
         label: slot.choices[item],
         child: RoomSlot.isTiledFloor(item)
             ? _TiledFloor(item: item)
-            : Row(
+            : RoomSlot.isLegacyForestFloor(item)
+                ? _LegacyForestFloor(item: item)
+                : Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   for (final flipped in [false, true])
@@ -670,12 +742,10 @@ class _RoomScene extends StatelessWidget {
                                 item: floor,
                                 semanticLabel: RoomSlot.floor.choices[floor],
                               )
-                            : Image.asset(
-                                _asset(floor),
+                            : Semantics(
                                 key: const ValueKey('room-floor'),
-                                fit: BoxFit.cover,
-                                gaplessPlayback: true,
-                                semanticLabel: RoomSlot.floor.choices[floor],
+                                label: RoomSlot.floor.choices[floor],
+                                child: _LegacyForestFloor(item: floor),
                               ),
                       ),
                     )
