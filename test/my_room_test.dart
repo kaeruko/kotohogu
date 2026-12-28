@@ -210,6 +210,46 @@ void main() {
     }
   });
 
+  testWidgets('legacy forest swatches tile across the entire floor', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    for (final item in ['moss', 'fallen_leaves', 'stone_path']) {
+      for (final wall in <String?>[null, 'flower_wall']) {
+        final layout = RoomLayout.preset(RoomStyle.forest)
+            .choose(RoomSlot.floor, item)
+            .choose(RoomSlot.wall, wall);
+        await tester.pumpWidget(
+          MaterialApp(
+            home: MyRoom(
+              key: ValueKey((item, wall)),
+              playerName: 'アキ',
+              initial: layout,
+              onSave: (_) async => true,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final floor = find.byKey(const ValueKey('room-floor'));
+        final grid = find.byKey(const ValueKey('legacy-floor-tiles'));
+        expect(grid, findsOneWidget);
+        expect(tester.getRect(grid), tester.getRect(floor));
+        final bounds = tester.getRect(grid);
+        final tileSize = bounds.width / 4;
+        final rows = (bounds.height / tileSize).ceil();
+        final tiles = find.descendant(of: grid, matching: find.byType(Image));
+        expect(tiles, findsNWidgets(rows * 4));
+        for (final image in tester.widgetList<Image>(tiles)) {
+          expect((image.image as AssetImage).assetName, RoomSlot.assetPath(item));
+          expect(image.fit, BoxFit.cover);
+        }
+        expect(tester.takeException(), isNull);
+      }
+    }
+  });
+
   test('tall room preserves legacy positions and artwork proportions', () {
     final old = {
       'version': 2,

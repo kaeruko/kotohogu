@@ -229,6 +229,10 @@ enum RoomSlot {
     ...roseItems,
   };
 
+  // The original forest swatches have transparent margins and rounded corners.
+  static bool isLegacyForestFloor(String? item) =>
+      item == 'moss' || item == 'fallen_leaves' || item == 'stone_path';
+
   static bool isTiledFloor(String? item) =>
       _outdoorFloorTiles.containsKey(item) || _indoorFloorTiles.containsKey(item);
 
