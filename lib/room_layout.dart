@@ -44,6 +44,12 @@ enum RoomSlot {
     'stone_path': '石畳',
     ..._outdoorFloorTiles,
   }),
+  wall('壁紙', .5, .24, 1, .48, {
+    'flower_wall': '小花柄',
+    'panel_wall': '板張り',
+    'brick_wall': '白れんが',
+    'leaf_wall': '若葉柄',
+  }, style: RoomStyle.sunlit),
   bed('寝床', .31, .72, .48, .29, {
     'hammock': 'ハンモック',
     'log_bed': '丸太の寝床',
@@ -70,12 +76,6 @@ enum RoomSlot {
   }),
   branch('枝飾り', .22, .115, .35, .22, {'hanging_lights': '枝の灯り'}),
   rocks('岩', .85, .92, .26, .16, {'moss_rocks': '苔むした岩'}),
-  wall('壁紙', .5, .24, 1, .48, {
-    'flower_wall': '小花柄',
-    'panel_wall': '板張り',
-    'brick_wall': '白れんが',
-    'leaf_wall': '若葉柄',
-  }, style: RoomStyle.sunlit),
   indoorFloor('床', .5, .74, 1, .52, {
     'pine_floor': '木の床',
     'herringbone_floor': '寄せ木',
