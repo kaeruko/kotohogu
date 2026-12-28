@@ -1,0 +1,31 @@
+{
+  "image.webp": [
+    "tile_grid",
+    [
+      null,
+      null,
+      "soil_sprout_01",
+      "soil_autumn_01",
+      "grass_clover_01",
+      "grass_flower_01",
+      null,
+      "soil_pebble_01",
+      "soil_forest_01",
+      "moss_sprout_01",
+      "grass_clover_02",
+      "grass_flower_02",
+      "wood_floor_01",
+      "wood_floor_02",
+      "wood_floor_03",
+      "tatami_01",
+      "tatami_02",
+      null,
+      "soil_pebble_02",
+      null,
+      "soil_autumn_02",
+      "soil_plain_01",
+      "woven_floor_01",
+      "grass_leaf_01"
+    ]
+  ]
+}

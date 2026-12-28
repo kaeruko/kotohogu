@@ -67,6 +67,24 @@ def split_sheet(path, layout):
     if kind == "islands":
         with Image.open(path) as source:
             return split_islands(source, names)
+    if kind == "tile_grid":
+        if not isinstance(names, list) or len(names) != 24:
+            raise ValueError("床シートには24枠分の名前が必要です")
+        with Image.open(path) as source:
+            if source.format != "WEBP" or source.mode != "RGB" or source.size != (1536, 1024):
+                raise ValueError("床シートは1536×1024 pxのRGB WebPが必要です")
+            parts = {}
+            for index, name in enumerate(names):
+                if name is None:
+                    continue
+                if not isinstance(name, str) or not re.fullmatch(r"[a-z][a-z0-9_]*", name):
+                    raise ValueError(f"{index + 1}番の素材名が不正です")
+                if name in parts:
+                    raise ValueError(f"{name} が重複しています")
+                row, column = divmod(index, 6)
+                x, y = column * 256, row * 256
+                parts[name] = source.crop((x, y, x + 256, y + 256))
+            return parts
     if kind not in (*GRIDS, "single", "tile"):
         raise ValueError(f"未定義の枠です {kind}")
     columns, rows = GRIDS.get(kind, (1, 1))
@@ -118,7 +136,10 @@ def main():
         parts = split_sheet(args.sheet, layout)
         args.out.mkdir(parents=True, exist_ok=True)
         for name, part in parts.items():
-            part.save(args.out / f"{name}.png")
+            if layout[args.sheet.name][0] == "tile_grid":
+                part.save(args.out / f"{name}.webp", lossless=True)
+            else:
+                part.save(args.out / f"{name}.png")
     except (OSError, ValueError, TypeError) as error:
         parser.error(str(error))
     print(f"{len(parts)} 点を出力しました {args.out}")
