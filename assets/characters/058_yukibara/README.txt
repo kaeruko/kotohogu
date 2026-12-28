@@ -1,7 +1,7 @@
 Kotohogu sprite package: 058_yukibara
-Source: 058_yukibara.png
-Source size: 1254x1254
-Output PNG: 288x288 pixels, transparent
+Source: 058_yukibara.webp
+Source size: 1152x1152
+Output lossless WebP: 288x288 pixels, transparent
 Alignment: Keep (Keep = original; Center = largest foreground component center; BottomCenter = component bottom boundary at y=264)
 Alpha noise removal: 0 percent (0 = disabled)
 Anchor mask: alpha > 5%, 8-connected, largest foreground component
@@ -13,7 +13,7 @@ walk_left_01..04: horizontal flips of right walk
 idle_front_01: idle
 clap_front_01..02: clap
 sleep_front_01: optional sleep pose (IncludeSleep=False)
-058_yukibara_sheet_4x4.png: 4x4 sprite sheet
+058_yukibara_sheet_4x4.webp: 4x4 sprite sheet
 preview_*.gif: animation previews
 
 IMPORTANT:
