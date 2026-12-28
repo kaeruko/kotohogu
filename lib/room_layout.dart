@@ -33,8 +33,9 @@ enum RoomStyle {
   Iterable<RoomSlot> get slots => RoomSlot.values.where((s) => s.preset && s.style == this);
 }
 
-/// Positions and sizes are fractions of the square scene, independent of the
-/// screen size. The first choice is the initial decoration for each slot.
+/// Positions are fractions of the full scene. Original artwork sizes are
+/// fractions of its width; placementSizeFor adapts them to the tall room.
+/// The first choice is the initial decoration for each slot.
 enum RoomSlot {
   house('おうち', .45, .39, .79, .40, {'tree_house': '大木の家', 'rock_house': '岩の家'}),
   floor('床', .5, .75, 1, .5, {
@@ -249,6 +250,18 @@ enum RoomSlot {
     throw ArgumentError.value(item, 'item', 'Unknown room asset');
   }
 
+  // Normalized footprint of the drawn furniture in the tall scene.
+  // Keeping the original x/y fractions preserves version 2 saved positions.
+  ({double width, double height}) placementSizeFor(String? item) {
+    final original = sizeFor(item);
+    if (fixed) return original;
+    return (
+      width: original.width * RoomLayout.furnitureScale,
+      height: original.height * RoomLayout.furnitureScale *
+          RoomLayout.sceneAspectRatio,
+    );
+  }
+
   // The original item's dimensions, not the category currently displaying it.
   ({double width, double height}) sizeFor(String? item) {
     if (item != null) {
@@ -271,6 +284,10 @@ enum RoomSlot {
 typedef RoomPiece = ({String? item, double x, double y});
 
 class RoomLayout {
+  static const double sceneAspectRatio = 2 / 3;
+  static const double furnitureScale = .8;
+  static const double wallFraction = .30;
+
   const RoomLayout.initial() : style = RoomStyle.forest, _changes = const {};
   RoomLayout._(this.style, Map<RoomSlot, List<RoomPiece>> changes)
     : _changes = Map.unmodifiable(changes);
@@ -335,7 +352,7 @@ class RoomLayout {
   }
 
   static RoomPiece _position(RoomSlot slot, String? item, double x, double y) {
-    final size = slot.sizeFor(item);
+    final size = slot.placementSizeFor(item);
     return (
       item: item,
       x: x.clamp(size.width / 2, 1 - size.width / 2),
@@ -360,7 +377,7 @@ class RoomLayout {
     if (source.item == null) return choose(slot, slot.choices.keys.first, index: index);
     // Prefer an adjacent spot. For large furniture, try the other side or
     // above/below before falling back to a partially overlapping position.
-    final size = slot.sizeFor(source.item);
+    final size = slot.placementSizeFor(source.item);
     final dx = size.width;
     final dy = size.height;
     var next = source;

@@ -1,5 +1,3 @@
-import 'dart:ui' as ui;
-
 import 'package:flutter/material.dart';
 
 import 'home_skin.dart';
@@ -32,6 +30,15 @@ class _MyRoomState extends State<MyRoom> {
   RoomSlot? selected;
   int selectedIndex = 0;
   bool saving = false;
+  final _camera = TransformationController();
+
+  void _resetCamera() => _camera.value = Matrix4.identity();
+
+  @override
+  void dispose() {
+    _camera.dispose();
+    super.dispose();
+  }
   final categories = {for (final slot in RoomSlot.values) slot: GlobalKey()};
 
   void _switchStyle(RoomStyle style) {
@@ -41,7 +48,10 @@ class _MyRoomState extends State<MyRoom> {
 
   void _select(RoomSlot slot, [int index = 0]) {
     if (saving || (selected == slot && selectedIndex == index)) return;
-    if (selected == null) ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    if (selected == null) {
+      _resetCamera();
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    }
     final sameCategory = selected == slot;
     setState(() {
       selected = slot;
@@ -155,6 +165,12 @@ class _MyRoomState extends State<MyRoom> {
                 onPressed: saving ? null : _save,
                 style: TextButton.styleFrom(foregroundColor: _cream),
                 child: Text(saving ? '保存中' : '保存'),
+              )
+            else
+              IconButton(
+                tooltip: '表示をリセット',
+                onPressed: _resetCamera,
+                icon: const Icon(Icons.fit_screen_rounded),
               ),
           ],
         ),
@@ -222,24 +238,39 @@ class _MyRoomState extends State<MyRoom> {
                       children: [
                         Expanded(
                           child: Center(
-                            child: AspectRatio(
-                              aspectRatio: 1,
-                              child: Container(
-                                margin: const EdgeInsets.all(6),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(24),
-                                  border: Border.all(color: gold, width: 2),
-                                  boxShadow: const [
-                                    BoxShadow(
-                                      color: Colors.black38,
-                                      blurRadius: 14,
-                                      offset: Offset(0, 5),
+                            child: Padding(
+                              padding: const EdgeInsets.all(6),
+                              child: AspectRatio(
+                                aspectRatio: RoomLayout.sceneAspectRatio,
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(24),
+                                    boxShadow: const [
+                                      BoxShadow(
+                                        color: Colors.black38,
+                                        blurRadius: 14,
+                                        offset: Offset(0, 5),
+                                      ),
+                                    ],
+                                  ),
+                                  foregroundDecoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(24),
+                                    border: Border.all(color: gold, width: 2),
+                                  ),
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(22),
+                                    child: SizedBox.expand(
+                                      key: const ValueKey('room-scene'),
+                                      child: editing
+                                          ? scene
+                                          : InteractiveViewer(
+                                              transformationController: _camera,
+                                              minScale: 1,
+                                              maxScale: 2.5,
+                                              child: scene,
+                                            ),
                                     ),
-                                  ],
-                                ),
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(22),
-                                  child: scene,
+                                  ),
                                 ),
                               ),
                             ),
@@ -255,7 +286,7 @@ class _MyRoomState extends State<MyRoom> {
                         else
                           ConstrainedBox(
                             constraints: BoxConstraints(
-                              maxHeight: limits.maxHeight * .55,
+                              maxHeight: limits.maxHeight * .45,
                             ),
                             child: SingleChildScrollView(
                               child: Padding(
@@ -535,7 +566,9 @@ class _Surface extends StatelessWidget {
                         flipX: flipped,
                         child: Image.asset(
                           _asset(item),
-                          fit: BoxFit.fill,
+                          fit: slot == RoomSlot.floor
+                              ? BoxFit.cover
+                              : BoxFit.fill,
                           gaplessPlayback: true,
                           excludeFromSemantics: true,
                         ),
@@ -567,7 +600,8 @@ class _RoomScene extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
-      final size = constraints.maxWidth;
+      final width = constraints.maxWidth;
+      final height = constraints.maxHeight;
       final floor = layout[RoomSlot.floor].item;
       final wall = layout[RoomSlot.wall].item;
       final naturalFloor = RoomSlot.floor.items.containsKey(floor);
@@ -584,7 +618,7 @@ class _RoomScene extends StatelessWidget {
         if (RoomSlot.plush.items.containsKey(p.piece.item)) {
           return active ? 4 : 3;
         }
-        return active ? 2 : p.piece.y + p.slot.sizeFor(p.piece.item).height / 2;
+        return active ? 2 : p.piece.y + p.slot.placementSizeFor(p.piece.item).height / 2;
       }
 
       placements.sort((a, b) {
@@ -606,7 +640,7 @@ class _RoomScene extends StatelessWidget {
             const ColoredBox(color: Color(0xffffebcd)),
           if (wall != null)
             Positioned.fill(
-              bottom: size * .52,
+              bottom: height * (1 - RoomLayout.wallFraction),
               child: _Surface(
                 slot: RoomSlot.wall,
                 item: wall,
@@ -616,20 +650,18 @@ class _RoomScene extends StatelessWidget {
             ),
           if (floor != null)
             Positioned.fill(
-              top: size * (naturalFloor && wall == null ? .44 : .48),
+              top: height * (naturalFloor && wall == null
+                  ? .26
+                  : RoomLayout.wallFraction),
               child: naturalFloor && wall == null
                   ? ShaderMask(
                       blendMode: BlendMode.dstIn,
-                      shaderCallback: (rect) => ui.Gradient.radial(
-                        Offset.zero,
-                        1,
-                        const [Colors.white, Color(0xddffffff), Colors.transparent],
-                        const [0, .58, 1],
-                        TileMode.clamp,
-                        (Matrix4.translationValues(rect.center.dx, rect.center.dy, 0)
-                              ..scaleByDouble(rect.width / 2, rect.height / 2, 1, 1))
-                            .storage,
-                      ),
+                      shaderCallback: (rect) => const LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Colors.transparent, Colors.white, Colors.white],
+                        stops: [0, .16, 1],
+                      ).createShader(rect),
                       child: GestureDetector(
                         onTap: () => onSelect(RoomSlot.floor, 0),
                         child: RoomSlot.isTiledFloor(floor)
@@ -641,7 +673,7 @@ class _RoomScene extends StatelessWidget {
                             : Image.asset(
                                 _asset(floor),
                                 key: const ValueKey('room-floor'),
-                                fit: BoxFit.fill,
+                                fit: BoxFit.cover,
                                 gaplessPlayback: true,
                                 semanticLabel: RoomSlot.floor.choices[floor],
                               ),
@@ -659,10 +691,10 @@ class _RoomScene extends StatelessWidget {
               key: ValueKey(
                 index == 0 ? 'room-${slot.name}' : 'room-${slot.name}-$index',
               ),
-              left: (piece.x - slot.sizeFor(piece.item).width / 2) * size,
-              top: (piece.y - slot.sizeFor(piece.item).height / 2) * size,
-              width: slot.sizeFor(piece.item).width * size,
-              height: slot.sizeFor(piece.item).height * size,
+              left: (piece.x - slot.placementSizeFor(piece.item).width / 2) * width,
+              top: (piece.y - slot.placementSizeFor(piece.item).height / 2) * height,
+              width: slot.placementSizeFor(piece.item).width * width,
+              height: slot.placementSizeFor(piece.item).height * height,
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: () => onSelect(slot, index),
@@ -671,7 +703,11 @@ class _RoomScene extends StatelessWidget {
                     : (_) => onSelect(slot, index),
                 onPanUpdate: selected == null
                     ? null
-                    : (details) => onMove(slot, index, details.delta / size),
+                    : (details) => onMove(
+                        slot,
+                        index,
+                        Offset(details.delta.dx / width, details.delta.dy / height),
+                      ),
                 child: DecoratedBox(
                   position: DecorationPosition.foreground,
                   decoration: BoxDecoration(

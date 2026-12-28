@@ -19,7 +19,7 @@ void main() {
         continue;
       }
       expect(layout.pieces(slot), hasLength(2));
-      final size = slot.sizeFor(original.item);
+      final size = slot.placementSizeFor(original.item);
       layout = layout.move(slot, -1, 2, index: 1);
       expect(layout[slot], original);
       expect(layout.pieces(slot)[1].x, size.width / 2);
@@ -131,8 +131,9 @@ void main() {
       final loaded = Progress.decode(next.encode());
       expect(loaded.room.toJson(), updated.toJson());
       expect(loaded.points, 10);
-      expect(loaded.room[RoomSlot.bed].x, RoomSlot.bed.width / 2);
-      expect(loaded.room[RoomSlot.bed].y, 1 - RoomSlot.bed.height / 2);
+      final footprint = RoomSlot.bed.placementSizeFor(loaded.room[RoomSlot.bed].item);
+      expect(loaded.room[RoomSlot.bed].x, footprint.width / 2);
+      expect(loaded.room[RoomSlot.bed].y, 1 - footprint.height / 2);
     },
   );
 
@@ -207,6 +208,65 @@ void main() {
       expect(256 / provider.scale, closeTo(tester.getSize(texture).width / 4, .01));
       expect(tester.takeException(), isNull);
     }
+  });
+
+  test('tall room preserves legacy positions and artwork proportions', () {
+    final old = {
+      'version': 2,
+      'bed': {'item': 'hammock', 'x': .31, 'y': .72},
+    };
+    final layout = RoomLayout.fromJson(old);
+    expect(layout[RoomSlot.bed].x, .31);
+    expect(layout[RoomSlot.bed].y, .72);
+    final original = RoomSlot.bed.sizeFor('hammock');
+    final footprint = RoomSlot.bed.placementSizeFor('hammock');
+    expect(footprint.width, closeTo(original.width * .8, .0001));
+    expect(footprint.height / RoomLayout.sceneAspectRatio,
+        closeTo(original.height * .8, .0001));
+    expect(RoomLayout.fromJson(layout.toJson()).toJson(), layout.toJson());
+  });
+
+  testWidgets('portrait room fills its tall viewport and camera resets before editing', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final initial = RoomLayout.preset(RoomStyle.sunlit)
+        .choose(RoomSlot.floor, 'wood_floor_03');
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MyRoom(
+          playerName: 'アキ',
+          initial: initial,
+          onSave: (_) async => true,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final scene = find.byKey(const ValueKey('room-scene'));
+    final bounds = tester.getRect(scene);
+    expect(bounds.width / bounds.height,
+        closeTo(RoomLayout.sceneAspectRatio, .001));
+    final floor = tester.getRect(find.byKey(const ValueKey('room-floor')));
+    expect(floor.top - bounds.top,
+        closeTo(bounds.height * RoomLayout.wallFraction, .01));
+    expect(floor.bottom, closeTo(bounds.bottom, .01));
+    final camera = tester.widget<InteractiveViewer>(
+      find.byType(InteractiveViewer),
+    ).transformationController!;
+    camera.value = Matrix4.diagonal3Values(2, 2, 1);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('表示をリセット'));
+    await tester.pumpAndSettle();
+    expect(camera.value.getMaxScaleOnAxis(), 1);
+    camera.value = Matrix4.diagonal3Values(2, 2, 1);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('edit-room')));
+    await tester.pumpAndSettle();
+    expect(find.byType(InteractiveViewer), findsNothing);
+    expect(camera.value.getMaxScaleOnAxis(), 1);
+    expect(tester.takeException(), isNull);
   });
 
   test('background, wall, floor and furniture are independent', () {
