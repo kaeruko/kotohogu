@@ -262,9 +262,47 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
     super.dispose();
   }
 
-  void _openRoom() {
+  static const _roomDiscoveredId = 'room_discovered';
+
+  bool _roomRumorActive(Progress progress) =>
+      progress.roomUnlockEventSeen &&
+      !progress.seenDialogues.contains(_roomDiscoveredId);
+
+  String _roomRumor(Progress progress) {
+    final name = progress.playerName;
+    final lines = [
+      'のんびり里にあたらしいおうちができたんだ。\n${name}さんへってはりがみがあったよ',
+      '${name}さん、前からおうちがほしいって言ってたもんねえ',
+      'ふしぎなクマのうわさ、聞いた？\n願いをかなえてくれるんだって',
+      'きょうはまちじゅう、そのうわさでもちきりだよ',
+      '${name}さん、のんびり里にはもういった？',
+      'あのおうち、いつのまにできたんだろうねえ',
+      '${name}さん、いいことがありそうだね！',
+    ];
+    return lines[math.Random().nextInt(lines.length)];
+  }
+
+  Future<void> _showRoomRumor(TownResident resident, Progress progress) =>
+      showDialog<void>(
+        context: context,
+        builder: (_) => ResidentConversationDialog(
+          speaker: resident,
+          dialogue: DialogueEntry.parse({
+            'id': 'room_rumor', 'residentId': resident.id,
+            'text': _roomRumor(progress), 'priority': 0,
+            'once': false, 'logic': 'all', 'conditions': [],
+          }),
+        ),
+      );
+
+  Future<void> _openRoom() async {
     final progress = controller.progress;
     if (progress == null || controller.busy || controller.failure != null) return;
+    if (_roomRumorActive(progress)) {
+      final saved = await controller.recordDialogueSeen(_roomDiscoveredId);
+      if (!saved || !mounted) return;
+    }
+    if (!mounted) return;
     Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => MyRoom(
         playerName: progress.playerName,
@@ -682,6 +720,11 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
         controller.progress == null) {
       return;
     }
+    final current = controller.progress!;
+    if (_roomRumorActive(current)) {
+      await _showRoomRumor(resident, current);
+      return;
+    }
     if (resident == TownResident.c030_pig_nurse && _page == 2 &&
         _townArea == TownArea.hospital && !inSalon && !inBakery &&
         !inCommunityCenter && !inNightCafe) {
@@ -913,6 +956,10 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
     }
     _marcheConversationOpen = true;
     try {
+      if (_roomRumorActive(progress)) {
+        await _showRoomRumor(tonkoMarcheOwner, progress);
+        return;
+      }
       final catalog = await _dialoguesFuture;
       if (!mounted || controller.busy || controller.failure != null ||
           controller.progress == null ||
@@ -1470,6 +1517,19 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
   Future<void> _showLocalVisitor(
       HostedTownContent hosted, RemoteResident resident,
       {bool isOwned = false}) async {
+    final progress = controller.progress!;
+    if (_roomRumorActive(progress)) {
+      final line = RemoteDialogue('room_rumor', resident.id,
+          _roomRumor(progress), 0, 0, false);
+      await showDialog<void>(
+        context: context,
+        builder: (_) => RemoteVisitorConversationDialog(
+          speaker: resident, dialogue: line,
+          baseUri: hosted.baseUri, isOwned: isOwned,
+        ),
+      );
+      return;
+    }
     final line = isOwned
         ? residentGreeting(hosted.catalog, resident.id,
             controller.progress!.seenDialogues)
