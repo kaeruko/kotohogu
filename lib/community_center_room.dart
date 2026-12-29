@@ -99,7 +99,7 @@ class _CommunityCenterRoomState extends State<CommunityCenterRoom> {
           context: context,
           builder: (context) => AlertDialog(
             title: const Text('おししょう'),
-            content: const Text('ほほほ。今日はお話どすか？ それとも数独の稽古にしまひょか？'),
+            content: const Text('ほほほ。今日はお話どすか？ それともコトホグルの稽古にしまひょか？'),
             actions: [
               if (callback != null)
                 TextButton(

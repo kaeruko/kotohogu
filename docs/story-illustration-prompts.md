@@ -1,4 +1,4 @@
-# 数独ストーリーのクリア後イラスト
+# コトホグルストーリーのクリア後イラスト
 
 以下の6枚は組み込みの ImageGen で制作しました。画像は `assets/story/` にあります。
 
@@ -28,7 +28,7 @@ Scene: Under the same enormous flowering park tree, show an over-the-shoulder cl
 Use case: precise-object-edit. Asset type: landscape 4:3 post-puzzle cutscene for Kotohogu. Input image 1 is the edit target. Correct only the orange Shiba puppy’s head anatomy: he has three apparent pointed ears in this scene. Remove the redundant small third ear between the other ears, leaving exactly two natural triangular Shiba ears with pink inner ear, attached to the same little head in the same side-facing pose. Match the orange fur and chestnut outline seamlessly in the small area. Preserve absolutely everything else: both individual characters, facial expressions, clothing, open wooden chest, stacks of cream exercise stamp cards, layout, texture, lighting, and huge park tree. No text, no other changes.
 ```
 
-## 数独道場破りでござる！
+## コトホグル道場破りでござる！
 
 [story_result_03_oshisho_challenge.webp](../assets/story/story_result_03_oshisho_challenge.webp) · 参照画像 `story_006_community_center_oshisho.webp`
 

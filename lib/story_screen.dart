@@ -80,11 +80,11 @@ class StoryScreen extends StatelessWidget {
               title: next.title,
               eyebrow: story.unreadClue ? 'クリアしたお話:' : '次のお話:',
               description: story.unreadClue
-                  ? '数独を解きました。手がかりを確かめよう。'
+                  ? 'コトホグルを解きました。手がかりを確かめよう。'
                   : next.duel != null && story.board == null
-                  ? 'おくりマス数独　${next.duel!.title}'
+                  ? 'おくりマスコトホグル　${next.duel!.title}'
                   : nextIndex == 0
-                  ? '朝の体操で見つけたふしぎな紙を、数独で調べます。'
+                  ? '朝の体操で見つけたふしぎな紙を、コトホグルで調べます。'
                   : '${next.area.label}で${next.size}×${next.size}の暗号に挑戦。'
                     '${next.destination == null ? '紙にかくれたことば' : '次の行き先'}がわかります。',
               buttonLabel: story.unreadClue
@@ -359,7 +359,7 @@ class _EpisodeScreenState extends State<_EpisodeScreen> {
                       ),
                     ),
               child: Text(!last ? 'つぎへ' : match == null
-                  ? '数独をはじめる' : '${match.opponent.label}と対戦する'),
+                  ? 'コトホグルをはじめる' : '${match.opponent.label}と対戦する'),
             ),
           ],
         );
@@ -392,7 +392,7 @@ class _EpisodeScreenState extends State<_EpisodeScreen> {
         navigationBusy: busy,
         children: [
           Text(
-            '${episode.size}×${episode.size} 数独',
+            '${episode.size}×${episode.size} コトホグル',
             style: Theme.of(context).textTheme.titleLarge,
           ),
           Text(
