@@ -1,3 +1,5 @@
+import 'remote_furniture.dart';
+
 const _outdoorFloorTiles = <String, String>{
   'grass_clover_01': 'クローバーの草地',
   'grass_clover_02': 'クローバーのじゅうたん',
@@ -256,17 +258,33 @@ enum RoomSlot {
     if (category == ornament) ...plush.items,
     if (category == plush) ...ornament.items,
     ...roseItems,
+    // Furniture published through the CDN, if any has loaded.
+    ...?RemoteFurnitureCatalog.current?.labelsFor(category),
   };
+
+  /// Every furniture id shipped in the app. Remote ids are not in here;
+  /// they are validated against the published catalog instead.
+  static final Set<String> bundledItemIds = {
+    for (final slot in values) ...slot.items.keys,
+    for (final slot in values) ...slot.roseItems.keys,
+  };
+
+  static bool isBundledItem(String item) => bundledItemIds.contains(item);
 
   // The original forest swatches have transparent margins and rounded corners.
   static bool isLegacyForestFloor(String? item) =>
       item == 'moss' || item == 'fallen_leaves' || item == 'stone_path';
 
   static bool isTiledFloor(String? item) =>
-      _outdoorFloorTiles.containsKey(item) || _indoorFloorTiles.containsKey(item);
+      _outdoorFloorTiles.containsKey(item) ||
+      _indoorFloorTiles.containsKey(item) ||
+      (item != null &&
+          (RemoteFurnitureCatalog.current?.item(item)?.tiled ?? false));
 
   static bool isNightWallpaper(String? item) =>
-      _nightWallpapers.containsKey(item);
+      _nightWallpapers.containsKey(item) ||
+      (item != null &&
+          RemoteFurnitureCatalog.current?.item(item)?.slot == RoomSlot.wall);
 
   static String assetPath(String item) {
     final extension =
@@ -307,6 +325,10 @@ enum RoomSlot {
         if (slot.items.containsKey(item)) {
           return (width: slot.width, height: slot.height);
         }
+      }
+      final remote = RemoteFurnitureCatalog.current?.item(item);
+      if (remote != null) {
+        return (width: remote.slot.width, height: remote.slot.height);
       }
       if (roseItems.containsKey(item)) {
         if (item == 'rose_sofa' || item == 'rose_armchair') {
@@ -382,7 +404,15 @@ class RoomLayout {
         floorCells = const {};
   RoomLayout._(this.style, Map<RoomSlot, List<RoomPiece>> changes,
       [this.floorCells = const {}])
-      : _changes = Map.unmodifiable(changes);
+      : _changes = Map.unmodifiable(changes) {
+    // Every change is keyed by its category slot, never by an alias such as
+    // `lamp` (its category is `light`). An alias key would be invisible to
+    // [pieces] and would break the next save/load round-trip.
+    assert(
+      _changes.keys.every((slot) => slot.category == slot),
+      'RoomLayout changes must be keyed by category slots',
+    );
+  }
 
   final RoomStyle style;
   final Map<RoomSlot, List<RoomPiece>> _changes;
@@ -642,6 +672,38 @@ class RoomLayout {
     };
   }
 
+  /// Every furniture id placed in the room, including stamped floor tiles.
+  Iterable<String> get allItemIds sync* {
+    for (final slot in RoomSlot.shared) {
+      for (final piece in pieces(slot)) {
+        if (piece.item != null) yield piece.item!;
+      }
+    }
+    yield* floorCells.values;
+  }
+
+  /// Check saved furniture against the bundled set and the published remote
+  /// catalog, once the hosted content has loaded. Remote ids must stay
+  /// listed in the release, exactly like remote residents; a floor cell
+  /// must hold a tile, bundled or remote. Runs after decoding, because the
+  /// save is read before the catalog arrives.
+  static void validateSavedFurniture(
+    RoomLayout room,
+    Iterable<String> inventoryIds,
+  ) {
+    final catalog = RemoteFurnitureCatalog.current;
+    for (final id in {...room.allItemIds, ...inventoryIds}) {
+      if (!RoomSlot.isBundledItem(id) && !(catalog?.isRemote(id) ?? false)) {
+        throw FormatException('Saved furniture absent from catalog: $id');
+      }
+    }
+    for (final cell in room.floorCells.values) {
+      if (!RoomSlot.isTiledFloor(cell)) {
+        throw FormatException('Saved floor cell is not a tile: $cell');
+      }
+    }
+  }
+
   factory RoomLayout.fromJson(Object? data) {
     if (data is! Map) throw const FormatException('Invalid room layout');
     final version = data['version'];
@@ -683,8 +745,14 @@ class RoomLayout {
         if (item == null && extra.isNotEmpty) {
           throw FormatException('Empty placement: ${slot.name}');
         }
+        // A bundled id in the wrong slot is corrupt. An unknown id may be
+        // a remote item from a release that has not loaded yet; the save is
+        // decoded now and validated against the published catalog once it
+        // arrives (see validateSavedFurniture).
         if (item != null &&
-            (item is! String || !slot.choices.containsKey(item))) {
+            (item is! String ||
+                (RoomSlot.isBundledItem(item) &&
+                    !slot.choices.containsKey(item)))) {
           throw FormatException('Invalid item: ${slot.name}: $item');
         }
         final target = slot.category;
@@ -744,11 +812,14 @@ class RoomLayout {
       for (final cell in rawCells.entries) {
         final index = int.tryParse(cell.key.toString());
         final item = cell.value;
+        // A bundled non-tile in a cell is corrupt. An unknown id may be a
+        // remote tile from a release that has not loaded yet; it is checked
+        // against the published catalog once it arrives.
         if (index == null ||
             index < 0 ||
             index >= floorColumns * floorMaxRows ||
             item is! String ||
-            !RoomSlot.isTiledFloor(item)) {
+            (RoomSlot.isBundledItem(item) && !RoomSlot.isTiledFloor(item))) {
           throw FormatException('Invalid floor cell: ${cell.key}');
         }
         cells[index] = item;
