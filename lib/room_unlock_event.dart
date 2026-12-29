@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 /// マイルーム開放イベントの紙芝居（コトホグルのメインのストーリーとは別物）。
 ///
-/// 昼にまちで見知らぬクマをみかけ、夜のまちで追いかける2枚の絵を順に映す。
+/// 昼にまちで見知らぬクマをみかけ、路地裏を通り夜のまちへ向かう3枚の絵を順に映す。
 /// タップで次へ進み、最後の「おしまい」で閉じる。見終わったことは
 /// 呼び出し側が保存する（途中で閉じた場合は未見のまま）。
 class RoomUnlockEvent extends StatefulWidget {
@@ -16,7 +16,7 @@ class _RoomUnlockEventState extends State<RoomUnlockEvent> {
   static const _scenes = [
     ('assets/events/room_unlock/01.webp', 'あれ……？ みしらぬクマさんがいる。'),
     ('assets/events/room_unlock/02.webp', 'なんだか こっちへおいでって いってるみたい。'),
-    ('assets/events/room_unlock/02.webp', 'ここは……？'),
+    ('assets/events/room_unlock/03.webp', 'ここは……？'),
   ];
 
   int _index = 0;
@@ -32,6 +32,31 @@ class _RoomUnlockEventState extends State<RoomUnlockEvent> {
   static const _ink = Color(0xFF63351F);
   static const _cream = Color(0xFFFFF5DF);
   static const _ui = 'assets/ui/story/';
+
+  static const _dialogueStyle = TextStyle(
+    fontSize: 20,
+    fontWeight: FontWeight.bold,
+    color: _ink,
+  );
+
+  double _dialogueHeight(BuildContext context, double width) {
+    var height = 130.0;
+    for (final (_, line) in _scenes) {
+      final painter = TextPainter(
+        text: TextSpan(
+          text: line,
+          style: DefaultTextStyle.of(context).style.merge(_dialogueStyle),
+        ),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        locale: Localizations.maybeLocaleOf(context),
+      )..layout(maxWidth: width - 24 - 64);
+      final requiredHeight = painter.height.ceilToDouble() + 86;
+      painter.dispose();
+      if (requiredHeight > height) height = requiredHeight;
+    }
+    return height;
+  }
 
   Widget _headerButton(String asset, String label, VoidCallback onTap) {
     return Semantics(
@@ -59,7 +84,8 @@ class _RoomUnlockEventState extends State<RoomUnlockEvent> {
         children: [
           const IgnorePointer(child: _RoomEventBackdrop()),
           SafeArea(
-            child: Column(
+            child: LayoutBuilder(
+              builder: (context, constraints) => Column(
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
@@ -150,7 +176,7 @@ class _RoomUnlockEventState extends State<RoomUnlockEvent> {
                   // The nine-slice has 110.8 logical pixels of fixed vertical
                   // borders (644 / 5 - (76 - 58)). Keep even one-line text
                   // above that minimum so painting cannot collapse the frame.
-                  constraints: const BoxConstraints(minHeight: 130),
+                  height: _dialogueHeight(context, constraints.maxWidth),
                   alignment: Alignment.center,
                   padding: const EdgeInsets.fromLTRB(32, 48, 32, 38),
                   decoration: const BoxDecoration(
@@ -165,11 +191,7 @@ class _RoomUnlockEventState extends State<RoomUnlockEvent> {
                     line,
                     key: const ValueKey('room-unlock-dialogue'),
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: _ink,
-                    ),
+                    style: _dialogueStyle,
                   ),
                 ),
               ),
@@ -228,6 +250,7 @@ class _RoomUnlockEventState extends State<RoomUnlockEvent> {
               ),
             ),
               ],
+            ),
             ),
           ),
         ],
