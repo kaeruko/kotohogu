@@ -1,9 +1,8 @@
-import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
+import 'dojo_ledger.dart';
 import 'dojo_puzzle.dart';
 import 'duel_move_effect.dart';
 import 'resident_collection.dart';
@@ -11,10 +10,10 @@ import 'sudoku_duel.dart';
 import 'sudoku_duel_view.dart';
 import 'sudoku_ui.dart';
 
-enum _Mode { solo, duel }
-
 class KotohoguruDojo extends StatefulWidget {
-  const KotohoguruDojo({super.key});
+  const KotohoguruDojo({super.key, this.store});
+
+  final DojoLedgerStore? store;
 
   @override
   State<KotohoguruDojo> createState() => _KotohoguruDojoState();
@@ -22,74 +21,62 @@ class KotohoguruDojo extends StatefulWidget {
 
 class _KotohoguruDojoState extends State<KotohoguruDojo> {
   final _random = Random();
-  final _preferences = SharedPreferencesAsync();
-  late Future<Map<DojoLevel, (int, int)>> _records;
-  _Mode _mode = _Mode.solo;
+  late final _store = widget.store ?? DojoLedgerStore.shared;
+  late Future<DojoLedger> _records;
+  Object? _saveError;
+  StackTrace? _saveStack;
+  DojoMode _mode = DojoMode.solo;
   bool _playing = false;
 
   @override
   void initState() {
     super.initState();
-    _records = _load(_mode);
+    _records = _store.load();
   }
-
-  String _key(_Mode mode, DojoLevel level) =>
-      'kotohoguru.dojo.v1.${mode.name}.${level.name}';
-
-  Future<(int, int)> _read(_Mode mode, DojoLevel level) async {
-    final raw = await _preferences.getString(_key(mode, level));
-    if (raw == null) return (0, 0);
-    final data = jsonDecode(raw) as List<dynamic>;
-    if (data.length != 2 || data[0] is! int || data[1] is! int ||
-        (data[0] as int) < 1 || (data[1] as int) < 0) {
-      throw FormatException('Invalid dojo record: ${mode.name}/${level.name}', raw);
-    }
-    return (data[0] as int, data[1] as int);
-  }
-
-  Future<Map<DojoLevel, (int, int)>> _load(_Mode mode) async => {
-    for (final level in DojoLevel.values) level: await _read(mode, level),
-  };
 
   String _time(int seconds) =>
       '${seconds ~/ 60}分${(seconds % 60).toString().padLeft(2, '0')}秒';
 
   Future<void> _play(DojoLevel level) async {
-    if (_playing) return;
+    if (_playing || _saveError != null) return;
     final mode = _mode;
     final puzzle = DojoPuzzle.generate(level, _random);
     setState(() => _playing = true);
     try {
       final seconds = await Navigator.of(context).push<int>(
         MaterialPageRoute<int>(
-          builder: (_) => mode == _Mode.solo
+          builder: (_) => mode == DojoMode.solo
               ? DojoPracticePage.solo(puzzle: puzzle)
               : DojoPracticePage.duel(puzzle: puzzle),
         ),
       );
-      if (!mounted) return;
       if (seconds != null) {
-        final (count, best) = await _read(mode, level);
-        await _preferences.setString(
-          _key(mode, level),
-          jsonEncode([count + 1, count == 0 ? seconds : min(best, seconds)]),
+        final next = await _store.recordClear(mode, level, seconds);
+        if (!mounted) return;
+        setState(() => _records = Future.value(next));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('+ ${kotohodollarReward(level)} ことほドル！')),
         );
-        if (mounted) setState(() => _records = _load(mode));
       }
+    } catch (error, stack) {
+      if (!mounted) rethrow;
+      setState(() {
+        _saveError = error;
+        _saveStack = stack;
+      });
     } finally {
       if (mounted) setState(() => _playing = false);
     }
   }
 
-  void _selectMode(_Mode mode) {
-    if (_playing || _mode == mode) return;
+  void _selectMode(DojoMode mode) {
+    if (_playing || _saveError != null || _mode == mode) return;
     setState(() {
       _mode = mode;
-      _records = _load(mode);
     });
   }
 
-  Widget _modeTab(_Mode mode, String label) {
+  Widget _modeTab(DojoMode mode, String label) {
     final selected = _mode == mode;
     return Expanded(
       child: Semantics(
@@ -199,12 +186,21 @@ class _KotohoguruDojoState extends State<KotohoguruDojo> {
                           ),
                         ),
                         Text(
-                          '${_mode == _Mode.solo ? 'クリア' : '勝利'} $count回'
+                          '${_mode == DojoMode.solo ? 'クリア' : '勝利'} $count回'
                           '${count == 0 ? '' : '　最速 ${_time(best)}'}',
                           style: const TextStyle(
                             fontSize: 13,
                             color: sudokuInk,
                             fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        Text(
+                          '${_mode == DojoMode.solo ? 'クリア' : '勝利'}報酬：'
+                          '${kotohodollarReward(level)} ことほドル',
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: sudokuInk,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ],
@@ -289,16 +285,16 @@ class _KotohoguruDojoState extends State<KotohoguruDojo> {
                 const SizedBox(height: 10),
                 Row(
                   children: [
-                    _modeTab(_Mode.solo, 'ひとり数独'),
+                    _modeTab(DojoMode.solo, 'ひとり数独'),
                     const SizedBox(width: 3),
-                    _modeTab(_Mode.duel, '旗取り対戦'),
+                    _modeTab(DojoMode.duel, '旗取り対戦'),
                   ],
                 ),
                 const SizedBox(height: 9),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   child: Text(
-                    _mode == _Mode.solo
+                    _mode == DojoMode.solo
                         ? 'すべての空欄を埋めよう。候補のメモも使えます。'
                         : 'おししょうとの旗取り。数字で相手を送り、部屋の最後のマスを埋めて旗を取ろう。',
                     style: const TextStyle(
@@ -309,20 +305,38 @@ class _KotohoguruDojoState extends State<KotohoguruDojo> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                FutureBuilder<Map<DojoLevel, (int, int)>>(
+                FutureBuilder<DojoLedger>(
                   future: _records,
                   builder: (context, snapshot) {
+                    if (_saveError != null) {
+                      return SelectableText(
+                        'ことほドルの保存に失敗しました。稽古を停止します。\n'
+                        '$_saveError\n$_saveStack',
+                      );
+                    }
                     if (snapshot.hasError) {
                       return Text('道場の記録を読み込めませんでした。\n${snapshot.error}');
                     }
                     if (snapshot.connectionState != ConnectionState.done) {
                       return const Center(child: CircularProgressIndicator());
                     }
-                    final records = snapshot.requireData;
+                    final ledger = snapshot.requireData;
                     return Column(
                       children: [
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: Text(
+                            '所持金：${ledger.balance} ことほドル',
+                            key: const ValueKey('kotohodollar-balance'),
+                            style: const TextStyle(
+                              color: sudokuInk,
+                              fontSize: 18,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                        ),
                         for (final level in DojoLevel.values)
-                          _levelCard(level, records[level]!),
+                          _levelCard(level, ledger.record(_mode, level)),
                       ],
                     );
                   },
@@ -337,10 +351,10 @@ class _KotohoguruDojoState extends State<KotohoguruDojo> {
 }
 
 class DojoPracticePage extends StatefulWidget {
-  const DojoPracticePage.solo({super.key, required this.puzzle}) : _mode = _Mode.solo;
-  const DojoPracticePage.duel({super.key, required this.puzzle}) : _mode = _Mode.duel;
+  const DojoPracticePage.solo({super.key, required this.puzzle}) : _mode = DojoMode.solo;
+  const DojoPracticePage.duel({super.key, required this.puzzle}) : _mode = DojoMode.duel;
   final DojoPuzzle puzzle;
-  final _Mode _mode;
+  final DojoMode _mode;
 
   @override
   State<DojoPracticePage> createState() => _PracticePageState();
@@ -589,7 +603,7 @@ class _PracticePageState extends State<DojoPracticePage>
           constraints: const BoxConstraints(maxWidth: 560),
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(4, 8, 4, 12),
-            child: widget._mode == _Mode.solo ? _solo() : SudokuDuelView.dojo(
+            child: widget._mode == DojoMode.solo ? _solo() : SudokuDuelView.dojo(
           position: _duel,
           onDojoEnded: _watch.stop,
           onDojoFinish: (game) {
