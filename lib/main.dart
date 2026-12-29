@@ -21,6 +21,7 @@ import 'town_transfer.dart';
 import 'home_skin.dart';
 import 'game_home.dart';
 import 'my_room.dart';
+import 'room_unlock_event.dart';
 import 'missions_screen.dart';
 import 'history_screen.dart';
 import 'debug_menu_screen.dart';
@@ -329,6 +330,25 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
     }
   }
 
+  /// マイルーム開放イベントの紙芝居を開く。見終わったら見たことを保存する。
+  /// 途中で閉じた場合は未見のままにし、次回のミッション達成時にまた出す。
+  Future<void> _openRoomUnlockEvent() async {
+    if (controller.busy ||
+        controller.progress == null ||
+        controller.failure != null) {
+      return;
+    }
+    final finished = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        settings: const RouteSettings(name: '/room-unlock-event'),
+        builder: (_) => const RoomUnlockEvent(),
+      ),
+    );
+    if (finished == true && mounted) {
+      await controller.markRoomUnlockEventSeen();
+    }
+  }
+
   Future<void> _complete(Mission mission) async {
     if (_celebrating) return;
     final catalog = _storyCatalog;
@@ -343,8 +363,11 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
     final balance = after.residents.availableKotohogi(after.points);
     final storyUnlocked = catalog.episodes.any((episode) =>
         !episode.isAvailable(before.points) && episode.isAvailable(after.points));
+    // マイルーム開放イベント：累積ことほぎ300以上で、まだ見ていないときだけ。
+    final roomEventPending =
+        !after.roomUnlockEventSeen && after.points >= 300;
     _celebrating = true;
-    final openStory = await showDialog<bool>(
+    final result = await showDialog<String>(
       context: context,
       barrierDismissible: false,
       builder: (context) => Celebration(
@@ -359,13 +382,19 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
           clubConfig: clubConfig,
           now: controller.clock(),
         ),
-        onOpenStory: storyUnlocked ? () => Navigator.of(context).pop(true) : null,
+        onOpenRoomEvent:
+            roomEventPending ? () => Navigator.of(context).pop('room') : null,
+        onOpenStory:
+            storyUnlocked ? () => Navigator.of(context).pop('story') : null,
       ),
     );
     _celebrating = false;
     // Also catches a midnight that occurred while saving or celebrating.
     await controller.refreshDay();
-    if (openStory == true && mounted &&
+    if (result == 'room' && mounted) {
+      await _openRoomUnlockEvent();
+    } else if (result == 'story' &&
+        mounted &&
         (widget.remoteContentLoader == null || _activeHostedContent != null)) {
       await _openStory();
     }
