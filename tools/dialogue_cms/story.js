@@ -271,7 +271,7 @@ function renderImages() {
 }
 
 function puzzleName(episode) {
-  if (!episode.duel) return (episode.puzzle.length === 16 ? "4×4" : "6×6") + " 数独";
+  if (!episode.duel) return (episode.puzzle.length === 16 ? "4×4" : "6×6") + " コトホグル";
   const index = documentData.episodes.indexOf(episode);
   const chapter = chapterStarts(documentData).findLastIndex(start => start <= index);
   const name = duelStages.get(documentData.chapters[chapter].duelStage);
@@ -284,10 +284,10 @@ function puzzleName(episode) {
 
 function previewSteps(episode) {
   return [
-    ...episode.dialogue.map(turn => ({phase: "数独の前", speaker: turn.speaker, text: turn.text})),
-    {phase: "数独", speaker: null, text: puzzleName(episode) + "に挑戦"},
+    ...episode.dialogue.map(turn => ({phase: "コトホグルの前", speaker: turn.speaker, text: turn.text})),
+    {phase: "コトホグル", speaker: null, text: puzzleName(episode) + "に挑戦"},
     ...episode.resultDialogue.map(turn => ({
-      phase: "数独クリア後", speaker: turn.speaker, text: turn.text,
+      phase: "コトホグルクリア後", speaker: turn.speaker, text: turn.text,
     })),
     {phase: "見つけた手がかり", speaker: null,
       text: episode.clue + "\n" + episode.result},
@@ -328,18 +328,18 @@ function renderEditor() {
   immutable.className = "fields";
   readOnly(immutable, "開放に必要な累積ことほぎ", episode.unlockAt);
   readOnly(immutable, "舞台（エリアID）", episode.area);
-  readOnly(immutable, "この話の数独", puzzleName(episode));
+  readOnly(immutable, "この話のコトホグル", puzzleName(episode));
   fields.append(immutable);
   if (episode.duel) {
     const options = [["", "住民を選ぶ"], ...residents.map(r => [r.id, r.label])];
     selectField(fields, "主人公", options, episode.duel.player, id => {episode.duel.player = id;});
     selectField(fields, "対戦相手", options, episode.duel.opponent, id => {episode.duel.opponent = id;});
   } else {
-    labelInput(fields, "数独の問題（0は空きマス）", episode.puzzle, value => {
+    labelInput(fields, "コトホグルの問題（0は空きマス）", episode.puzzle, value => {
       episode.puzzle = value;
       renderPreview();
     }, {maxLength: 36});
-    labelInput(fields, "数独の正解", episode.solution, value => {
+    labelInput(fields, "コトホグルの正解", episode.solution, value => {
       episode.solution = value;
     }, {maxLength: 36});
   }
@@ -351,7 +351,7 @@ function renderEditor() {
       if (value === "") delete episode.resultImage;
       else episode.resultImage = value;
     }, {refreshImage: true});
-  labelInput(fields, "数独クリアで現れる手がかり", episode.clue,
+  labelInput(fields, "コトホグルクリアで現れる手がかり", episode.clue,
     value => {episode.clue = value;}, {refreshList: true, refreshPreview: true});
   labelInput(fields, "手がかりを見た後の説明", episode.result,
     value => {episode.result = value;}, {multiline: true, refreshPreview: true});
@@ -360,7 +360,7 @@ function renderEditor() {
   renderImages();
   renderPreview();
   $("puzzleInfo").replaceChildren(
-    el("h3", "数独の内容"),
+    el("h3", "コトホグルの内容"),
     el("p", episode.duel ? puzzleName(episode) : "問題と正解は編集欄で変更できます"),
     el("p", "次の目的地: " + (episode.destination || "この章では未指定")),
   );

@@ -285,7 +285,7 @@ class _KotohoguruDojoState extends State<KotohoguruDojo> {
                 const SizedBox(height: 10),
                 Row(
                   children: [
-                    _modeTab(DojoMode.solo, 'ひとり数独'),
+                    _modeTab(DojoMode.solo, 'ひとりコトホグル'),
                     const SizedBox(width: 3),
                     _modeTab(DojoMode.duel, '旗取り対戦'),
                   ],

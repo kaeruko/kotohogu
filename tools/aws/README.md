@@ -62,7 +62,7 @@ python tools/aws/publish_content.py --stack kotohogu-content --region ap-northea
 
 - `releases/<sha256>/api/runtime/catalog` : 公開用住民カタログ（CMS管理UIや個人データは含みません）
 - `releases/<sha256>/api/runtime/oyasumi` : おやすみクラブの配信設定（章・出演者・会話・解放条件）
-- `releases/<sha256>/api/runtime/story` と `api/runtime/story-images/` : 数独ストーリーと参照する挿絵
+- `releases/<sha256>/api/runtime/story` と `api/runtime/story-images/` : コトホグルストーリーと参照する挿絵
 - `releases/<sha256>/api/runtime/sprites/<folder>/*.webp` : 実際に使う可逆圧縮WebPのみ（元のスプライトシート、プレビューGIFなどはアップしません）
 - `releases/<sha256>/manifest.json` : 全ファイルのSHA-256とサイズ一覧
 - `releases/webp-current.json` : 最新の確定したリリースへの参照先（**最後に**更新）
@@ -71,14 +71,14 @@ S3への転送後はキーとサイズを照合し、最新版ポインタを更
 
 **重要**：新しいアプリはGoogle Driveの `kotohogu_api.txt` に記載されたURLからCloudFrontドメインを特定し、そのドメインの `/releases/webp-current.json` を毎回取得して最新版リリースを確定します。新しいCMSデータを公開するときは、上記 `publish_content.py` だけでよく、**Google Driveファイルは書き換えないでください**。更新されたリリースは次回の起動・再読み込み時に反映されます。旧アプリ用の /current.json と固定リリース、配信済みPNGは保持します。
 
-### 数独ストーリーを更新する
+### コトホグルストーリーを更新する
 
-初回は **数独入りのAWSリリースを先に発行し、その後で対応版アプリを配布**します。対応版は住民・おやすみクラブと同じリリースから数独を読み込みます。以降は `assets/story/story.json` と参照先のWebPを更新して発行すると、対応版の次回起動・再読み込みに反映されます。
+初回は **コトホグル入りのAWSリリースを先に発行し、その後で対応版アプリを配布**します。対応版は住民・おやすみクラブと同じリリースからコトホグルを読み込みます。以降は `assets/story/story.json` と参照先のWebPを更新して発行すると、対応版の次回起動・再読み込みに反映されます。
 
 - `title`、`clue`、`result`、会話の本文、クリア後の会話、挿絵は更新できます。`coverImage`・各話の `image`・任意の `resultImage` には `assets/story/` 直下のWebPファイル名を指定します。会話の `speaker` は同じリリースの住民IDです。
 - 新しい話は `episodes` の末尾へ追加し、重複しない `id` と累計ことほぎの `unlockAt` を設定します。`puzzle` と `solution` は4×4または6×6を左上から行順に並べた文字列で、空欄は `0` です。解が一意であることを発行前に検証します。
 - 末尾への章追加では進行を維持します。既存話の構造を変更した場合はストーリーの進行をリセットします。配信先は `api/runtime/story` のみです。
-- 手元では既存のローカルCMSを起動し、`KOTOHOGU_LOCAL_CONTENT_URL` を指定した本編のホームから数独を確認できます。
+- 手元では既存のローカルCMSを起動し、`KOTOHOGU_LOCAL_CONTENT_URL` を指定した本編のホームからコトホグルを確認できます。
 
 ## 4. 配信確認
 

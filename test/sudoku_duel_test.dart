@@ -162,14 +162,14 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const ValueKey('story-open-duel')), findsNothing);
-      expect(find.text('おくりマス数独のフリー対戦'), findsNothing);
+      expect(find.text('おくりマスコトホグルのフリー対戦'), findsNothing);
       final scrollable = find.byType(Scrollable);
       final heading = find.text('お話一覧・手がかり帳');
       await tester.scrollUntilVisible(heading, 160, scrollable: scrollable);
       await tester.pumpAndSettle();
       expect(heading.hitTestable(), findsOneWidget);
       expect(find.byKey(const ValueKey('story-open-duel')), findsNothing);
-      expect(find.text('おくりマス数独のフリー対戦'), findsNothing);
+      expect(find.text('おくりマスコトホグルのフリー対戦'), findsNothing);
 
       final episode = find.byKey(const ValueKey('story-open-episode'));
       await tester.scrollUntilVisible(episode, -160, scrollable: scrollable);

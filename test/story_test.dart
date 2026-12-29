@@ -693,7 +693,7 @@ void main() {
   test('the bakery couple finishes its three-episode arc with a friendly duel', () {
     final bakeryEpisodes = storyEpisodes.skip(5).take(3).toList();
     expect(bakeryEpisodes.map((e) => e.title), [
-      '帳簿と数独',
+      '帳簿とコトホグル',
       'ケーキ無料！？',
       'ふたりの休憩時間',
     ]);
@@ -787,7 +787,7 @@ void main() {
       await tester.pumpAndSettle();
     }
     expect(find.text('暗号 3 / 14'), findsOneWidget);
-    expect(find.text('数独道場破りでござる！'), findsWidgets);
+    expect(find.text('コトホグル道場破りでござる！'), findsWidgets);
     expect(Progress.decode(store.raw!).story.completed, 3);
     expect(Progress.decode(store.raw!).story.unreadClue, isFalse);
     expect(tester.takeException(), isNull);
