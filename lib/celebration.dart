@@ -17,6 +17,7 @@ class Celebration extends StatefulWidget {
     this.creditedKotohogi = 10,
     this.updates = const [],
     this.onOpenStory,
+    this.onOpenRoomEvent,
     this.explainKotohogi = false,
   });
   final String missionTitle;
@@ -25,6 +26,10 @@ class Celebration extends StatefulWidget {
   final int creditedKotohogi;
   final List<CelebrationUpdate> updates;
   final VoidCallback? onOpenStory;
+
+  /// マイルーム開放イベントの紙芝居が待っているときに「もどる」で開く。
+  /// 新しいメインのお話より優先される。
+  final VoidCallback? onOpenRoomEvent;
   final bool explainKotohogi;
 
   /// An animation-only replay that does not award points.
@@ -259,11 +264,18 @@ class _CelebrationState extends State<Celebration>
                           minimumSize: const Size(0, 60),
                         ),
                         onPressed: () {
-                          final openStory = widget.onOpenStory;
-                          if (openStory != null) {
-                            openStory();
+                          // ルームイベントが待っていればそちらを優先し、
+                          // なければ新しいメインのお話、どちらもなければ閉じる。
+                          final openRoomEvent = widget.onOpenRoomEvent;
+                          if (openRoomEvent != null) {
+                            openRoomEvent();
                           } else {
-                            Navigator.of(context).pop();
+                            final openStory = widget.onOpenStory;
+                            if (openStory != null) {
+                              openStory();
+                            } else {
+                              Navigator.of(context).pop();
+                            }
                           }
                         },
                         child: const Text(
