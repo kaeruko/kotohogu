@@ -516,6 +516,15 @@ void main() {
         }
         expect(find.text('ふれあい公園が開放されました！'), findsOneWidget);
         expect(find.byKey(const ValueKey('celebration-story-notice')), findsOneWidget);
+        // The notice button must have a fully opaque background so the
+        // celebration backdrop does not show through the label.
+        final notice = tester.widget<OutlinedButton>(
+          find.byKey(const ValueKey('celebration-story-notice')),
+        );
+        expect(
+          notice.style?.backgroundColor?.resolve({}),
+          const Color(0xFFFFF8E5),
+        );
         await tester.ensureVisible(back);
         await tester.pump(const Duration(milliseconds: 100));
         await tester.tap(back);
