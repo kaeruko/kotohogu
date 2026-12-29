@@ -86,7 +86,7 @@ class _CelebrationState extends State<Celebration>
     final open = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('あたらしいお話がかいほうされました！'),
+        title: const Text('あたらしいお話が開放されました！'),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
@@ -266,7 +266,7 @@ class _CelebrationState extends State<Celebration>
                         key: const ValueKey('celebration-story-notice'),
                         onPressed: _showStoryUnlock,
                         icon: const Icon(Icons.menu_book_outlined),
-                        label: const Text('あたらしいお話がかいほうされました！'),
+                        label: const Text('あたらしいお話が開放されました！'),
                       ),
                     ],
                     if (widget.explainKotohogi) ...[

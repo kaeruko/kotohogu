@@ -562,7 +562,7 @@ void main() {
       final notice = find.byKey(const ValueKey('celebration-update-community-center'));
       final back = find.byKey(const ValueKey('close-celebration'));
       expect(notice, findsOneWidget);
-      expect(find.text('あたらしいお話がかいほうされました！'), findsNothing);
+      expect(find.text('あたらしいお話が開放されました！'), findsNothing);
       expect(find.text(storyTitle), findsNothing);
       if (openStory) {
         await tester.ensureVisible(notice);
@@ -570,7 +570,7 @@ void main() {
         await tester.tap(notice);
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 300));
-        expect(find.text('あたらしいお話がかいほうされました！'), findsOneWidget);
+        expect(find.text('あたらしいお話が開放されました！'), findsOneWidget);
         expect(find.text(storyTitle), findsNothing);
         await tester.tap(find.text('あとで'));
         await tester.pump();
@@ -693,7 +693,7 @@ void main() {
   test('the bakery couple finishes its three-episode arc with a friendly duel', () {
     final bakeryEpisodes = storyEpisodes.skip(5).take(3).toList();
     expect(bakeryEpisodes.map((e) => e.title), [
-      '帳簿と数独',
+      '帳簿とコトホグル',
       'ケーキ無料！？',
       'ふたりの休憩時間',
     ]);
@@ -787,7 +787,7 @@ void main() {
       await tester.pumpAndSettle();
     }
     expect(find.text('暗号 3 / 14'), findsOneWidget);
-    expect(find.text('数独道場破りでござる！'), findsWidgets);
+    expect(find.text('コトホグル道場破りでござる！'), findsWidgets);
     expect(Progress.decode(store.raw!).story.completed, 3);
     expect(Progress.decode(store.raw!).story.unreadClue, isFalse);
     expect(tester.takeException(), isNull);
