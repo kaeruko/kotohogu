@@ -691,6 +691,13 @@ class Progress {
         if (observed > 0) knownCounts[mission] = observed;
       }
     }
+    final room = data.containsKey('room')
+        ? RoomLayout.fromJson(data['room']) : const RoomLayout.initial();
+    final roomInventory = data.containsKey('roomInventory')
+        ? RoomInventory.fromJson(data['roomInventory']) : RoomInventory.initial();
+    if (!roomInventory.allows(room)) {
+      throw const FormatException('Saved room contains furniture that is not owned.');
+    }
     return Progress(
       day: day,
       lastCompletedDay: last,
@@ -706,12 +713,8 @@ class Progress {
       oyasumi: data.containsKey('oyasumi')
           ? OyasumiProgress.fromJson(data['oyasumi']).migrateLegacy(points)
           : const OyasumiProgress(),
-      room: data.containsKey('room')
-          ? RoomLayout.fromJson(data['room'])
-          : const RoomLayout.initial(),
-      roomInventory: data.containsKey('roomInventory')
-          ? RoomInventory.fromJson(data['roomInventory'])
-          : RoomInventory.initial(),
+      room: room,
+      roomInventory: roomInventory,
       story: data.containsKey('story')
           ? StoryProgress.fromJson(data['story'])
           : const StoryProgress.empty(),

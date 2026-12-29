@@ -43,7 +43,7 @@ class _DaikuShopState extends State<DaikuShop> {
       context: context,
       builder: (context) => AlertDialog(
         title: Text(isSale ? '家具を売る' : '家具を買う'),
-        content: Text('$labelを$priceことほぎで${isSale ? '売る' : '買う'}？'),
+        content: Text('${label}を${price}ことほぎで${isSale ? '売る' : '買う'}？'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false),
               child: const Text('やめる')),
@@ -92,7 +92,7 @@ class _DaikuShopState extends State<DaikuShop> {
                   IconButton(
                     tooltip: '商店街にもどる',
                     onPressed: widget.controller.busy ? null : () => Navigator.pop(context),
-                    icon: const Icon(Icons.arrow_back, color: _ink),
+                    icon: Image.asset('$_shop/button_back.png', width: 40, height: 30),
                   ),
                   const Expanded(child: Text('だいくさんの家具屋',
                     textAlign: TextAlign.center, style: TextStyle(
@@ -113,7 +113,7 @@ class _DaikuShopState extends State<DaikuShop> {
                             child: Center(child: FittedBox(
                               fit: BoxFit.scaleDown,
                               child: Text('$balance ことほぎ', style: const TextStyle(
-                                fontWeight: FontWeight.bold, color: _ink)),
+                                fontWeight: FontWeight.bold, color: _paper)),
                             )),
                           ))),
                       ),
@@ -142,9 +142,10 @@ class _DaikuShopState extends State<DaikuShop> {
                               }) : null,
                               child: SizedBox(height: 52, child: _art(
                                 sale ? 'tab_sell' : 'tab_buy',
-                                Center(child: Text(sale ? '売る' : '買う',
-                                  style: TextStyle(color: _ink, fontSize: 18,
-                                    fontWeight: selling == sale ? FontWeight.w900 : FontWeight.normal))),
+                                Align(alignment: const Alignment(.72, .1),
+                                  child: Text(sale ? '売る' : '買う',
+                                    style: TextStyle(color: _ink, fontSize: 14,
+                                      fontWeight: selling == sale ? FontWeight.w900 : FontWeight.normal))),
                               )),
                             ),
                           )),
@@ -200,7 +201,7 @@ class _DaikuShopState extends State<DaikuShop> {
                             ? available > 0 && balance + price <= maxSpendableKotohogi
                             : balance >= price &&
                               (!RoomInventory.isSurface(item) || owned == 0));
-                        return _art('product_card', Padding(
+                        return _art('panel_small', Padding(
                           padding: const EdgeInsets.fromLTRB(8, 10, 8, 8),
                           child: Column(children: [
                             Expanded(child: Image.asset(RoomSlot.assetPath(item),
