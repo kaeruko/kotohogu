@@ -14,9 +14,9 @@ import 'park_bench.dart';
 import 'town_areas.dart';
 import 'town_rules.dart';
 
-/// The tappable front-right house doorway in the 941x1672 village artwork.
+/// The tappable doorway of the right-hand house in the 756x1344 village artwork.
 /// Keep this rect in source-image coordinates, not screen coordinates.
-const villageSalonDoor = Rect.fromLTWH(782, 728, 112, 132);
+const villageSalonDoor = Rect.fromLTWH(625, 530, 70, 85);
 
 /// Door beside the red parasol in the middle-right shopping-street house.
 /// Legacy 768x1376 reference coordinates, projected proportionally.
@@ -214,7 +214,7 @@ class _TownSceneState extends State<TownScene> {
         'assets/kotohogu/town_background_night.png' => (941, 1672),
         'assets/kotohogu/park_background_night.png' => (941, 1672),
         'assets/kotohogu/street_background_night.png' => (941, 1672),
-        'assets/kotohogu/village_background_night.png' => (941, 1672),
+        'assets/kotohogu/village_background_night.webp' => (756, 1344),
         _ => throw StateError('Unknown night background: $nightBackground'),
       };
       if (sourceWidth == null || sourceHeight == null ||
@@ -395,12 +395,12 @@ class _TownSceneState extends State<TownScene> {
         if (widget.area == TownArea.village &&
             widget.showSalonEntranceMarker && widget.onEnterSalon != null)
           Positioned(
-            // Source-image coordinates, just above and left of the blue
-            // doorway; both the sign and its tap area follow BoxFit.cover.
-            left: width * 635 / 941,
-            top: height * 635 / 1672,
-            width: width * 245 / 941,
-            height: height * 84 / 1672,
+            // Source-image coordinates, just above and left of the
+            // right-house doorway; both the sign and its tap area follow BoxFit.cover.
+            left: width * 454 / 756,
+            top: height * 450 / 1344,
+            width: width * 204 / 756,
+            height: height * 67 / 1344,
             child: Semantics(
               button: true,
               label: '桜の美容室の入口はこちら',
@@ -502,10 +502,10 @@ class _TownSceneState extends State<TownScene> {
           ),
         if (widget.area == TownArea.village && widget.onEnterSalon != null)
           Positioned(
-            left: width * villageSalonDoor.left / 941,
-            top: height * villageSalonDoor.top / 1672,
-            width: width * villageSalonDoor.width / 941,
-            height: height * villageSalonDoor.height / 1672,
+            left: width * villageSalonDoor.left / 756,
+            top: height * villageSalonDoor.top / 1344,
+            width: width * villageSalonDoor.width / 756,
+            height: height * villageSalonDoor.height / 1344,
             child: Semantics(
               button: true,
               label: '桜の美容室に入る',
