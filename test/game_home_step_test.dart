@@ -89,4 +89,50 @@ void main() {
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets('five home residents all fit within the screen width',
+      (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: GameHome(
+            progress: Progress.empty(DateTime(2026, 10, 12)),
+            onMissions: () {},
+            onTown: () {},
+            onResident: (_) {},
+            debugTownResidents: const [
+              TownResident.shiba,
+              TownResident.rabbit,
+              TownResident.cat,
+              TownResident.squirrel,
+              TownResident.bear,
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    for (final id in [
+      '001_shiba',
+      '002_usagi',
+      '004_neko',
+      '005_risu',
+      '006_kuma',
+    ]) {
+      expect(
+        find.byKey(ValueKey('home-resident-sprite-$id')),
+        findsOneWidget,
+      );
+    }
+    final bearRect = tester.getRect(
+      find.byKey(const ValueKey('home-resident-sprite-006_kuma')),
+    );
+    expect(bearRect.right, lessThanOrEqualTo(390));
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
 }
