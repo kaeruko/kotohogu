@@ -40,6 +40,35 @@ class _GameHomeState extends State<GameHome> {
   final _scroll = ScrollController();
   final _stepFrame = ValueNotifier<int>(0);
   Timer? _stepTimer;
+  List<TownResident> _candidates = const [];
+  List<TownResident> _homeResidents = const [];
+
+  void _refreshResidents() {
+    final candidates = visibleTownResidents(
+      widget.progress.residents.owned,
+      debugOverride: widget.debugTownResidents,
+    );
+    if (candidates.length == _candidates.length &&
+        candidates.indexed.every((entry) => entry.$2 == _candidates[entry.$1])) {
+      return;
+    }
+    _candidates = candidates;
+    final selection = candidates.toList();
+    if (selection.length > 5) selection.shuffle();
+    _homeResidents = selection.take(5).toList(growable: false);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _refreshResidents();
+  }
+
+  @override
+  void didUpdateWidget(covariant GameHome oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _refreshResidents();
+  }
 
   @override
   void didChangeDependencies() {
@@ -70,34 +99,13 @@ class _GameHomeState extends State<GameHome> {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       final scale = MediaQuery.textScalerOf(context).scale(1);
-      // Shrink the resident slots when many residents are owned, so the
-      // fifth resident (and later ones) are not clipped at the right edge
-      // with only a hammer peeking in. Fewer residents keep the current size.
-      final residents = visibleTownResidents(
-        widget.progress.residents.owned,
-        debugOverride: widget.debugTownResidents,
+      final residents = _homeResidents;
+      final availableWidth = constraints.maxWidth - 44;
+      final slotWidth = math.min(
+        (constraints.maxWidth * .15).clamp(44.0, 80.0).toDouble() + 6,
+        availableWidth / 5,
       );
-      // The row sits inside a horizontal scroll view whose viewport is
-      // narrower than the screen: the Column is inset 22px on each side
-      // and the Padding takes another 10% on each side, so the visible
-      // width is maxWidth * .80 - 44. Shrinking to maxWidth * .80 alone
-      // would still leave the last resident clipped by the scroll view.
-      final availableWidth = constraints.maxWidth * .80 - 44;
-      final defaultSlotWidth =
-          (constraints.maxWidth * .15).clamp(44.0, 80.0).toDouble() + 6;
-      final slotWidth = residents.isEmpty
-          ? defaultSlotWidth
-          : math.min(
-              defaultSlotWidth,
-              math.max(38.0, availableWidth / residents.length),
-            );
       final imageSize = slotWidth - 6;
-      // When shrinking, the Row must not be spread back out to the old
-      // minWidth, or the last resident would be pushed off-screen again.
-      // With the default size, keep the old minWidth (2-resident look).
-      final rowMinWidth = slotWidth < defaultSlotWidth
-          ? residents.length * slotWidth
-          : constraints.maxWidth * .80;
       // The app's centered wrapper supplies loose constraints. Explicitly
       // fill the viewport rather than letting the Stack choose zero width.
       return SizedBox.expand(
@@ -196,19 +204,10 @@ class _GameHomeState extends State<GameHome> {
                         ),
                       ),
                       const SizedBox(height: 8),
-                      Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: constraints.maxWidth * .10,
-                        ),
-                        child: SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: ConstrainedBox(
-                            constraints: BoxConstraints(
-                              minWidth: rowMinWidth,
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                              children: [
+                      Row(
+                        key: const ValueKey('home-resident-row'),
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
                             for (final (index, resident)
                                 in residents.indexed)
                               SizedBox(
@@ -251,10 +250,7 @@ class _GameHomeState extends State<GameHome> {
                                   ),
                                 ),
                               ),
-                              ],
-                            ),
-                          ),
-                        ),
+                        ],
                       ),
                     ],
                   ),
