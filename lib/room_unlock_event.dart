@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 /// マイルーム開放イベントの紙芝居（コトホグルのメインのストーリーとは別物）。
 ///
-/// 昼にまちで白いクマをみかけ、夜のまちで追いかける2枚の絵を順に映す。
+/// 昼にまちで見知らぬクマをみかけ、夜のまちで追いかける2枚の絵を順に映す。
 /// タップで次へ進み、最後の「おしまい」で閉じる。見終わったことは
 /// 呼び出し側が保存する（途中で閉じた場合は未見のまま）。
 class RoomUnlockEvent extends StatefulWidget {
@@ -14,7 +14,7 @@ class RoomUnlockEvent extends StatefulWidget {
 
 class _RoomUnlockEventState extends State<RoomUnlockEvent> {
   static const _scenes = [
-    ('assets/events/room_unlock/01.webp', 'あれ…？ はじめて見るクマさん。'),
+    ('assets/events/room_unlock/01.webp', 'あれ……？ みしらぬクマさんがいる。'),
     ('assets/events/room_unlock/02.webp', 'なんだか こっちへおいでって いってるみたい。'),
     ('assets/events/room_unlock/02.webp', 'ここは……？'),
   ];
@@ -42,75 +42,7 @@ class _RoomUnlockEventState extends State<RoomUnlockEvent> {
       body: SafeArea(
         child: Column(
           children: [
-            Container(
-              decoration: const BoxDecoration(
-                color: Color(0xFFF5C0B5),
-                image: DecorationImage(
-                  image: AssetImage('${_ui}pattern_pink.png'),
-                  fit: BoxFit.cover,
-                  opacity: 0.45,
-                ),
-              ),
-              padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
-              child: Row(
-                children: [
-                  Semantics(
-                    button: true,
-                    label: '戻る',
-                    child: InkWell(
-                      onTap: () => Navigator.of(context).pop(),
-                      child: Image.asset(
-                        '${_ui}button_back.png',
-                        width: 76,
-                        height: 48,
-                        excludeFromSemantics: true,
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: SizedBox(
-                      height: 64,
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          Image.asset('${_ui}title_frame.png',
-                              fit: BoxFit.fill, excludeFromSemantics: true),
-                          const Center(
-                            child: Text('ちいさなおはなし',
-                                style: TextStyle(
-                                  color: _ink,
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.bold,
-                                )),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 76),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  for (var i = 0; i < _scenes.length; i++)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 3),
-                      child: Opacity(
-                        opacity: i <= _index ? 1 : 0.3,
-                        child: Image.asset('${_ui}sakura_small.png',
-                            width: 16, height: 16, excludeFromSemantics: true),
-                      ),
-                    ),
-                  const SizedBox(width: 8),
-                  Text('${_index + 1} / ${_scenes.length}',
-                      style: const TextStyle(color: _ink)),
-                ],
-              ),
-            ),
+            const SizedBox(height: 8),
             Expanded(
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
