@@ -616,7 +616,7 @@ void main() {
     expect(duel.unlockAt, 180);
     expect(duel.dialogue.first.$1.label, 'おししょう');
     expect(duel.dialogue.any((turn) => turn.$1.label == 'モサエド'), isTrue);
-    expect(duel.resultDialogue.any((turn) => turn.$2.contains('白い熊')), isTrue);
+    expect(duel.resultDialogue.any((turn) => turn.$2.contains('伝説の熊')), isTrue);
     expect(duel.resultDialogue.last.$1.label, 'モサエド');
   });
 
