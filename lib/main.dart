@@ -1256,7 +1256,7 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
                           ),
                         ],
                       ),
-                      backgroundAsset: 'assets/kotohogu/village_background.png',
+                      backgroundAsset: 'assets/kotohogu/village_background.webp',
                     )
                   : _page == 6
                   ? _pageWithSharedHeader(

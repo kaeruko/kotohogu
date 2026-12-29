@@ -365,7 +365,7 @@ class OyasumiScene {
       return 'assets/kotohogu/street_background_night.png';
     }
     if (area == TownArea.village) {
-      return 'assets/kotohogu/village_background_night.png';
+      return 'assets/kotohogu/village_background_night.webp';
     }
     if (area != TownArea.plaza) return null;
     // The v1 remote event schema retains the legacy JPG identifier so older

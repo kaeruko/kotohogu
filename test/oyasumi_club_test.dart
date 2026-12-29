@@ -799,7 +799,7 @@ void main() {
       expect(model.background(TownArea.shopping),
           'assets/kotohogu/street_background_night.png');
       expect(model.background(TownArea.village),
-          'assets/kotohogu/village_background_night.png');
+          'assets/kotohogu/village_background_night.webp');
       expect(model.background(TownArea.library), isNull);
       expect(model.background(TownArea.hospital), isNull);
       expect(model.takesOver(TownArea.shopping), isFalse);
@@ -827,7 +827,7 @@ void main() {
     expect(disabled.background(TownArea.shopping),
         'assets/kotohogu/street_background_night.png');
     expect(disabled.background(TownArea.village),
-        'assets/kotohogu/village_background_night.png');
+        'assets/kotohogu/village_background_night.webp');
     expect(disabled.takesOver(TownArea.plaza), isFalse);
     expect(disabled.residents(TownArea.plaza, [host, frog]), [host, frog]);
     final active = scene(20);
@@ -837,7 +837,7 @@ void main() {
     expect(active.background(TownArea.shopping),
         'assets/kotohogu/street_background_night.png');
     expect(active.background(TownArea.village),
-        'assets/kotohogu/village_background_night.png');
+        'assets/kotohogu/village_background_night.webp');
     expect(active.takesOver(TownArea.shopping), isFalse);
     expect(active.takesOver(TownArea.village), isFalse);
     expect(active.takesOver(TownArea.park), isFalse);
