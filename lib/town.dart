@@ -79,6 +79,7 @@ class TownScene extends StatefulWidget {
     this.onVisitMarche,
     this.roomSign,
     this.onEnterRoom,
+    this.onEnterCommunityCenter,
     this.fillViewport = false,
   });
 
@@ -107,6 +108,7 @@ class TownScene extends StatefulWidget {
   final VoidCallback? onVisitMarche;
   final String? roomSign;
   final VoidCallback? onEnterRoom;
+  final VoidCallback? onEnterCommunityCenter;
 
   /// Fit the *selected area's* own source dimensions to the phone.
   /// Walkers and background share a transform, without image distortion.
@@ -412,7 +414,51 @@ class _TownSceneState extends State<TownScene> {
               ),
             ),
           ),
+        if (widget.area == TownArea.village && widget.onEnterCommunityCenter != null)
+          Positioned(
+            left: width * 100 / 756,
+            top: height * 535 / 1344,
+            width: width * 195 / 756,
+            height: height * 85 / 1344,
+            child: Semantics(
+              button: true,
+              label: '公民館の入口',
+              child: GestureDetector(
+                key: const ValueKey('village-community-center-door'),
+                behavior: HitTestBehavior.opaque,
+                onTap: widget.onEnterCommunityCenter,
+                child: const SizedBox.expand(),
+              ),
+            ),
+          ),
         for (final walker in walkers) walker.$3,
+        if (widget.area == TownArea.village && widget.onEnterCommunityCenter != null)
+          Positioned(
+            left: width * 113 / 756,
+            top: height * 470 / 1344,
+            width: width * 175 / 756,
+            height: height * 62 / 1344,
+            child: Material(
+              color: const Color(0xFFFFF3DA),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(9),
+                side: const BorderSide(color: Color(0xFF95673E), width: 4),
+              ),
+              child: InkWell(
+                key: const ValueKey('village-community-center-entrance'),
+                onTap: widget.onEnterCommunityCenter,
+                child: const Padding(
+                  padding: EdgeInsets.all(6),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text('公民館', style: TextStyle(
+                      color: Color(0xFF785039), fontSize: 25,
+                      fontWeight: FontWeight.bold)),
+                  ),
+                ),
+              ),
+            ),
+          ),
         if (widget.area == TownArea.village && widget.roomSign != null)
           Positioned(
             left: width * 300 / 756,

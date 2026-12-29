@@ -1,0 +1,237 @@
+import 'package:flutter/material.dart';
+
+import 'progress.dart';
+import 'resident_collection.dart';
+import 'room_inventory.dart';
+import 'room_layout.dart';
+
+const _shop = 'assets/ui/daiku_shop';
+const _ink = Color(0xFF69432B);
+const _paper = Color(0xFFFFF4DF);
+
+class DaikuShop extends StatefulWidget {
+  const DaikuShop({super.key, required this.controller});
+
+  final ProgressController controller;
+
+  @override
+  State<DaikuShop> createState() => _DaikuShopState();
+}
+
+class _DaikuShopState extends State<DaikuShop> {
+  bool selling = false;
+  String category = 'all';
+  String? message;
+
+  Widget _art(String name, Widget child) => DecoratedBox(
+    decoration: BoxDecoration(image: DecorationImage(
+      image: AssetImage('$_shop/$name.png'), fit: BoxFit.fill,
+    )),
+    child: child,
+  );
+
+  int _available(Progress progress, String item) =>
+      progress.roomInventory.owned(item) -
+      (RoomInventory.placedCounts(progress.room)[item] ?? 0);
+
+  Future<void> _trade(String item, String label) async {
+    final controller = widget.controller;
+    if (controller.busy || controller.failure != null) return;
+    final isSale = selling;
+    final price = isSale ? RoomInventory.sellPrice(item) : RoomInventory.buyPrice(item);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(isSale ? '家具を売る' : '家具を買う'),
+        content: Text('$labelを$priceことほぎで${isSale ? '売る' : '買う'}？'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false),
+              child: const Text('やめる')),
+          FilledButton(onPressed: () => Navigator.pop(context, true),
+              child: Text(isSale ? '売る' : '買う')),
+        ],
+      ),
+    );
+    if (!mounted || confirmed != true) return;
+    final success = isSale
+        ? await controller.sellFurniture(item)
+        : await controller.buyFurniture(item);
+    if (!mounted) return;
+    setState(() {
+      message = success
+          ? isSale ? 'また必要になったら来てくれよな。' : 'まいど！ おうちに飾ってみてくれよな。'
+          : '保存できなかったよ。まちに戻って確認してね。';
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: widget.controller,
+    builder: (context, _) {
+      final progress = widget.controller.progress;
+      if (progress == null) {
+        throw StateError('Furniture shop opened without saved progress');
+      }
+      final inventory = progress.roomInventory;
+      final balance = progress.residents.availableKotohogi(progress.points);
+      final ready = !widget.controller.busy && widget.controller.failure == null;
+      final catalog = RoomInventory.catalog;
+      final categories = RoomSlot.shared
+          .where((slot) => catalog.values.contains(slot));
+      final items = catalog.entries.where((entry) =>
+          (category == 'all' || entry.value.name == category) &&
+          (!selling || inventory.owned(entry.key) > 0)).toList();
+
+      return Scaffold(
+        backgroundColor: _paper,
+        body: SafeArea(
+          child: Column(
+            children: [
+              SizedBox(height: 58, child: _art('header_wood', Row(
+                children: [
+                  IconButton(
+                    tooltip: '商店街にもどる',
+                    onPressed: widget.controller.busy ? null : () => Navigator.pop(context),
+                    icon: Image.asset('$_shop/button_back.png', width: 40, height: 30),
+                  ),
+                  const Expanded(child: Text('だいくさんの家具屋',
+                    textAlign: TextAlign.center, style: TextStyle(
+                      color: _ink, fontWeight: FontWeight.bold, fontSize: 19))),
+                  const SizedBox(width: 48),
+                ],
+              ))),
+              Expanded(child: CustomScrollView(
+                slivers: [
+                  SliverToBoxAdapter(child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+                    child: Column(children: [
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: SizedBox(width: 165, height: 44,
+                          child: _art('currency_coin', Padding(
+                            padding: const EdgeInsets.only(left: 40, right: 10),
+                            child: Center(child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text('$balance ことほぎ', style: const TextStyle(
+                                fontWeight: FontWeight.bold, color: _paper)),
+                            )),
+                          ))),
+                      ),
+                      Row(children: [
+                        Image.asset(TownResident.bear.idleAsset,
+                          width: 92, height: 105, fit: BoxFit.contain),
+                        Expanded(child: SizedBox(height: 96,
+                          child: _art('speech_bubble', Padding(
+                            padding: const EdgeInsets.fromLTRB(22, 10, 14, 12),
+                            child: Center(child: Text(
+                              message ?? 'おう、いらっしゃい！\nおうちの家具をさがしてるのか？',
+                              style: const TextStyle(color: _ink, height: 1.3),
+                              textAlign: TextAlign.center,
+                            )),
+                          )),
+                        )),
+                      ]),
+                      Row(children: [
+                        for (final sale in [false, true])
+                          Expanded(child: Semantics(
+                            selected: selling == sale, button: true,
+                            child: InkWell(
+                              onTap: ready ? () => setState(() {
+                                selling = sale;
+                                message = null;
+                              }) : null,
+                              child: SizedBox(height: 52, child: _art(
+                                sale ? 'tab_sell' : 'tab_buy',
+                                Align(alignment: const Alignment(.72, .1),
+                                  child: Text(sale ? '売る' : '買う',
+                                    style: TextStyle(color: _ink, fontSize: 14,
+                                      fontWeight: selling == sale ? FontWeight.w900 : FontWeight.normal))),
+                              )),
+                            ),
+                          )),
+                      ]),
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(children: [
+                          for (final entry in <(String, String)>[
+                            ('all', 'すべて'),
+                            for (final slot in categories) (slot.name, slot.label),
+                          ])
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 3),
+                              child: ChoiceChip(
+                                selected: category == entry.$1,
+                                label: Text(entry.$2),
+                                onSelected: ready ? (_) => setState(() {
+                                  category = entry.$1;
+                                }) : null,
+                              ),
+                            ),
+                        ]),
+                      ),
+                      if (selling) const Padding(
+                        padding: EdgeInsets.all(4),
+                        child: Text('配置中の家具は売れないよ。', style: TextStyle(color: _ink)),
+                      ),
+                      if (!ready && widget.controller.failure != null)
+                        const Text('保存エラー：お買い物を停止しています。', style: TextStyle(color: Colors.red)),
+                    ]),
+                  )),
+                  if (items.isEmpty)
+                    const SliverToBoxAdapter(child: Padding(
+                      padding: EdgeInsets.all(24),
+                      child: Center(child: Text('ここにはまだ家具がないよ。')),
+                    ))
+                  else SliverPadding(
+                    padding: const EdgeInsets.all(10),
+                    sliver: SliverGrid(
+                      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                        maxCrossAxisExtent: 180, mainAxisExtent: 220,
+                        mainAxisSpacing: 8, crossAxisSpacing: 8),
+                      delegate: SliverChildBuilderDelegate((context, index) {
+                        final entry = items[index];
+                        final item = entry.key;
+                        final label = entry.value.choices[item]!;
+                        final owned = inventory.owned(item);
+                        final available = _available(progress, item);
+                        final price = selling
+                            ? RoomInventory.sellPrice(item)
+                            : RoomInventory.buyPrice(item);
+                        final canTrade = ready && (selling
+                            ? available > 0 && balance + price <= maxSpendableKotohogi
+                            : balance >= price &&
+                              (!RoomInventory.isSurface(item) || owned == 0));
+                        return _art('panel_small', Padding(
+                          padding: const EdgeInsets.fromLTRB(8, 10, 8, 8),
+                          child: Column(children: [
+                            Expanded(child: Image.asset(RoomSlot.assetPath(item),
+                                fit: BoxFit.contain, excludeFromSemantics: true)),
+                            Text(label, maxLines: 2, overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.center, style: const TextStyle(
+                                color: _ink, fontWeight: FontWeight.bold)),
+                            Text(selling ? '売れる数 $available / $owned' : '所持 $owned',
+                              style: const TextStyle(color: _ink, fontSize: 12)),
+                            Text('$price ことほぎ', style: const TextStyle(color: _ink)),
+                            SizedBox(width: double.infinity, child: FilledButton(
+                              key: ValueKey('shop-${selling ? 'sell' : 'buy'}-$item'),
+                              onPressed: canTrade ? () => _trade(item, label) : null,
+                              style: FilledButton.styleFrom(
+                                backgroundColor: selling ? const Color(0xFF976445) : const Color(0xFF547B44),
+                                visualDensity: VisualDensity.compact,
+                              ),
+                              child: Text(selling ? '売る' : '買う'),
+                            )),
+                          ]),
+                        ));
+                      }, childCount: items.length),
+                    ),
+                  ),
+                ],
+              )),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}

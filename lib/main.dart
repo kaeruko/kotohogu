@@ -21,6 +21,7 @@ import 'town_transfer.dart';
 import 'home_skin.dart';
 import 'game_home.dart';
 import 'my_room.dart';
+import 'daiku_shop.dart';
 import 'room_unlock_event.dart';
 import 'missions_screen.dart';
 import 'history_screen.dart';
@@ -271,13 +272,13 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
   String _roomRumor(Progress progress) {
     final name = progress.playerName;
     final lines = [
-      'のんびり里にあたらしいおうちができたんだ。\n${name}さんへってはりがみがあったよ',
-      '${name}さん、前からおうちがほしいって言ってたもんねえ',
+      'のんびり里にあたらしいおうちができたんだ。\n$nameさんへってはりがみがあったよ',
+      '$nameさん、前からおうちがほしいって言ってたもんねえ',
       'ふしぎなクマのうわさ、聞いた？\n願いをかなえてくれるんだって',
       'きょうはまちじゅう、そのうわさでもちきりだよ',
-      '${name}さん、のんびり里にはもういった？',
+      '$nameさん、のんびり里にはもういった？',
       'あのおうち、いつのまにできたんだろうねえ',
-      '${name}さん、いいことがありそうだね！',
+      '$nameさん、いいことがありそうだね！',
     ];
     return lines[math.Random().nextInt(lines.length)];
   }
@@ -304,7 +305,9 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
   Future<void> _discoverRoom() async {
     final progress = controller.progress;
     if (progress == null || controller.busy || controller.failure != null ||
-        _roomDiscoveryOpen || !progress.roomUnlockEventSeen) return;
+        _roomDiscoveryOpen || !progress.roomUnlockEventSeen) {
+      return;
+    }
     if (_roomOpened(progress)) {
       await _openRoom();
       return;
@@ -342,8 +345,22 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
       builder: (_) => MyRoom(
         playerName: progress.playerName,
         initial: progress.room,
+        inventory: progress.roomInventory,
         onSave: controller.saveRoom,
       ),
+    ));
+  }
+
+  Future<void> _openFurnitureShop() async {
+    final progress = controller.progress;
+    if (!mounted || progress == null || controller.busy ||
+        controller.failure != null || !_roomOpened(progress) ||
+        !progress.residents.owned.contains(TownResident.bear)) {
+      return;
+    }
+    await Navigator.of(context).push<void>(MaterialPageRoute<void>(
+      settings: const RouteSettings(name: '/shopping/daiku-shop'),
+      builder: (_) => DaikuShop(controller: controller),
     ));
   }
 
@@ -1667,6 +1684,9 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
               _roomOpened(progress) ? '${progress.playerName}さんのおうち' :
               '${progress.playerName}さんへ\nあなたのおうち',
           onEnterRoom: controller.busy ? null : _discoverRoom,
+          onEnterFurnitureShop: _roomOpened(progress) &&
+              progress.residents.owned.contains(TownResident.bear) &&
+              !controller.busy ? _openFurnitureShop : null,
         ),
         if (widget.remoteContentLoader != null)
           Positioned(

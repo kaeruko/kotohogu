@@ -8,6 +8,7 @@ import 'resident_collection.dart';
 import 'local_content_preview.dart';
 import 'story_progress.dart';
 import 'room_layout.dart';
+import 'room_inventory.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -88,7 +89,9 @@ class Progress {
     this.oyasumi = const OyasumiProgress(),
     this.story = const StoryProgress.empty(),
     this.room = const RoomLayout.initial(),
-  }) : residents = residents ?? ResidentCollection.initial(points),
+    RoomInventory? roomInventory,
+  }) : roomInventory = roomInventory ?? RoomInventory.initial(),
+       residents = residents ?? ResidentCollection.initial(points),
        completed = Set.unmodifiable(completed),
        history = Map.unmodifiable({
          for (final entry in history.entries)
@@ -114,6 +117,7 @@ class Progress {
   final OyasumiProgress oyasumi;
   final StoryProgress story;
   final RoomLayout room;
+  final RoomInventory roomInventory;
   final String day;
   final String? lastCompletedDay;
   final int points;
@@ -176,7 +180,7 @@ class Progress {
       missionCounts: missionCounts,
       seenDialogues: seenDialogues,
       oyasumi: oyasumi,
-      story: story, room: room,
+      story: story, room: room, roomInventory: roomInventory,
       debugResets: {
         if (weekStart(today) == weekStart(day) &&
             debugResets.containsKey(MissionPeriod.weekly))
@@ -212,7 +216,7 @@ class Progress {
       missionCounts: {...missionCounts, mission: (missionCounts[mission] ?? 0) + 1},
       seenDialogues: seenDialogues,
       oyasumi: oyasumi,
-      story: story, room: room,
+      story: story, room: room, roomInventory: roomInventory,
       debugResets: debugResets,
     );
   }
@@ -232,7 +236,7 @@ class Progress {
     missionCounts: missionCounts,
     seenDialogues: seenDialogues,
     oyasumi: oyasumi,
-    story: story, room: room,
+    story: story, room: room, roomInventory: roomInventory,
     debugResets: {
       MissionPeriod.daily: day,
       MissionPeriod.weekly: weekStart(day),
@@ -253,7 +257,7 @@ class Progress {
     missionCounts: missionCounts,
     seenDialogues: seenDialogues,
     oyasumi: oyasumi,
-    story: story, room: room,
+    story: story, room: room, roomInventory: roomInventory,
     debugResets: debugResets,
   );
 
@@ -271,7 +275,7 @@ class Progress {
     missionCounts: missionCounts,
     seenDialogues: seenDialogues,
     oyasumi: oyasumi,
-    story: story, room: room,
+    story: story, room: room, roomInventory: roomInventory,
     debugResets: debugResets,
   );
 
@@ -282,7 +286,7 @@ class Progress {
     completed: completed, weeklyCompleted: weeklyCompleted,
     monthlyCompleted: monthlyCompleted, history: history,
     missionCounts: missionCounts, seenDialogues: seenDialogues,
-    oyasumi: oyasumi, story: story, room: room, debugResets: debugResets,
+    oyasumi: oyasumi, story: story, room: room, roomInventory: roomInventory, debugResets: debugResets,
   );
 
   /// The remote resident was validated against a pinned CDN catalog before
@@ -300,7 +304,7 @@ class Progress {
     missionCounts: missionCounts,
     seenDialogues: seenDialogues,
     oyasumi: oyasumi,
-    story: story, room: room,
+    story: story, room: room, roomInventory: roomInventory,
     debugResets: debugResets,
   );
 
@@ -317,7 +321,7 @@ class Progress {
     missionCounts: missionCounts,
     seenDialogues: seenDialogues,
     oyasumi: oyasumi,
-    story: story, room: room,
+    story: story, room: room, roomInventory: roomInventory,
     debugResets: debugResets,
   );
 
@@ -335,7 +339,7 @@ class Progress {
     missionCounts: missionCounts,
     seenDialogues: seenDialogues,
     oyasumi: oyasumi,
-    story: story, room: room,
+    story: story, room: room, roomInventory: roomInventory,
     debugResets: debugResets,
   );
 
@@ -361,7 +365,7 @@ class Progress {
       missionCounts: missionCounts,
       seenDialogues: {...seenDialogues, id},
       oyasumi: oyasumi,
-      story: story, room: room,
+      story: story, room: room, roomInventory: roomInventory,
       debugResets: debugResets,
     );
   }
@@ -383,7 +387,7 @@ class Progress {
       missionCounts: missionCounts,
       seenDialogues: next,
       oyasumi: oyasumi,
-      story: story, room: room,
+      story: story, room: room, roomInventory: roomInventory,
       debugResets: debugResets,
     );
   }
@@ -395,14 +399,41 @@ class Progress {
     weeklyCompleted: weeklyCompleted, monthlyCompleted: monthlyCompleted,
     debugResets: debugResets, missionCounts: missionCounts,
     seenDialogues: seenDialogues, oyasumi: value,
-    story: story, room: room,
+    story: story, room: room, roomInventory: roomInventory,
   );
 
   Progress withStory(StoryProgress value) =>
       identical(value, story) ? this : _withStoryAndRoom(value, room);
 
-  Progress withRoom(RoomLayout value) =>
-      identical(value, room) ? this : _withStoryAndRoom(story, value);
+  Progress withRoom(RoomLayout value) {
+    if (!roomInventory.allows(value)) {
+      throw StateError('Room contains furniture that is not owned.');
+    }
+    return identical(value, room) ? this : _withStoryAndRoom(story, value);
+  }
+
+  Progress buyFurniture(String item) {
+    final price = RoomInventory.buyPrice(item);
+    if (RoomInventory.isSurface(item) && roomInventory.owned(item) > 0) {
+      throw StateError('Surface already owned: $item');
+    }
+    return _withFurniture(roomInventory.acquire(item),
+        residents.tradeFurniture(price, points));
+  }
+
+  Progress sellFurniture(String item) => _withFurniture(
+      roomInventory.remove(item, room),
+      residents.tradeFurniture(-RoomInventory.sellPrice(item), points));
+
+  Progress _withFurniture(RoomInventory inventory, ResidentCollection wallet) =>
+      Progress(
+        playerName: playerName, day: day, lastCompletedDay: lastCompletedDay,
+        points: points, residents: wallet, completed: completed, history: history,
+        weeklyCompleted: weeklyCompleted, monthlyCompleted: monthlyCompleted,
+        debugResets: debugResets, missionCounts: missionCounts,
+        seenDialogues: seenDialogues, oyasumi: oyasumi, story: story,
+        room: room, roomInventory: inventory,
+      );
 
   Progress _withStoryAndRoom(StoryProgress story, RoomLayout room) => Progress(
     playerName: playerName,
@@ -410,7 +441,7 @@ class Progress {
     residents: residents, completed: completed, history: history,
     weeklyCompleted: weeklyCompleted, monthlyCompleted: monthlyCompleted,
     debugResets: debugResets, missionCounts: missionCounts,
-    seenDialogues: seenDialogues, oyasumi: oyasumi, story: story, room: room,
+    seenDialogues: seenDialogues, oyasumi: oyasumi, story: story, room: room, roomInventory: roomInventory,
   );
 
   Progress withPlayerName(String name) {
@@ -431,7 +462,7 @@ class Progress {
       missionCounts: missionCounts,
       seenDialogues: seenDialogues,
       oyasumi: oyasumi,
-      story: story, room: room,
+      story: story, room: room, roomInventory: roomInventory,
       debugResets: debugResets,
     );
   }
@@ -442,6 +473,8 @@ class Progress {
     if (oyasumi.completed > 0) 'oyasumi': oyasumi.toJson(),
     if (story.hasStarted) 'story': story.toJson(),
     if (!room.isInitial) 'room': room.toJson(),
+    if (!mapEquals(roomInventory.counts, RoomInventory.initial().counts))
+      'roomInventory': roomInventory.toJson(),
     'residents': residents.encode(),
     'missionCounts': {
       for (final mission in Mission.values)
@@ -487,6 +520,7 @@ class Progress {
       if (version >= 5 && data.containsKey('oyasumi')) 'oyasumi',
       if (version >= 5 && data.containsKey('story')) 'story',
       if (version >= 5 && data.containsKey('room')) 'room',
+      if (version >= 5 && data.containsKey('roomInventory')) 'roomInventory',
       if (version >= 5 && data.containsKey('playerName')) 'playerName',
       if (version >= 4) 'residents',
       if (version >= 5) ...['missionCounts', 'seenDialogues'],
@@ -657,6 +691,13 @@ class Progress {
         if (observed > 0) knownCounts[mission] = observed;
       }
     }
+    final room = data.containsKey('room')
+        ? RoomLayout.fromJson(data['room']) : const RoomLayout.initial();
+    final roomInventory = data.containsKey('roomInventory')
+        ? RoomInventory.fromJson(data['roomInventory']) : RoomInventory.initial();
+    if (!roomInventory.allows(room)) {
+      throw const FormatException('Saved room contains furniture that is not owned.');
+    }
     return Progress(
       day: day,
       lastCompletedDay: last,
@@ -672,9 +713,8 @@ class Progress {
       oyasumi: data.containsKey('oyasumi')
           ? OyasumiProgress.fromJson(data['oyasumi']).migrateLegacy(points)
           : const OyasumiProgress(),
-      room: data.containsKey('room')
-          ? RoomLayout.fromJson(data['room'])
-          : const RoomLayout.initial(),
+      room: room,
+      roomInventory: roomInventory,
       story: data.containsKey('story')
           ? StoryProgress.fromJson(data['story'])
           : const StoryProgress.empty(),
@@ -897,6 +937,12 @@ class ProgressController extends ChangeNotifier {
 
   Future<bool> saveRoom(RoomLayout room) =>
       _saveEdit('マイルームの保存', (current) => current.withRoom(room));
+
+  Future<bool> buyFurniture(String item) =>
+      _saveEdit('家具の購入', (current) => current.buyFurniture(item));
+
+  Future<bool> sellFurniture(String item) =>
+      _saveEdit('家具の売却', (current) => current.sellFurniture(item));
 
   /// マイルーム開放イベントの紙芝居を見たことを保存する。
   Future<bool> markRoomUnlockEventSeen() => _saveEdit(

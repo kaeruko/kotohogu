@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'home_skin.dart';
 import 'room_layout.dart';
+import 'room_inventory.dart';
 
 const _assets = 'assets/room/night_forest';
 String _asset(String id) => RoomSlot.assetPath(id);
@@ -13,11 +14,13 @@ class MyRoom extends StatefulWidget {
     super.key,
     required this.playerName,
     required this.initial,
+    required this.inventory,
     required this.onSave,
   });
 
   final String playerName;
   final RoomLayout initial;
+  final RoomInventory inventory;
   final Future<bool> Function(RoomLayout) onSave;
 
   @override
@@ -71,9 +74,22 @@ class _MyRoomState extends State<MyRoom> {
     });
   }
 
+  bool _canPlace(RoomLayout next) {
+    if (widget.inventory.allows(next)) return true;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(const SnackBar(
+        content: Text('家具が足りないよ。だいくさんのお店で探してみよう。'),
+      ));
+    return false;
+  }
+
   void _duplicate(RoomSlot slot) {
+    if (saving || draft.pieces(slot)[selectedIndex].item == null) return;
+    final next = draft.duplicate(slot, index: selectedIndex);
+    if (!_canPlace(next)) return;
     setState(() {
-      draft = draft.duplicate(slot, index: selectedIndex);
+      draft = next;
       selectedIndex = draft.pieces(slot).length - 1;
     });
   }
@@ -85,28 +101,31 @@ class _MyRoomState extends State<MyRoom> {
   }
 
   void _choose(RoomSlot slot, String? item) {
+    if (saving) return;
+    if (item != null && widget.inventory.owned(item) == 0) return;
     if (slot.category == RoomSlot.floor) {
       if (item != null && !RoomSlot.isTiledFloor(item)) {
         // Whole-floor pictures still replace the base pattern as before.
-        setState(() {
-          draft = draft.choose(slot, item, index: selectedIndex);
-        });
+        final next = draft.choose(slot, item, index: selectedIndex);
+        if (!_canPlace(next)) return;
+        setState(() => draft = next);
         return;
       }
       // Tiled patterns become the stamp; tap the floor to paste them.
       setState(() => floorStamp = item);
       return;
     }
+    final next = draft.choose(slot, item, index: selectedIndex);
+    if (!_canPlace(next)) return;
     setState(() {
-      draft = draft.choose(slot, item, index: selectedIndex);
+      draft = next;
       if (selectedIndex >= draft.pieces(slot).length) selectedIndex--;
     });
   }
 
   void _setFloorBase() {
-    setState(() {
-      draft = draft.choose(RoomSlot.floor, floorStamp);
-    });
+    final next = draft.choose(RoomSlot.floor, floorStamp);
+    if (_canPlace(next)) setState(() => draft = next);
   }
 
   void _clearFloorCells() {
@@ -117,17 +136,18 @@ class _MyRoomState extends State<MyRoom> {
 
   void _stampFloor(int row, int col) {
     if (saving) return;
-    setState(() {
-      draft = draft.stampFloor(row, col, floorStamp);
-    });
+    final next = draft.stampFloor(row, col, floorStamp);
+    if (_canPlace(next)) setState(() => draft = next);
   }
 
   void _cancel() => setState(() {
     draft = saved;
+    floorStamp = null;
     selected = null;
   });
 
   Future<void> _save() async {
+    if (!_canPlace(draft)) return;
     setState(() => saving = true);
     final success = identical(draft, saved) || await widget.onSave(draft);
     if (!mounted) return;
@@ -354,7 +374,7 @@ class _MyRoomState extends State<MyRoom> {
     final pieces = draft.pieces(slot);
     final current = pieces[selectedIndex].item;
     final choices = [
-      ...items.keys,
+      ...items.keys.where((item) => widget.inventory.owned(item) > 0),
       null,
     ];
     return DecoratedBox(
@@ -381,10 +401,15 @@ class _MyRoomState extends State<MyRoom> {
                   ),
                 ),
                 TextButton.icon(
-                  onPressed: () => setState(() {
-                    draft = draft.resetCurrent();
-                    selectedIndex = 0;
-                  }),
+                  onPressed: () {
+                    final next = draft.resetCurrent();
+                    if (!_canPlace(next)) return;
+                    setState(() {
+                      draft = next;
+                      floorStamp = null;
+                      selectedIndex = 0;
+                    });
+                  },
                   icon: const Icon(Icons.restart_alt, size: 18),
                   label: const Text('初期配置'),
                   style: TextButton.styleFrom(
@@ -539,7 +564,9 @@ class _MyRoomState extends State<MyRoom> {
                 if (!slot.fixed)
                   FilledButton.icon(
                     key: const ValueKey('add-room-item'),
-                    onPressed: () => _duplicate(slot),
+                    onPressed: current == null ||
+                        !widget.inventory.allows(draft.duplicate(slot, index: selectedIndex))
+                        ? null : () => _duplicate(slot),
                     icon: const Icon(Icons.add, size: 18),
                     label: const Text('追加'),
                     style: FilledButton.styleFrom(

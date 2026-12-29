@@ -1,0 +1,102 @@
+import 'room_layout.dart';
+
+/// Owned furniture counts, independent of the current room arrangement.
+class RoomInventory {
+  RoomInventory(Map<String, int> counts)
+      : counts = Map.unmodifiable(counts) {
+    for (final entry in this.counts.entries) {
+      if (!RoomSlot.shared.any((slot) => slot.choices.containsKey(entry.key)) ||
+          entry.value <= 0) {
+        throw ArgumentError.value(entry, 'counts', 'Invalid room inventory');
+      }
+    }
+  }
+
+  final Map<String, int> counts;
+
+  /// Initial ownership matches the existing initial room.
+  factory RoomInventory.initial() =>
+      RoomInventory(placedCounts(const RoomLayout.initial()));
+
+  int owned(String item) => counts[item] ?? 0;
+
+  static bool isSurface(String item) =>
+      RoomSlot.shared.any((slot) => slot.fixed && slot.choices.containsKey(item));
+
+  /// One catalog entry per item, even if several categories share it.
+  static Map<String, RoomSlot> get catalog => {
+    for (final slot in RoomSlot.shared.toList().reversed)
+      for (final item in slot.choices.keys) item: slot,
+  };
+
+  static int buyPrice(String item) {
+    final slot = catalog[item];
+    if (slot == null) throw ArgumentError.value(item, 'item');
+    if (isSurface(item)) return 20;
+    if (slot == RoomSlot.house || slot == RoomSlot.bed) return 60;
+    if (slot == RoomSlot.seat || slot == RoomSlot.light) return 40;
+    return 30;
+  }
+
+  static int sellPrice(String item) => buyPrice(item) ~/ 2;
+
+  /// Surface patterns are reusable once owned; furniture consumes one copy
+  /// per placement, including items shared by multiple categories.
+  static Map<String, int> placedCounts(RoomLayout layout) {
+    final result = <String, int>{};
+    for (final slot in RoomSlot.shared) {
+      for (final piece in layout.pieces(slot)) {
+        final item = piece.item;
+        if (item == null) continue;
+        result[item] = slot.fixed ? 1 : (result[item] ?? 0) + 1;
+      }
+    }
+    for (final item in layout.floorCells.values) {
+      result[item] = 1;
+    }
+    return result;
+  }
+
+  bool allows(RoomLayout layout) => placedCounts(layout).entries.every(
+        (entry) => owned(entry.key) >= entry.value,
+      );
+
+  RoomInventory acquire(String item, {int quantity = 1}) {
+    if (quantity <= 0) throw ArgumentError.value(quantity, 'quantity');
+    return RoomInventory({...counts, item: owned(item) + quantity});
+  }
+
+  RoomInventory remove(String item, RoomLayout layout, {int quantity = 1}) {
+    if (quantity <= 0) throw ArgumentError.value(quantity, 'quantity');
+    final remaining = owned(item) - quantity;
+    if (remaining < (placedCounts(layout)[item] ?? 0)) {
+      throw StateError('Not enough unplaced copies of $item');
+    }
+    final next = {...counts};
+    if (remaining == 0) {
+      next.remove(item);
+    } else {
+      next[item] = remaining;
+    }
+    return RoomInventory(next);
+  }
+
+  Map<String, int> toJson() => Map.of(counts);
+
+  factory RoomInventory.fromJson(Object? data) {
+    if (data is! Map) {
+      throw const FormatException('Invalid room inventory');
+    }
+    final counts = <String, int>{};
+    for (final entry in data.entries) {
+      final key = entry.key;
+      final value = entry.value;
+      if (key is! String || value is! int || value <= 0 ||
+          !RoomSlot.shared.any((slot) => slot.choices.containsKey(key))) {
+        throw FormatException('Invalid inventory entry: ${entry.key}');
+      }
+      counts[key] = value;
+    }
+    return RoomInventory(counts);
+  }
+}

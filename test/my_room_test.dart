@@ -4,8 +4,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:future_lift/my_room.dart';
 import 'package:future_lift/progress.dart';
 import 'package:future_lift/room_layout.dart';
+import 'package:future_lift/room_inventory.dart';
 
 import 'progress_test.dart' show MemoryStore;
+
+RoomInventory _testInventory() => RoomInventory({
+  for (final item in RoomInventory.catalog.keys) item: 10,
+});
 
 void main() {
   test('all shared categories allow independent copies except surfaces', () {
@@ -26,7 +31,8 @@ void main() {
       expect(layout.pieces(slot)[1].y, 1 - size.height / 2);
     }
     final restored = Progress.decode(
-      Progress.empty(DateTime(2026, 12, 26)).withRoom(layout).encode(),
+      Progress(day: '2026-12-26', lastCompletedDay: null, points: 0,
+          completed: {}, roomInventory: _testInventory()).withRoom(layout).encode(),
     ).room;
     expect(restored.toJson(), layout.toJson());
     expect(restored.resetCurrent().toJson(), const RoomLayout.initial().toJson());
@@ -57,6 +63,7 @@ void main() {
               key: ObjectKey(room),
               playerName: 'アキ',
               initial: room,
+              inventory: _testInventory(),
               onSave: (value) async {
                 saved = RoomLayout.fromJson(value.toJson());
                 return true;
@@ -122,7 +129,8 @@ void main() {
           .choose(RoomSlot.house, 'rock_house')
           .choose(RoomSlot.light, null)
           .move(RoomSlot.bed, -2, 4);
-      final next = original
+      final next = Progress(day: original.day, lastCompletedDay: null,
+          points: 0, completed: {}, roomInventory: _testInventory())
           .withRoom(updated)
           .complete(Mission.conversation)
           .onDay(DateTime(2026, 12, 27))
@@ -192,6 +200,7 @@ void main() {
             key: ValueKey(item),
             playerName: 'アキ',
             initial: layout,
+            inventory: _testInventory(),
             onSave: (_) async => true,
           ),
         ),
@@ -227,6 +236,7 @@ void main() {
               key: ValueKey((item, wall)),
               playerName: 'アキ',
               initial: layout,
+              inventory: _testInventory(),
               onSave: (_) async => true,
             ),
           ),
@@ -279,6 +289,7 @@ void main() {
         home: MyRoom(
           playerName: 'アキ',
           initial: initial,
+          inventory: _testInventory(),
           onSave: (_) async => true,
         ),
       ),
@@ -377,6 +388,7 @@ void main() {
         home: MyRoom(
           playerName: 'アキ',
           initial: initial,
+          inventory: _testInventory(),
           onSave: (value) async {
             saved = value;
             return true;
@@ -446,6 +458,7 @@ void main() {
               key: ValueKey((style, toy)),
               playerName: 'アキ',
               initial: RoomLayout.fromJson(layout.toJson()),
+              inventory: _testInventory(),
               onSave: (_) async => true,
             ),
           ),
@@ -481,6 +494,7 @@ void main() {
           home: MyRoom(
             playerName: 'アキ',
             initial: const RoomLayout.initial(),
+            inventory: _testInventory(),
             onSave: (value) async {
               saved = value;
               return true;
@@ -554,6 +568,7 @@ void main() {
         home: MyRoom(
           playerName: 'アキ',
           initial: initial,
+          inventory: _testInventory(),
           onSave: (value) async {
             saved = value;
             return true;
@@ -654,6 +669,7 @@ void main() {
         home: MyRoom(
           playerName: 'アキ',
           initial: initial,
+          inventory: _testInventory(),
           onSave: (value) async {
             saved = value;
             return true;
@@ -715,6 +731,7 @@ void main() {
         home: MyRoom(
           playerName: 'アキ',
           initial: initial,
+          inventory: _testInventory(),
           onSave: (_) async => fail('Cancel must not save'),
         ),
       ),

@@ -246,6 +246,7 @@ class ResidentCollection {
     this.debugTicketsGranted = 0,
     this.bonusDraws = 0,
     this.expiredKotohogi = 0,
+    this.furnitureNetSpent = 0,
     this.debugRemovedDraws = 0,
   }) : counts = Map.unmodifiable(counts);
   factory ResidentCollection.initial(int points) => ResidentCollection(
@@ -260,6 +261,8 @@ class ResidentCollection {
   final int bonusDraws;
   /// Credits forfeited because the balance would exceed 999.
   final int expiredKotohogi;
+  /// Net furniture purchases minus sale proceeds, in the shared wallet.
+  final int furnitureNetSpent;
   /// Removed debug residents still count as historical draws (no refund).
   final int debugRemovedDraws;
   static const initialResidentIds = {'001_shiba', '002_usagi'};
@@ -282,7 +285,7 @@ class ResidentCollection {
   /// Each saved draw costs 30; previously earned partial amounts remain.
   /// No persistent schema migration or implicit currency conversion occurs.
   int availableKotohogi(int points) =>
-      points - baselinePoints - expiredKotohogi +
+      points - baselinePoints - expiredKotohogi - furnitureNetSpent +
       (debugTicketsGranted - draws) * 30;
 
   int earnedTickets(int points) =>
@@ -301,9 +304,28 @@ class ResidentCollection {
       debugTicketsGranted: debugTicketsGranted,
       bonusDraws: bonusDraws,
       expiredKotohogi: expiredKotohogi + excess,
+      furnitureNetSpent: furnitureNetSpent,
       debugRemovedDraws: debugRemovedDraws,
     );
   }
+  /// A positive amount spends credits; a negative amount credits a sale.
+  ResidentCollection tradeFurniture(int amount, int points) {
+    if (amount == 0) throw ArgumentError.value(amount, 'amount');
+    final balance = availableKotohogi(points) - amount;
+    if (balance < 0 || balance > maxSpendableKotohogi) {
+      throw StateError('Furniture trade exceeds wallet bounds: $balance');
+    }
+    return ResidentCollection(
+      baselinePoints: baselinePoints,
+      counts: counts,
+      debugTicketsGranted: debugTicketsGranted,
+      bonusDraws: bonusDraws,
+      expiredKotohogi: expiredKotohogi,
+      debugRemovedDraws: debugRemovedDraws,
+      furnitureNetSpent: furnitureNetSpent + amount,
+    );
+  }
+
   ResidentCollection acquire(TownResident resident, int points) =>
       acquireById(resident.id, points);
 
@@ -323,6 +345,7 @@ class ResidentCollection {
       debugTicketsGranted: debugTicketsGranted,
       bonusDraws: bonusDraws,
       expiredKotohogi: expiredKotohogi,
+      furnitureNetSpent: furnitureNetSpent,
       debugRemovedDraws: debugRemovedDraws,
     );
   }
@@ -341,6 +364,7 @@ class ResidentCollection {
       debugTicketsGranted: debugTicketsGranted,
       bonusDraws: bonusDraws + 1,
       expiredKotohogi: expiredKotohogi,
+      furnitureNetSpent: furnitureNetSpent,
       debugRemovedDraws: debugRemovedDraws,
     );
   }
@@ -355,6 +379,7 @@ class ResidentCollection {
       debugTicketsGranted: debugTicketsGranted + amount,
       bonusDraws: bonusDraws,
       expiredKotohogi: expiredKotohogi,
+      furnitureNetSpent: furnitureNetSpent,
       debugRemovedDraws: debugRemovedDraws,
     );
   }
@@ -375,6 +400,7 @@ class ResidentCollection {
       debugTicketsGranted: debugTicketsGranted,
       bonusDraws: bonusDraws,
       expiredKotohogi: expiredKotohogi,
+      furnitureNetSpent: furnitureNetSpent,
       debugRemovedDraws: debugRemovedDraws + count,
     );
   }
@@ -382,6 +408,7 @@ class ResidentCollection {
   Map<String, Object> encode() => {
     'baselinePoints': baselinePoints,
     'counts': counts,
+    if (furnitureNetSpent != 0) 'furnitureNetSpent': furnitureNetSpent,
     if (debugTicketsGranted > 0) 'debugTicketsGranted': debugTicketsGranted,
     if (bonusDraws > 0) 'bonusDraws': bonusDraws,
     if (expiredKotohogi > 0) 'expiredKotohogi': expiredKotohogi,
@@ -391,13 +418,16 @@ class ResidentCollection {
     if (raw is! Map<String, dynamic> ||
         raw.keys.toSet().difference({
           'baselinePoints', 'counts', 'debugTicketsGranted', 'bonusDraws',
-          'expiredKotohogi', 'debugRemovedDraws',
+          'expiredKotohogi', 'debugRemovedDraws', 'furnitureNetSpent',
         }).isNotEmpty ||
         raw.length != 2 +
+            (raw.containsKey('furnitureNetSpent') ? 1 : 0) +
             (raw.containsKey('debugTicketsGranted') ? 1 : 0) +
             (raw.containsKey('bonusDraws') ? 1 : 0) +
             (raw.containsKey('expiredKotohogi') ? 1 : 0) +
             (raw.containsKey('debugRemovedDraws') ? 1 : 0) ||
+        (raw.containsKey('furnitureNetSpent') &&
+            (raw['furnitureNetSpent'] is! int || raw['furnitureNetSpent'] == 0)) ||
         raw['baselinePoints'] is! int ||
         raw['counts'] is! Map<String, dynamic> ||
         (raw.containsKey('debugTicketsGranted') &&
@@ -414,6 +444,8 @@ class ResidentCollection {
                 (raw['expiredKotohogi'] as int) <= 0))) {
       throw const FormatException('Invalid resident collection schema.');
     }
+    final furnitureNetSpent = raw.containsKey('furnitureNetSpent')
+        ? raw['furnitureNetSpent'] as int : 0;
     final baseline = raw['baselinePoints'] as int;
     final entries = raw['counts'] as Map<String, dynamic>;
     final extras = raw.containsKey('debugTicketsGranted')
@@ -440,7 +472,7 @@ class ResidentCollection {
     // Cap overflow may include credits from explicitly granted debug tickets.
     // They are part of the saved ledger, so rejecting such an overflow would
     // make a save produced by withKotohogiCap impossible to reopen.
-    final maxExpirable = points - baseline + extras * 30;
+    final maxExpirable = points - baseline + extras * 30 - furnitureNetSpent;
     if (expired > maxExpirable) {
       throw FormatException(
         'Invalid expiredKotohogi: $expired (maximum: $maxExpirable, '
@@ -476,6 +508,7 @@ class ResidentCollection {
       debugTicketsGranted: extras,
       bonusDraws: free,
       expiredKotohogi: expired,
+      furnitureNetSpent: furnitureNetSpent,
       debugRemovedDraws: removed,
     );
     if (result.availableKotohogi(points) < 0) {

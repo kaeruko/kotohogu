@@ -43,6 +43,7 @@ class TownAreaNavigator extends StatefulWidget {
     this.onVisitMarche,
     this.roomSign,
     this.onEnterRoom,
+    this.onEnterFurnitureShop,
   });
 
   final TownArea area;
@@ -71,6 +72,7 @@ class TownAreaNavigator extends StatefulWidget {
   final VoidCallback? onVisitMarche;
   final String? roomSign;
   final VoidCallback? onEnterRoom;
+  final VoidCallback? onEnterFurnitureShop;
 
   @override
   State<TownAreaNavigator> createState() => _TownAreaNavigatorState();
@@ -177,6 +179,22 @@ class _TownAreaNavigatorState extends State<TownAreaNavigator> {
               onVisitMarche: widget.onVisitMarche,
               roomSign: widget.roomSign,
               onEnterRoom: widget.onEnterRoom,
+              onEnterCommunityCenter: area == TownArea.village &&
+                  isCommunityCenterUnlocked(widget.lifetimePoints)
+                  ? () => Navigator.of(context).push<void>(
+                      MaterialPageRoute<void>(
+                        settings: const RouteSettings(name: '/village/community-center'),
+                        builder: (_) => CommunityCenterRoom(
+                          onResident: widget.onCommunityCenterResident,
+                          hideShoppingMother: widget.debugTownResidents == null &&
+                              _visit.isFamilyOuting(
+                                widget.residents, widget.lifetimePoints,
+                                afterOyasumiClub: widget.afterOyasumiClub,
+                                suspended: cafeGuests.contains(familyOutingDaughter)),
+                        ),
+                      ),
+                    )
+                  : null,
               showBakeryEntranceMarker: isBakeryUnlocked(widget.residents),
               onEnterBakery: () async {
                 if (!isBakeryUnlocked(widget.residents)) {
@@ -293,27 +311,15 @@ class _TownAreaNavigatorState extends State<TownAreaNavigator> {
               ),
             ),
           if (area == TownArea.shopping && accessible &&
-              isCommunityCenterUnlocked(widget.lifetimePoints))
+              widget.onEnterFurnitureShop != null)
             Positioned(
               bottom: math.max(86, constraints.maxHeight * .10),
               right: 12,
               child: FilledButton.tonalIcon(
-                key: const ValueKey('shopping-community-center-entrance'),
-                onPressed: () => Navigator.of(context).push<void>(
-                  MaterialPageRoute<void>(
-                    settings: const RouteSettings(name: '/shopping/community-center'),
-                    builder: (_) => CommunityCenterRoom(
-                      onResident: widget.onCommunityCenterResident,
-                      hideShoppingMother: widget.debugTownResidents == null &&
-                          _visit.isFamilyOuting(
-                            widget.residents, widget.lifetimePoints,
-                            afterOyasumiClub: widget.afterOyasumiClub,
-                            suspended: cafeGuests.contains(familyOutingDaughter)),
-                    ),
-                  ),
-                ),
-                icon: const Icon(Icons.home_work_outlined),
-                label: const Text('公民館へ'),
+                key: const ValueKey('shopping-daiku-shop-entrance'),
+                onPressed: widget.onEnterFurnitureShop,
+                icon: const Icon(Icons.chair_rounded),
+                label: const Text('だいくさんの家具屋'),
               ),
             ),
           if (showNavigation)

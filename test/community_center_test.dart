@@ -35,20 +35,20 @@ void main() {
     expect(File(CommunityCenterRoom.backgroundAsset).existsSync(), isTrue);
   });
 
-  testWidgets('shopping street only reveals community center when opened',
+  testWidgets('village only reveals community center when opened',
       (tester) async {
     tester.view.physicalSize = const Size(430, 930);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     Widget app(int points) => MaterialApp(
       home: Scaffold(body: TownAreaNavigator(
-        area: TownArea.shopping,
+        area: TownArea.village,
         onAreaChanged: (_) {},
         lifetimePoints: points,
         residents: const [],
       )),
     );
-    const entry = ValueKey('shopping-community-center-entrance');
+    const entry = ValueKey('village-community-center-entrance');
     await tester.pumpWidget(app(239));
     expect(find.byKey(entry), findsNothing);
     await tester.pumpWidget(app(240));
@@ -70,7 +70,7 @@ void main() {
     expect(find.byKey(const ValueKey('community-center-resident-042_senior_dog')),
         findsOneWidget);
     await tester.tap(find.byKey(
-        const ValueKey('community-center-return-shopping')));
+        const ValueKey('community-center-return-village')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 650));
     await tester.pump();
