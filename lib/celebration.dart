@@ -280,6 +280,14 @@ class _CelebrationState extends State<Celebration>
                       const SizedBox(height: 8),
                       OutlinedButton.icon(
                         key: const ValueKey('celebration-story-notice'),
+                        style: OutlinedButton.styleFrom(
+                          backgroundColor: const Color(0xFFFFF8E5),
+                          foregroundColor: const Color(0xFF63351F),
+                          side: const BorderSide(
+                            color: Color(0xFFE8B55C),
+                            width: 2,
+                          ),
+                        ),
                         onPressed: _showStoryUnlock,
                         icon: const Icon(Icons.menu_book_outlined),
                         label: const Text('あたらしいお話が開放されました！'),
