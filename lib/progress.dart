@@ -907,7 +907,8 @@ class ProgressController extends ChangeNotifier {
   /// マイルーム開放イベントの紙芝居を未見に戻す（デバッグ用）。
   Future<bool> resetRoomUnlockEvent() => _saveEdit(
     'マイルーム開放イベントの保存',
-    (current) => current.withoutDialogueSeen(Progress.roomUnlockEventId),
+    (current) => current.withoutDialogueSeen(Progress.roomUnlockEventId)
+        .withoutDialogueSeen('room_discovered'),
   );
 
   Future<bool> _saveEdit(String operation, Progress Function(Progress) edit) async {

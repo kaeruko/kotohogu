@@ -77,6 +77,8 @@ class TownScene extends StatefulWidget {
     this.showSalonEntranceMarker = false,
     this.marcheOpen = false,
     this.onVisitMarche,
+    this.roomSign,
+    this.onEnterRoom,
     this.fillViewport = false,
   });
 
@@ -103,6 +105,8 @@ class TownScene extends StatefulWidget {
   final bool showSalonEntranceMarker;
   final bool marcheOpen;
   final VoidCallback? onVisitMarche;
+  final String? roomSign;
+  final VoidCallback? onEnterRoom;
 
   /// Fit the *selected area's* own source dimensions to the phone.
   /// Walkers and background share a transform, without image distortion.
@@ -391,7 +395,51 @@ class _TownSceneState extends State<TownScene> {
               ),
             ),
           ),
+        if (widget.area == TownArea.village && widget.roomSign != null)
+          Positioned(
+            left: width * 305 / 756,
+            top: height * 485 / 1344,
+            width: width * 145 / 756,
+            height: height * 125 / 1344,
+            child: Semantics(
+              button: true,
+              label: 'マイルームの入口',
+              child: GestureDetector(
+                key: const ValueKey('village-room-entrance'),
+                behavior: HitTestBehavior.opaque,
+                onTap: widget.onEnterRoom,
+                child: const SizedBox.expand(),
+              ),
+            ),
+          ),
         for (final walker in walkers) walker.$3,
+        if (widget.area == TownArea.village && widget.roomSign != null)
+          Positioned(
+            left: width * 300 / 756,
+            top: height * 435 / 1344,
+            width: width * 150 / 756,
+            height: height * 65 / 1344,
+            child: Material(
+              color: const Color(0xFFFFF3DA),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(9),
+                side: const BorderSide(color: Color(0xFF95673E), width: 4),
+              ),
+              child: InkWell(
+                key: const ValueKey('village-room-sign'),
+                onTap: widget.onEnterRoom,
+                child: Padding(
+                  padding: const EdgeInsets.all(6),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(widget.roomSign!, textAlign: TextAlign.center,
+                      style: const TextStyle(color: Color(0xFF785039),
+                        fontSize: 22, fontWeight: FontWeight.bold)),
+                  ),
+                ),
+              ),
+            ),
+          ),
         if (widget.area == TownArea.village &&
             widget.showSalonEntranceMarker && widget.onEnterSalon != null)
           Positioned(

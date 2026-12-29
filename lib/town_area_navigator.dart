@@ -41,6 +41,8 @@ class TownAreaNavigator extends StatefulWidget {
     this.onNightCafeResident,
     this.marcheOpen = false,
     this.onVisitMarche,
+    this.roomSign,
+    this.onEnterRoom,
   });
 
   final TownArea area;
@@ -67,6 +69,8 @@ class TownAreaNavigator extends StatefulWidget {
   final Future<void> Function(TownResident)? onNightCafeResident;
   final bool marcheOpen;
   final VoidCallback? onVisitMarche;
+  final String? roomSign;
+  final VoidCallback? onEnterRoom;
 
   @override
   State<TownAreaNavigator> createState() => _TownAreaNavigatorState();
@@ -171,6 +175,8 @@ class _TownAreaNavigatorState extends State<TownAreaNavigator> {
               timedEvents: widget.timedEvents,
               marcheOpen: widget.marcheOpen,
               onVisitMarche: widget.onVisitMarche,
+              roomSign: widget.roomSign,
+              onEnterRoom: widget.onEnterRoom,
               showBakeryEntranceMarker: isBakeryUnlocked(widget.residents),
               onEnterBakery: () async {
                 if (!isBakeryUnlocked(widget.residents)) {

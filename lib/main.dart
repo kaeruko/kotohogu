@@ -295,13 +295,48 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
         ),
       );
 
+  bool _roomOpened(Progress progress) =>
+      progress.roomUnlockEventSeen &&
+      progress.seenDialogues.contains(_roomDiscoveredId);
+
+  bool _roomDiscoveryOpen = false;
+
+  Future<void> _discoverRoom() async {
+    final progress = controller.progress;
+    if (progress == null || controller.busy || controller.failure != null ||
+        _roomDiscoveryOpen || !progress.roomUnlockEventSeen) return;
+    if (_roomOpened(progress)) {
+      await _openRoom();
+      return;
+    }
+    _roomDiscoveryOpen = true;
+    try {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('ここは……わたしのおうち？'),
+          content: Text('${progress.playerName}さんへって、はりがみがある！'),
+          actions: [TextButton(onPressed: () => Navigator.pop(context, true),
+              child: const Text('つぎへ'))],
+        ),
+      );
+      if (confirmed != true || !mounted) return;
+      if (!await controller.recordDialogueSeen(_roomDiscoveredId) || !mounted) return;
+      await showDialog<void>(context: context, builder: (context) => AlertDialog(
+        title: const Text('マイルームが開放されました！'),
+        actions: [TextButton(onPressed: () => Navigator.pop(context),
+            child: const Text('おうちに入る'))],
+      ));
+      if (mounted) await _openRoom();
+    } finally {
+      _roomDiscoveryOpen = false;
+    }
+  }
+
   Future<void> _openRoom() async {
     final progress = controller.progress;
     if (progress == null || controller.busy || controller.failure != null) return;
-    if (_roomRumorActive(progress)) {
-      final saved = await controller.recordDialogueSeen(_roomDiscoveredId);
-      if (!saved || !mounted) return;
-    }
+    if (!_roomOpened(progress)) return;
     if (!mounted) return;
     Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => MyRoom(
@@ -1203,7 +1238,7 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
                           progress: progress,
                           onMissions: () => _selectPage(1),
                           onTown: () => _selectPage(2),
-                          onRoom: controller.busy ? null : _openRoom,
+                          onRoom: controller.busy || !_roomOpened(progress) ? null : _openRoom,
                           onResident: _showDialogue,
                           night: _clubScene(progress).night,
                         ),
@@ -1438,7 +1473,7 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
                               title: const Text('マイルーム'),
                               subtitle: const Text('夜の森とひだまりの部屋をもようがえ'),
                               trailing: const Icon(Icons.chevron_right),
-                              onTap: controller.busy ? null : _openRoom,
+                              onTap: controller.busy || !_roomOpened(progress) ? null : _openRoom,
                             ),
                           ),
                           if (developerToolsAvailable && _developerMenuUnlocked)
@@ -1628,6 +1663,10 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
           clock: controller.clock,
           timedEvents: rules.timedEvents,
           onVisitMarche: _visitMarche,
+          roomSign: !progress.roomUnlockEventSeen ? null :
+              _roomOpened(progress) ? '${progress.playerName}さんのおうち' :
+              '${progress.playerName}さんへ\nあなたのおうち',
+          onEnterRoom: controller.busy ? null : _discoverRoom,
         ),
         if (widget.remoteContentLoader != null)
           Positioned(
