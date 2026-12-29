@@ -80,6 +80,37 @@ void main() {
     expect(restored.roomInventory.owned('hammock'), 0);
   });
 
+  test('a new player owns the starting room and the original forest set', () {
+    final initial = Progress.empty(_today);
+    expect(initial.room.toJson(), const RoomLayout.starting().toJson());
+    expect(initial.roomInventory.allows(initial.room), isTrue);
+    for (final item in [
+      'tatami_02',
+      'panel_wall',
+      'tea_table',
+      'flower_pillow',
+      'cream_lamp',
+    ]) {
+      expect(initial.roomInventory.owned(item), 1, reason: item);
+    }
+    // The earlier forest starters stay owned, so old rooms still load.
+    for (final item in [
+      'tree_house',
+      'moss',
+      'hammock',
+      'standing_lamp',
+      'stump',
+      'mushrooms',
+      'owl_statue',
+      'hanging_lights',
+      'moss_rocks',
+    ]) {
+      expect(initial.roomInventory.owned(item), 1, reason: item);
+    }
+    final oldRoom = const RoomLayout.initial();
+    expect(initial.roomInventory.allows(oldRoom), isTrue);
+  });
+
   test('a save containing unowned placements fails instead of granting them', () {
     final progress = _funded();
     final raw = jsonDecode(progress.encode()) as Map<String, dynamic>;

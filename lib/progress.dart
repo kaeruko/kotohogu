@@ -88,7 +88,7 @@ class Progress {
     Set<String> seenDialogues = const {},
     this.oyasumi = const OyasumiProgress(),
     this.story = const StoryProgress.empty(),
-    this.room = const RoomLayout.initial(),
+    this.room = const RoomLayout.starting(),
     RoomInventory? roomInventory,
   }) : roomInventory = roomInventory ?? RoomInventory.initial(),
        residents = residents ?? ResidentCollection.initial(points),
@@ -692,7 +692,7 @@ class Progress {
       }
     }
     final room = data.containsKey('room')
-        ? RoomLayout.fromJson(data['room']) : const RoomLayout.initial();
+        ? RoomLayout.fromJson(data['room']) : const RoomLayout.starting();
     final roomInventory = data.containsKey('roomInventory')
         ? RoomInventory.fromJson(data['roomInventory']) : RoomInventory.initial();
     if (!roomInventory.allows(room)) {
