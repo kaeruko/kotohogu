@@ -4,6 +4,7 @@ import 'dojo_ledger.dart';
 import 'progress.dart';
 import 'resident_collection.dart';
 import 'room_inventory.dart';
+import 'room_item_image.dart';
 import 'room_layout.dart';
 
 const _shop = 'assets/ui/daiku_shop';
@@ -318,8 +319,12 @@ class _DaikuShopState extends State<DaikuShop> {
                       return _art('panel_small', Padding(
                         padding: const EdgeInsets.fromLTRB(8, 10, 8, 8),
                         child: Column(children: [
-                          Expanded(child: Image.asset(RoomSlot.assetPath(item),
-                              fit: BoxFit.contain, excludeFromSemantics: true)),
+                          Expanded(
+                              child: Image(
+                                  image: roomItemImageProvider(item),
+                                  fit: BoxFit.contain,
+                                  excludeFromSemantics: true,
+                                  errorBuilder: roomItemImageError)),
                           Text(label, maxLines: 2, overflow: TextOverflow.ellipsis,
                             textAlign: TextAlign.center, style: const TextStyle(
                               color: _ink, fontWeight: FontWeight.bold)),
