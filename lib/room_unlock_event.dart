@@ -46,7 +46,51 @@ class _RoomUnlockEventState extends State<RoomUnlockEvent> {
           SafeArea(
             child: Column(
           children: [
-            const SizedBox(height: 8),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
+              child: SizedBox(
+                height: 64,
+                width: 250,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Image.asset('${_ui}title_frame.png',
+                        fit: BoxFit.fill, excludeFromSemantics: true),
+                    const Center(
+                      child: Text('ある日のこと……',
+                          style: TextStyle(
+                            color: _ink,
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                          )),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  for (var i = 0; i < _scenes.length; i++)
+                    Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 3),
+                      width: 9,
+                      height: 9,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: i <= _index ? _ink : _cream,
+                        border: Border.all(color: _ink),
+                      ),
+                    ),
+                  const SizedBox(width: 8),
+                  Text('${_index + 1}/${_scenes.length}',
+                      style: const TextStyle(
+                          color: _ink, fontWeight: FontWeight.bold)),
+                ],
+              ),
+            ),
             Expanded(
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
@@ -103,6 +147,27 @@ class _RoomUnlockEventState extends State<RoomUnlockEvent> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
+                  SizedBox(
+                    width: 116,
+                    height: 52,
+                    child: Semantics(
+                      button: true,
+                      enabled: _index > 0,
+                      label: 'まえへ',
+                      child: InkWell(
+                        key: const ValueKey('room-unlock-back'),
+                        onTap: _index == 0
+                            ? null
+                            : () => setState(() => _index--),
+                        child: Opacity(
+                          opacity: _index == 0 ? 0.4 : 1,
+                          child: Image.asset('${_ui}button_prev.png',
+                              excludeFromSemantics: true),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
                   SizedBox(
                     width: 116,
                     height: 52,
