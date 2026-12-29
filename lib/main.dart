@@ -1682,8 +1682,9 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
           timedEvents: rules.timedEvents,
           onVisitMarche: _visitMarche,
           roomSign: !progress.roomUnlockEventSeen ? null :
-              _roomOpened(progress) ? '${progress.playerName}さんのおうち' :
-              '${progress.playerName}さんへ\nあなたのおうち',
+              _roomOpened(progress) ? progress.playerName :
+              '${progress.playerName}さんへ',
+          roomDiscovered: _roomOpened(progress),
           onEnterRoom: controller.busy ? null : _discoverRoom,
           onEnterFurnitureShop: _roomOpened(progress) &&
               progress.residents.owned.contains(TownResident.bear) &&

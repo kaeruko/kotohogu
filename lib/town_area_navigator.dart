@@ -42,6 +42,7 @@ class TownAreaNavigator extends StatefulWidget {
     this.marcheOpen = false,
     this.onVisitMarche,
     this.roomSign,
+    this.roomDiscovered = false,
     this.onEnterRoom,
     this.onEnterFurnitureShop,
   });
@@ -71,6 +72,7 @@ class TownAreaNavigator extends StatefulWidget {
   final bool marcheOpen;
   final VoidCallback? onVisitMarche;
   final String? roomSign;
+  final bool roomDiscovered;
   final VoidCallback? onEnterRoom;
   final VoidCallback? onEnterFurnitureShop;
 
@@ -178,6 +180,7 @@ class _TownAreaNavigatorState extends State<TownAreaNavigator> {
               marcheOpen: widget.marcheOpen,
               onVisitMarche: widget.onVisitMarche,
               roomSign: widget.roomSign,
+              roomDiscovered: widget.roomDiscovered,
               onEnterRoom: widget.onEnterRoom,
               onEnterCommunityCenter: area == TownArea.village &&
                   isCommunityCenterUnlocked(widget.lifetimePoints)

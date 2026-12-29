@@ -78,6 +78,7 @@ class TownScene extends StatefulWidget {
     this.marcheOpen = false,
     this.onVisitMarche,
     this.roomSign,
+    this.roomDiscovered = false,
     this.onEnterRoom,
     this.onEnterCommunityCenter,
     this.fillViewport = false,
@@ -107,6 +108,7 @@ class TownScene extends StatefulWidget {
   final bool marcheOpen;
   final VoidCallback? onVisitMarche;
   final String? roomSign;
+  final bool roomDiscovered;
   final VoidCallback? onEnterRoom;
   final VoidCallback? onEnterCommunityCenter;
 
@@ -440,53 +442,74 @@ class _TownSceneState extends State<TownScene> {
         for (final walker in walkers) walker.$3,
         if (widget.area == TownArea.village && widget.onEnterCommunityCenter != null)
           Positioned(
-            left: width * 113 / 756,
-            top: height * 470 / 1344,
-            width: width * 175 / 756,
+            left: width * 155 / 756,
+            top: height * 507 / 1344,
+            width: width * 132 / 756,
             height: height * 62 / 1344,
-            child: Material(
-              color: const Color(0xFFFFF3DA),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(9),
-                side: const BorderSide(color: Color(0xFF95673E), width: 4),
-              ),
-              child: InkWell(
+            child: Semantics(
+              button: true,
+              label: '公民館に入る',
+              child: GestureDetector(
                 key: const ValueKey('village-community-center-entrance'),
+                behavior: HitTestBehavior.opaque,
                 onTap: widget.onEnterCommunityCenter,
-                child: const Padding(
-                  padding: EdgeInsets.all(6),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text('公民館', style: TextStyle(
-                      color: Color(0xFF785039), fontSize: 25,
-                      fontWeight: FontWeight.bold)),
-                  ),
+                child: Image.asset(
+                  'assets/ui/village_signs/community_center_sign.png',
+                  fit: BoxFit.contain,
+                  excludeFromSemantics: true,
                 ),
               ),
             ),
           ),
         if (widget.area == TownArea.village && widget.roomSign != null)
           Positioned(
-            left: width * 300 / 756,
-            top: height * 435 / 1344,
-            width: width * 150 / 756,
-            height: height * 65 / 1344,
-            child: Material(
-              color: const Color(0xFFFFF3DA),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(9),
-                side: const BorderSide(color: Color(0xFF95673E), width: 4),
-              ),
-              child: InkWell(
+            left: width * (widget.roomDiscovered ? 365 : 335) / 756,
+            top: height * (widget.roomDiscovered ? 550 : 495) / 1344,
+            width: width * (widget.roomDiscovered ? 76 : 122) / 756,
+            height: height * (widget.roomDiscovered ? 32 : 96) / 1344,
+            child: Semantics(
+              button: true,
+              label: widget.roomDiscovered
+                  ? '${widget.roomSign}さんのおうち'
+                  : widget.roomSign,
+              child: GestureDetector(
                 key: const ValueKey('village-room-sign'),
+                behavior: HitTestBehavior.opaque,
                 onTap: widget.onEnterRoom,
-                child: Padding(
-                  padding: const EdgeInsets.all(6),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(widget.roomSign!, textAlign: TextAlign.center,
-                      style: const TextStyle(color: Color(0xFF785039),
-                        fontSize: 22, fontWeight: FontWeight.bold)),
+                child: LayoutBuilder(
+                  builder: (context, constraints) => Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Image.asset(
+                        widget.roomDiscovered
+                            ? 'assets/ui/village_signs/room_nameplate.png'
+                            : 'assets/ui/village_signs/room_discovery_note.png',
+                        fit: BoxFit.fill,
+                        excludeFromSemantics: true,
+                      ),
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          constraints.maxWidth * .20,
+                          constraints.maxHeight * (widget.roomDiscovered ? .18 : .27),
+                          constraints.maxWidth * .20,
+                          constraints.maxHeight * .18,
+                        ),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            widget.roomSign!,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: widget.roomDiscovered
+                                  ? const Color(0xFFFFF2D6)
+                                  : const Color(0xFF785039),
+                              fontSize: widget.roomDiscovered ? 20 : 24,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -495,75 +518,21 @@ class _TownSceneState extends State<TownScene> {
         if (widget.area == TownArea.village &&
             widget.showSalonEntranceMarker && widget.onEnterSalon != null)
           Positioned(
-            // Source-image coordinates, just above and left of the
-            // right-house doorway; both the sign and its tap area follow BoxFit.cover.
-            left: width * 454 / 756,
-            top: height * 450 / 1344,
-            width: width * 204 / 756,
-            height: height * 67 / 1344,
+            left: width * 574 / 756,
+            top: height * 475 / 1344,
+            width: width * 164 / 756,
+            height: height * 54 / 1344,
             child: Semantics(
               button: true,
-              label: '桜の美容室の入口はこちら',
-              child: Tooltip(
-                message: '桜の美容室に入る',
-                child: Material(
-                  type: MaterialType.transparency,
-                  child: InkWell(
-                    key: const ValueKey('village-salon-open-marker'),
-                    onTap: widget.onEnterSalon,
-                    borderRadius: BorderRadius.circular(18),
-                    child: Center(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 5),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFFFF3E8),
-                          border: Border.all(
-                            color: const Color(0xFFBB6887), width: 3),
-                          borderRadius: BorderRadius.circular(18),
-                          boxShadow: const [
-                            BoxShadow(
-                              color: Color(0x55703E38),
-                              blurRadius: 5,
-                              offset: Offset(0, 3),
-                            ),
-                          ],
-                        ),
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: const Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(Icons.content_cut,
-                                    size: 24, color: Color(0xFFAC5377)),
-                                SizedBox(width: 5),
-                                Text(
-                                  '桜の美容室',
-                                  style: TextStyle(
-                                    color: Color(0xFF773B52),
-                                    fontWeight: FontWeight.w900,
-                                    fontSize: 24,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            Text(
-                              '入口はこちら ↘',
-                              style: TextStyle(
-                                color: Color(0xFF773B52),
-                                fontWeight: FontWeight.w700,
-                                fontSize: 19,
-                              ),
-                            ),
-                          ],
-                        ),
-                        ),
-                      ),
-                    ),
-                  ),
+              label: '桜の美容室に入る',
+              child: GestureDetector(
+                key: const ValueKey('village-salon-open-marker'),
+                behavior: HitTestBehavior.opaque,
+                onTap: widget.onEnterSalon,
+                child: Image.asset(
+                  'assets/ui/village_signs/salon_sign.png',
+                  fit: BoxFit.contain,
+                  excludeFromSemantics: true,
                 ),
               ),
             ),

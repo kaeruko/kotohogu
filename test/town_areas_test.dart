@@ -613,6 +613,52 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('village sign artwork changes from discovery note to nameplate',
+      (tester) async {
+    addTearDown(tester.view.reset);
+    tester.view.physicalSize = const Size(430, 930);
+    tester.view.devicePixelRatio = 1;
+    var taps = 0;
+    Future<void> show(bool discovered) async {
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(body: TownAreaNavigator(
+          area: TownArea.village,
+          onAreaChanged: (_) {},
+          lifetimePoints: 300,
+          residents: const [TownResident.c035_beaty],
+          roomSign: discovered ? 'ハル' : 'ハルさんへ',
+          roomDiscovered: discovered,
+          onEnterRoom: () => taps++,
+        )),
+      ));
+      await tester.pump();
+    }
+    final sign = find.byKey(const ValueKey('village-room-sign'));
+    String artwork(Finder parent) => (tester.widget<Image>(
+        find.descendant(of: parent, matching: find.byType(Image))).image
+        as AssetImage).assetName;
+    await show(false);
+    expect(artwork(sign), 'assets/ui/village_signs/room_discovery_note.png');
+    expect(find.text('ハルさんへ'), findsOneWidget);
+    final initialSize = tester.getSize(sign);
+    await tester.tap(sign);
+    await tester.pump();
+    expect(taps, 1);
+    await show(true);
+    expect(artwork(sign), 'assets/ui/village_signs/room_nameplate.png');
+    expect(find.text('ハル'), findsOneWidget);
+    expect(tester.getSize(sign).width, lessThan(initialSize.width));
+    expect(artwork(find.byKey(const ValueKey('village-community-center-entrance'))),
+        'assets/ui/village_signs/community_center_sign.png');
+    expect(artwork(find.byKey(const ValueKey('village-salon-open-marker'))),
+        'assets/ui/village_signs/salon_sign.png');
+    await tester.tap(sign);
+    await tester.pump();
+    expect(taps, 2);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   test('all adopted map and facility backgrounds match their source canvas', () {
     for (final name in [
       'town_background.png', 'town_plaza_background.png',
