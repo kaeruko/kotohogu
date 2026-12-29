@@ -76,7 +76,7 @@ class _RoomUnlockEventState extends State<RoomUnlockEvent> {
                           Image.asset('${_ui}title_frame.png',
                               fit: BoxFit.fill, excludeFromSemantics: true),
                           const Center(
-                            child: Text('紙芝居',
+                            child: Text('ちいさなおはなし',
                                 style: TextStyle(
                                   color: _ink,
                                   fontSize: 20,
