@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:future_lift/progress.dart';
 import 'package:future_lift/resident_collection.dart';
-import 'package:future_lift/room_inventory.dart';
 import 'package:future_lift/room_layout.dart';
 
 import 'progress_test.dart' show MemoryStore;

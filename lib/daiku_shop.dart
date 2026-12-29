@@ -70,7 +70,7 @@ class _DaikuShopState extends State<DaikuShop> {
     DojoLedger ledger;
     try {
       ledger = await _store.load();
-    } catch (error, stack) {
+    } catch (error) {
       if (!mounted) return;
       setState(() {
         _ledgerError = error;
@@ -91,7 +91,7 @@ class _DaikuShopState extends State<DaikuShop> {
     DojoLedger? paid;
     try {
       paid = await _store.trade(isSale ? -price : price);
-    } catch (error, stack) {
+    } catch (error) {
       if (!mounted) return;
       setState(() {
         _ledgerError = error;
@@ -117,7 +117,7 @@ class _DaikuShopState extends State<DaikuShop> {
         _ledger = Future.value(refunded);
         message = '保存できなかったよ。まちに戻って確認してね。';
       });
-    } catch (error, stack) {
+    } catch (error) {
       if (!mounted) return;
       setState(() {
         _ledgerError = error;

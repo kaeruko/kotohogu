@@ -4,7 +4,6 @@ import 'package:future_lift/daiku_shop.dart';
 import 'package:future_lift/dojo_ledger.dart';
 import 'package:future_lift/dojo_puzzle.dart';
 import 'package:future_lift/progress.dart';
-import 'package:future_lift/room_inventory.dart';
 
 import 'progress_test.dart' show MemoryStore;
 
