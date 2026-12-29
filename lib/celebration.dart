@@ -28,7 +28,7 @@ class Celebration extends StatefulWidget {
   final VoidCallback? onOpenStory;
 
   /// マイルーム開放イベントの紙芝居が待っているときに「もどる」で開く。
-  /// 新しいメインのお話より優先される。
+  /// 紙芝居の従来の開放演出は維持する。
   final VoidCallback? onOpenRoomEvent;
   final bool explainKotohogi;
 
@@ -79,6 +79,33 @@ class _CelebrationState extends State<Celebration>
     _applause.dispose();
     super.dispose();
   }
+
+  Future<void> _showStoryUnlock() async {
+    final openStory = widget.onOpenStory;
+    if (openStory == null) return;
+    final open = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('あたらしいお話がかいほうされました！'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('あとで'),
+          ),
+          FilledButton(
+            key: const ValueKey('celebration-open-story'),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('お話を見にいく'),
+          ),
+        ],
+      ),
+    );
+    if (open == true && mounted) openStory();
+  }
+
+  bool get _communityStoryNotice =>
+      widget.onOpenStory != null &&
+      widget.updates.any((update) => update.id == 'community-center');
 
   @override
   Widget build(BuildContext context) => Dialog.fullscreen(
@@ -225,7 +252,22 @@ class _CelebrationState extends State<Celebration>
                     ),
                     if (widget.updates.isNotEmpty) ...[
                       const SizedBox(height: 12),
-                      _CelebrationUpdates(updates: widget.updates),
+                      _CelebrationUpdates(
+                        updates: widget.updates,
+                        onCommunityTap:
+                            _communityStoryNotice ? _showStoryUnlock : null,
+                      ),
+                    ],
+                    if (widget.onOpenStory != null &&
+                        !_communityStoryNotice &&
+                        widget.onOpenRoomEvent == null) ...[
+                      const SizedBox(height: 8),
+                      OutlinedButton.icon(
+                        key: const ValueKey('celebration-story-notice'),
+                        onPressed: _showStoryUnlock,
+                        icon: const Icon(Icons.menu_book_outlined),
+                        label: const Text('あたらしいお話がかいほうされました！'),
+                      ),
                     ],
                     if (widget.explainKotohogi) ...[
                       const SizedBox(height: 8),
@@ -264,18 +306,13 @@ class _CelebrationState extends State<Celebration>
                           minimumSize: const Size(0, 60),
                         ),
                         onPressed: () {
-                          // ルームイベントが待っていればそちらを優先し、
-                          // なければ新しいメインのお話、どちらもなければ閉じる。
+                          // ストーリーは明示的なお知らせ操作でのみ開く。
+                          // マイルームの紙芝居の開放演出は従来どおり。
                           final openRoomEvent = widget.onOpenRoomEvent;
                           if (openRoomEvent != null) {
                             openRoomEvent();
                           } else {
-                            final openStory = widget.onOpenStory;
-                            if (openStory != null) {
-                              openStory();
-                            } else {
-                              Navigator.of(context).pop();
-                            }
+                            Navigator.of(context).pop();
                           }
                         },
                         child: const Text(
@@ -310,8 +347,9 @@ class _CelebrationState extends State<Celebration>
 
 /// A short, mission-specific report of what changed in the town.
 class _CelebrationUpdates extends StatelessWidget {
-  const _CelebrationUpdates({required this.updates});
+  const _CelebrationUpdates({required this.updates, this.onCommunityTap});
   final List<CelebrationUpdate> updates;
+  final VoidCallback? onCommunityTap;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -336,39 +374,45 @@ class _CelebrationUpdates extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         for (final update in updates)
-          Padding(
+          InkWell(
             key: ValueKey('celebration-update-${update.id}'),
-            padding: const EdgeInsets.symmetric(vertical: 5),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(update.symbol, style: const TextStyle(fontSize: 25)),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        update.title,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFF63351F),
+            onTap: update.id == 'community-center' ? onCommunityTap : null,
+            borderRadius: BorderRadius.circular(8),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 5),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(update.symbol, style: const TextStyle(fontSize: 25)),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          update.title,
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFF63351F),
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        update.detail,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          height: 1.3,
-                          color: Color(0xFF63351F),
+                        const SizedBox(height: 3),
+                        Text(
+                          update.detail,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            height: 1.3,
+                            color: Color(0xFF63351F),
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                  if (update.id == 'community-center' && onCommunityTap != null)
+                    const Icon(Icons.chevron_right, color: Color(0xFF63351F)),
+                ],
+              ),
             ),
           ),
       ],

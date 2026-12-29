@@ -515,18 +515,88 @@ void main() {
           return;
         }
         expect(find.text('ふれあい公園が開放されました！'), findsOneWidget);
+        expect(find.byKey(const ValueKey('celebration-story-notice')), findsOneWidget);
         await tester.ensureVisible(back);
         await tester.pump(const Duration(milliseconds: 100));
         await tester.tap(back);
         await tester.pumpAndSettle();
         expect(Progress.decode(store.raw!).points, startingPoints + 10);
-        expect(find.text(storyTitle), findsOneWidget);
-        expect(find.text('木の下になにがある？'), findsWidgets);
-        expect(find.byKey(const ValueKey('story-open-episode')), findsOneWidget);
+        expect(find.text(storyTitle), findsNothing);
+        expect(find.byKey(const ValueKey('complete-strength')), findsOneWidget);
         expect(tester.takeException(), isNull);
         await tester.pumpWidget(const SizedBox());
       },
     );
+  }
+
+  for (final openStory in [false, true]) {
+    testWidgets('community notice at 240 points opens story only by choice: $openStory', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final store = MemoryStore();
+      await store.save(Progress(
+        day: localDay(today),
+        lastCompletedDay: localDay(today),
+        points: 230,
+        completed: {},
+        story: const StoryProgress.empty().forCatalog(bundledStory),
+      ));
+      await tester.pumpWidget(
+        FutureLiftApp(
+          controller: ProgressController(store, clock: () => today),
+          dialogueCatalog: (await tester.runAsync(DialogueCatalog.load))!,
+          enableTutorial: false,
+          initialPage: 1,
+        ),
+      );
+      await tester.pumpAndSettle();
+      final mission = find.byKey(const ValueKey('complete-strength'));
+      await tester.ensureVisible(mission);
+      await tester.pumpAndSettle();
+      await tester.tap(mission);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 1400));
+      final notice = find.byKey(const ValueKey('celebration-update-community-center'));
+      final back = find.byKey(const ValueKey('close-celebration'));
+      expect(notice, findsOneWidget);
+      expect(find.text('あたらしいお話がかいほうされました！'), findsNothing);
+      expect(find.text(storyTitle), findsNothing);
+      if (openStory) {
+        await tester.ensureVisible(notice);
+        await tester.pump(const Duration(milliseconds: 100));
+        await tester.tap(notice);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(find.text('あたらしいお話がかいほうされました！'), findsOneWidget);
+        expect(find.text(storyTitle), findsNothing);
+        await tester.tap(find.text('あとで'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(back, findsOneWidget);
+        expect(find.text(storyTitle), findsNothing);
+        await tester.tap(notice);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        await tester.tap(find.byKey(const ValueKey('celebration-open-story')));
+        await tester.pumpAndSettle();
+        expect(find.text(storyTitle), findsOneWidget);
+      } else {
+        await tester.ensureVisible(back);
+        await tester.pump(const Duration(milliseconds: 100));
+        await tester.tap(back);
+        await tester.pumpAndSettle();
+        expect(find.text(storyTitle), findsNothing);
+        expect(mission, findsOneWidget);
+      }
+      final restored = Progress.decode(store.raw!);
+      expect(restored.points, 240);
+      expect(restored.story.completed, 0);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    });
   }
 
   testWidgets('mission at 290 points opens the room unlock event once', (
