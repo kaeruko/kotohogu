@@ -202,14 +202,28 @@ class _KotohoguruDojoState extends State<KotohoguruDojo> {
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-                        Text(
-                          '${_mode == DojoMode.solo ? 'クリア' : '勝利'}報酬：'
-                          '${kotohodollarReward(level)} ことほドル',
-                          style: const TextStyle(
-                            fontSize: 13,
-                            color: sudokuInk,
-                            fontWeight: FontWeight.w700,
-                          ),
+                        Row(
+                          children: [
+                            Image.asset(
+                              'assets/ui/kotohodollar.webp',
+                              width: 18,
+                              height: 18,
+                              fit: BoxFit.contain,
+                              excludeFromSemantics: true,
+                            ),
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: Text(
+                                '${_mode == DojoMode.solo ? 'クリア' : '勝利'}報酬：'
+                                '${kotohodollarReward(level)} ことほドル',
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  color: sudokuInk,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
@@ -333,14 +347,27 @@ class _KotohoguruDojoState extends State<KotohoguruDojo> {
                       children: [
                         Padding(
                           padding: const EdgeInsets.only(bottom: 8),
-                          child: Text(
-                            '所持金：${ledger.balance} ことほドル',
-                            key: const ValueKey('kotohodollar-balance'),
-                            style: const TextStyle(
-                              color: sudokuInk,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w900,
-                            ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Image.asset(
+                                'assets/ui/kotohodollar.webp',
+                                width: 28,
+                                height: 28,
+                                fit: BoxFit.contain,
+                                excludeFromSemantics: true,
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                '所持金：${ledger.balance} ことほドル',
+                                key: const ValueKey('kotohodollar-balance'),
+                                style: const TextStyle(
+                                  color: sudokuInk,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                         for (final level in DojoLevel.values)

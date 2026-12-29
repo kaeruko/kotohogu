@@ -15,6 +15,12 @@ int _kotohogi(ProgressController controller) {
   return progress.residents.availableKotohogi(progress.points);
 }
 
+bool _isKotohodollarIcon(Widget widget) =>
+    widget is Image &&
+    widget.image is AssetImage &&
+    (widget.image as AssetImage).assetName ==
+        'assets/ui/kotohodollar.webp';
+
 void main() {
   Future<(ProgressController, DojoLedgerStore)> openShop(
     WidgetTester tester, {
@@ -61,6 +67,7 @@ void main() {
     expect(_kotohogi(controller), 0);
     expect(find.text('80 ことほドル'), findsOneWidget);
     expect(find.text('ことほぎ'), findsNothing);
+    expect(find.byWidgetPredicate(_isKotohodollarIcon), findsWidgets);
 
     await tapTrade(tester, 'shop-buy-teddy', '買う');
 
