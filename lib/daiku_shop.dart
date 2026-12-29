@@ -214,14 +214,21 @@ class _DaikuShopState extends State<DaikuShop> {
                       alignment: Alignment.centerRight,
                       child: SizedBox(width: 165, height: 44,
                         child: _art('currency_coin', Padding(
-                          padding: const EdgeInsets.only(left: 40, right: 10),
-                          child: Center(child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text('$balance ことほドル',
-                              key: const ValueKey('kotohodollar-balance'),
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold, color: _paper)),
-                          )),
+                          padding: const EdgeInsets.only(left: 8, right: 8),
+                          child: Row(children: [
+                            Image.asset('assets/ui/kotohodollar.webp',
+                              width: 32, height: 32, fit: BoxFit.contain,
+                              excludeFromSemantics: true),
+                            const SizedBox(width: 4),
+                            Expanded(child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text('$balance ことほドル',
+                                key: const ValueKey('kotohodollar-balance'),
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold, color: _paper)),
+                            )),
+                          ]),
                         ))),
                     ),
                     Row(children: [
@@ -318,7 +325,17 @@ class _DaikuShopState extends State<DaikuShop> {
                               color: _ink, fontWeight: FontWeight.bold)),
                           Text(selling ? '売れる数 $available / $owned' : '所持 $owned',
                             style: const TextStyle(color: _ink, fontSize: 12)),
-                          Text('$price ことほドル', style: const TextStyle(color: _ink)),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Image.asset('assets/ui/kotohodollar.webp',
+                                width: 18, height: 18, fit: BoxFit.contain,
+                                excludeFromSemantics: true),
+                              const SizedBox(width: 4),
+                              Text('$price ことほドル',
+                                style: const TextStyle(color: _ink)),
+                            ],
+                          ),
                           SizedBox(width: double.infinity, child: FilledButton(
                             key: ValueKey('shop-${selling ? 'sell' : 'buy'}-$item'),
                             onPressed: canTrade ? () => _trade(item, label) : null,
