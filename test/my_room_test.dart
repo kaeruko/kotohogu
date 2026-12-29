@@ -162,6 +162,7 @@ void main() {
         home: MyRoom(
           playerName: 'アキ',
           initial: const RoomLayout.starting(),
+          inventory: _testInventory(),
           onSave: (_) async => true,
         ),
       ),
