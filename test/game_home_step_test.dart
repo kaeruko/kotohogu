@@ -131,8 +131,49 @@ void main() {
     final bearRect = tester.getRect(
       find.byKey(const ValueKey('home-resident-sprite-006_kuma')),
     );
-    expect(bearRect.right, lessThanOrEqualTo(390));
+    final rowRect = tester.getRect(find.byKey(const ValueKey('home-resident-row')));
+    expect(bearRect.right, lessThanOrEqualTo(rowRect.right));
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });
+  testWidgets('home displays only five residents from a larger collection',
+      (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final candidates = TownResident.values.take(8).toList();
+    final talkedTo = <TownResident>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: GameHome(
+            progress: Progress.empty(DateTime(2026, 10, 12)),
+            onMissions: () {},
+            onTown: () {},
+            onResident: talkedTo.add,
+            debugTownResidents: candidates,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    Finder sprite(TownResident resident) =>
+        find.byKey(ValueKey('home-resident-sprite-${resident.id}'));
+    final shown = candidates.where((r) => sprite(r).evaluate().isNotEmpty).toList();
+    expect(shown, hasLength(5));
+    final row = tester.getRect(find.byKey(const ValueKey('home-resident-row')));
+    for (final resident in shown) {
+      final rect = tester.getRect(sprite(resident));
+      expect(rect.left, greaterThanOrEqualTo(row.left));
+      expect(rect.right, lessThanOrEqualTo(row.right));
+      expect(rect.width, greaterThanOrEqualTo(50));
+      await tester.tap(sprite(resident));
+    }
+    expect(talkedTo, shown);
+    await tester.pump(const Duration(milliseconds: 180));
+    expect(candidates.where((r) => sprite(r).evaluate().isNotEmpty), shown);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
 }
