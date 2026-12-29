@@ -272,7 +272,7 @@ class DebugMenuScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 20),
                 const Text(
-                  'マイルーム開放イベント',
+                  '紙芝居',
                   style: TextStyle(
                     color: wood,
                     fontSize: 20,
@@ -281,7 +281,7 @@ class DebugMenuScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 const Text(
-                  'マイルーム開放イベントの紙芝居をもう一度見ます。'
+                  '紙芝居をもう一度見ます。'
                   '見終わると既読になります。途中で閉じると未見のままです。',
                   style: TextStyle(color: wood, height: 1.65),
                 ),
@@ -292,7 +292,7 @@ class DebugMenuScreen extends StatelessWidget {
                     key: const ValueKey('debug-replay-room-unlock-event'),
                     onPressed: busy ? null : onReplayRoomEvent,
                     icon: const Icon(Icons.replay_rounded),
-                    label: const Text('マイルーム開放イベントをもう一度見る'),
+                    label: const Text('紙芝居をもう一度見る'),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: const Color(0xFF277A70),
                       minimumSize: const Size(0, 52),
