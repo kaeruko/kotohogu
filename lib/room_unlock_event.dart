@@ -39,8 +39,12 @@ class _RoomUnlockEventState extends State<RoomUnlockEvent> {
     final isLast = _index == _scenes.length - 1;
     return Scaffold(
       backgroundColor: _cream,
-      body: SafeArea(
-        child: Column(
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          const IgnorePointer(child: _RoomEventBackdrop()),
+          SafeArea(
+            child: Column(
           children: [
             const SizedBox(height: 8),
             Expanded(
@@ -122,9 +126,105 @@ class _RoomUnlockEventState extends State<RoomUnlockEvent> {
                 ],
               ),
             ),
-          ],
-        ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
+}
+
+class _RoomEventBackdrop extends StatelessWidget {
+  const _RoomEventBackdrop();
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final height = constraints.maxHeight;
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            Positioned.fill(
+              child: CustomPaint(painter: _RoomEventBands()),
+            ),
+            Positioned(
+              left: -width * 0.13,
+              top: height * 0.035,
+              width: width * 0.48,
+              child: Image.asset('assets/ui/story/cloud_gold.png',
+                  excludeFromSemantics: true),
+            ),
+            Positioned(
+              right: -width * 0.12,
+              top: height * 0.13,
+              width: width * 0.36,
+              child: Image.asset('assets/ui/story/cloud_line_large.png',
+                  excludeFromSemantics: true),
+            ),
+            Positioned(
+              right: -width * 0.12,
+              bottom: height * 0.15,
+              width: width * 0.46,
+              child: Image.asset('assets/ui/story/cloud_gold.png',
+                  excludeFromSemantics: true),
+            ),
+            Positioned(
+              left: -width * 0.12,
+              bottom: height * 0.045,
+              width: width * 0.55,
+              child: Image.asset('assets/ui/story/cloud_gold.png',
+                  excludeFromSemantics: true),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _RoomEventBands extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final pink = Path()
+      ..moveTo(0, 0)
+      ..lineTo(w, 0)
+      ..lineTo(w, h * 0.14)
+      ..quadraticBezierTo(w * 0.45, h * 0.015, 0, h * 0.12)
+      ..close()
+      ..moveTo(0, h * 0.72)
+      ..quadraticBezierTo(w * 0.48, h * 0.90, w, h * 0.74)
+      ..lineTo(w, h)
+      ..lineTo(0, h)
+      ..close();
+    canvas.drawPath(pink, Paint()..color = const Color(0xFFF2A3A5));
+    canvas.save();
+    canvas.clipPath(pink);
+    final wave = Paint()
+      ..color = const Color(0x33FFF4D9)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.9;
+    const step = 28.0;
+    for (var y = 0.0; y < h + step; y += step / 2) {
+      final offset = (y / (step / 2)).round().isEven ? 0.0 : step / 2;
+      for (var x = -step + offset; x < w + step; x += step) {
+        for (var radius = 5.0; radius <= 14; radius += 4.5) {
+          canvas.drawArc(Rect.fromCircle(center: Offset(x, y), radius: radius),
+              3.14159265, 3.14159265, false, wave);
+        }
+      }
+    }
+    canvas.restore();
+    canvas.drawPath(pink, Paint()
+      ..color = const Color(0xFFD6AC69)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2);
+  }
+
+  @override
+  bool shouldRepaint(covariant _RoomEventBands oldDelegate) => false;
 }
