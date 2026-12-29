@@ -70,6 +70,23 @@ class _GameHomeState extends State<GameHome> {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       final scale = MediaQuery.textScalerOf(context).scale(1);
+      // Shrink the resident slots when many residents are owned, so the
+      // fifth resident (and later ones) are not clipped at the right edge
+      // with only a hammer peeking in. Fewer residents keep the current size.
+      final residents = visibleTownResidents(
+        widget.progress.residents.owned,
+        debugOverride: widget.debugTownResidents,
+      );
+      final availableWidth = constraints.maxWidth * .80;
+      final defaultSlotWidth =
+          (constraints.maxWidth * .15).clamp(44.0, 80.0).toDouble() + 6;
+      final slotWidth = residents.isEmpty
+          ? defaultSlotWidth
+          : math.min(
+              defaultSlotWidth,
+              math.max(38.0, availableWidth / residents.length),
+            );
+      final imageSize = slotWidth - 6;
       // The app's centered wrapper supplies loose constraints. Explicitly
       // fill the viewport rather than letting the Stack choose zero width.
       return SizedBox.expand(
@@ -182,12 +199,9 @@ class _GameHomeState extends State<GameHome> {
                               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                               children: [
                             for (final (index, resident)
-                                in visibleTownResidents(
-                                  widget.progress.residents.owned,
-                                  debugOverride: widget.debugTownResidents,
-                                ).indexed)
+                                in residents.indexed)
                               SizedBox(
-                                width: (constraints.maxWidth * .15).clamp(44, 80) + 6,
+                                width: slotWidth,
                                 child: Semantics(
                                   button: true,
                                   label: '${resident.label}のおはなし',
@@ -214,10 +228,8 @@ class _GameHomeState extends State<GameHome> {
                                             key: ValueKey(
                                               'home-resident-sprite-${resident.id}',
                                             ),
-                                            width: (constraints.maxWidth * .15)
-                                                .clamp(44, 80),
-                                            height: (constraints.maxWidth * .15)
-                                                .clamp(44, 80),
+                                            width: imageSize,
+                                            height: imageSize,
                                             fit: BoxFit.contain,
                                             gaplessPlayback: true,
                                             excludeFromSemantics: true,
