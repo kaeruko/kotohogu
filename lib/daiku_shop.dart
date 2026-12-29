@@ -43,7 +43,7 @@ class _DaikuShopState extends State<DaikuShop> {
       context: context,
       builder: (context) => AlertDialog(
         title: Text(isSale ? '家具を売る' : '家具を買う'),
-        content: Text('${label}を${price}ことほぎで${isSale ? '売る' : '買う'}？'),
+        content: Text('$labelを$priceことほぎで${isSale ? '売る' : '買う'}？'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false),
               child: const Text('やめる')),

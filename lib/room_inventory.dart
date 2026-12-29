@@ -25,7 +25,7 @@ class RoomInventory {
 
   /// One catalog entry per item, even if several categories share it.
   static Map<String, RoomSlot> get catalog => {
-    for (final slot in RoomSlot.shared.reversed)
+    for (final slot in RoomSlot.shared.toList().reversed)
       for (final item in slot.choices.keys) item: slot,
   };
 
