@@ -14,9 +14,9 @@ class RoomUnlockEvent extends StatefulWidget {
 
 class _RoomUnlockEventState extends State<RoomUnlockEvent> {
   static const _scenes = [
-    ('assets/events/room_unlock/01.webp', 'あれ？しらないくまだ'),
-    ('assets/events/room_unlock/02.webp', 'おーい'),
-    ('assets/events/room_unlock/02.webp', 'ここは…！？'),
+    ('assets/events/room_unlock/01.webp', 'あれ…？ はじめて見るクマさん。'),
+    ('assets/events/room_unlock/02.webp', 'なんだか こっちへおいでって いってるみたい。'),
+    ('assets/events/room_unlock/02.webp', 'ここは……？'),
   ];
 
   int _index = 0;
@@ -36,7 +36,7 @@ class _RoomUnlockEventState extends State<RoomUnlockEvent> {
     return Scaffold(
       backgroundColor: const Color(0xFF2B2340),
       appBar: AppBar(
-        title: const Text('マイルーム開放イベント'),
+        title: const Text('紙芝居'),
         backgroundColor: const Color(0xFF2B2340),
         foregroundColor: Colors.white,
       ),

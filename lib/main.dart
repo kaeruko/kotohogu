@@ -349,6 +349,12 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
     }
   }
 
+  /// デバッグ用：マイルーム開放イベントを未見に戻してから紙芝居を開く。
+  Future<void> _replayRoomUnlockEvent() async {
+    await controller.resetRoomUnlockEvent();
+    if (mounted) await _openRoomUnlockEvent();
+  }
+
   Future<void> _complete(Mission mission) async {
     if (_celebrating) return;
     final catalog = _storyCatalog;
@@ -1244,6 +1250,7 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
                             setState(() => _previewMission = mission),
                         onPreview: _previewCelebration,
                         onReplayTutorial: _replayTutorial,
+                        onReplayRoomEvent: _replayRoomUnlockEvent,
                         onResetAll: controller.resetAllMissionsForDebug,
                         onAddTickets: controller.grantTicketsForDebug,
                         onAdvanceOyasumi: controller.advanceOyasumiForDebug,

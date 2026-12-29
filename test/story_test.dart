@@ -575,22 +575,22 @@ void main() {
     await completeMission('complete-strength');
     await tap('close-celebration');
     // ルームイベントの紙芝居が開く（300で開放されるメインのお話より優先）。
-    expect(find.text('あれ？しらないくまだ'), findsOneWidget);
+    expect(find.text('あれ…？ はじめて見るクマさん。'), findsOneWidget);
     expect(find.byKey(const ValueKey('room-unlock-advance')), findsOneWidget);
     await tap('room-unlock-advance');
-    expect(find.text('おーい'), findsOneWidget);
+    expect(find.text('なんだか こっちへおいでって いってるみたい。'), findsOneWidget);
     await tap('room-unlock-advance');
-    expect(find.text('ここは…！？'), findsOneWidget);
+    expect(find.text('ここは……？'), findsOneWidget);
     expect(find.byKey(const ValueKey('room-unlock-finish')), findsOneWidget);
     await tap('room-unlock-finish');
-    expect(find.text('あれ？しらないくまだ'), findsNothing);
+    expect(find.text('あれ…？ はじめて見るクマさん。'), findsNothing);
     expect(Progress.decode(store.raw!).points, 300);
     expect(Progress.decode(store.raw!).seenDialogues, contains('room_unlock'));
 
     // 見た後は、次にミッションを達成しても紙芝居は出ない。
     await completeMission('complete-outside');
     await tap('close-celebration');
-    expect(find.text('あれ？しらないくまだ'), findsNothing);
+    expect(find.text('あれ…？ はじめて見るクマさん。'), findsNothing);
     expect(find.text(storyTitle), findsNothing);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());

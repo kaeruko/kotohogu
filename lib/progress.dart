@@ -366,6 +366,28 @@ class Progress {
     );
   }
 
+  Progress withoutDialogueSeen(String id) {
+    if (id.isEmpty) throw ArgumentError.value(id, 'id');
+    if (!seenDialogues.contains(id)) return this;
+    final next = Set<String>.from(seenDialogues)..remove(id);
+    return Progress(
+      playerName: playerName,
+      day: day,
+      lastCompletedDay: lastCompletedDay,
+      points: points,
+      residents: residents,
+      completed: completed,
+      weeklyCompleted: weeklyCompleted,
+      monthlyCompleted: monthlyCompleted,
+      history: history,
+      missionCounts: missionCounts,
+      seenDialogues: next,
+      oyasumi: oyasumi,
+      story: story, room: room,
+      debugResets: debugResets,
+    );
+  }
+
   Progress withOyasumi(OyasumiProgress value) => Progress(
       playerName: playerName,
     day: day, lastCompletedDay: lastCompletedDay, points: points,
@@ -880,6 +902,12 @@ class ProgressController extends ChangeNotifier {
   Future<bool> markRoomUnlockEventSeen() => _saveEdit(
     'マイルーム開放イベントの保存',
     (current) => current.markDialogueSeen(Progress.roomUnlockEventId),
+  );
+
+  /// マイルーム開放イベントの紙芝居を未見に戻す（デバッグ用）。
+  Future<bool> resetRoomUnlockEvent() => _saveEdit(
+    'マイルーム開放イベントの保存',
+    (current) => current.withoutDialogueSeen(Progress.roomUnlockEventId),
   );
 
   Future<bool> _saveEdit(String operation, Progress Function(Progress) edit) async {
