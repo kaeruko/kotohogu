@@ -339,6 +339,12 @@ class Progress {
     debugResets: debugResets,
   );
 
+  /// マイルーム開放イベントの紙芝居の保存キー。
+  static const String roomUnlockEventId = 'room_unlock';
+
+  /// マイルーム開放イベントの紙芝居を見たかどうか。
+  bool get roomUnlockEventSeen => seenDialogues.contains(roomUnlockEventId);
+
   Progress markDialogueSeen(String id) {
     if (id.isEmpty) throw ArgumentError.value(id, 'id');
     if (seenDialogues.contains(id)) return this;
@@ -869,6 +875,12 @@ class ProgressController extends ChangeNotifier {
 
   Future<bool> saveRoom(RoomLayout room) =>
       _saveEdit('マイルームの保存', (current) => current.withRoom(room));
+
+  /// マイルーム開放イベントの紙芝居を見たことを保存する。
+  Future<bool> markRoomUnlockEventSeen() => _saveEdit(
+    'マイルーム開放イベントの保存',
+    (current) => current.markDialogueSeen(Progress.roomUnlockEventId),
+  );
 
   Future<bool> _saveEdit(String operation, Progress Function(Progress) edit) async {
     final current = progress;

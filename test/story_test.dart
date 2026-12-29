@@ -529,6 +529,73 @@ void main() {
     );
   }
 
+  testWidgets('mission at 290 points opens the room unlock event once', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final store = MemoryStore();
+    await store.save(Progress(
+      day: localDay(today),
+      lastCompletedDay: localDay(today),
+      points: 290,
+      completed: {},
+      story: const StoryProgress.empty().forCatalog(bundledStory),
+    ));
+    await tester.pumpWidget(
+      FutureLiftApp(
+        controller: ProgressController(store, clock: () => today),
+        dialogueCatalog: (await tester.runAsync(DialogueCatalog.load))!,
+        enableTutorial: false,
+        initialPage: 1,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    Future<void> completeMission(String key) async {
+      final mission = find.byKey(ValueKey(key));
+      await tester.ensureVisible(mission);
+      await tester.pumpAndSettle();
+      await tester.tap(mission);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 1400));
+      expect(find.byKey(const ValueKey('close-celebration')), findsOneWidget);
+      expect(find.text('もどる'), findsOneWidget);
+    }
+
+    Future<void> tap(String key) async {
+      final target = find.byKey(ValueKey(key));
+      await tester.ensureVisible(target);
+      await tester.pumpAndSettle();
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+
+    await completeMission('complete-strength');
+    await tap('close-celebration');
+    // ルームイベントの紙芝居が開く（300で開放されるメインのお話より優先）。
+    expect(find.text('あれ？しらないくまだ'), findsOneWidget);
+    expect(find.byKey(const ValueKey('room-unlock-advance')), findsOneWidget);
+    await tap('room-unlock-advance');
+    expect(find.text('おーい'), findsOneWidget);
+    await tap('room-unlock-advance');
+    expect(find.text('ここは…！？'), findsOneWidget);
+    expect(find.byKey(const ValueKey('room-unlock-finish')), findsOneWidget);
+    await tap('room-unlock-finish');
+    expect(find.text('あれ？しらないくまだ'), findsNothing);
+    expect(Progress.decode(store.raw!).points, 300);
+    expect(Progress.decode(store.raw!).seenDialogues, contains('room_unlock'));
+
+    // 見た後は、次にミッションを達成しても紙芝居は出ない。
+    await completeMission('complete-outside');
+    await tap('close-celebration');
+    expect(find.text('あれ？しらないくまだ'), findsNothing);
+    expect(find.text(storyTitle), findsNothing);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   test('Mosædo first duel starts in the hall and ends with Oshishō challenge', () {
     final episode = storyEpisodes[3];
     expect(episode.id, 'episode_03');
