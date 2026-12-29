@@ -153,6 +153,32 @@ void main() {
     );
   });
 
+  test('released starting-room lamp alias recovers existing progress', () {
+    final original = Progress.empty(DateTime(2026, 12, 26))
+        .complete(Mission.conversation);
+    final saved = jsonDecode(original.encode()) as Map<String, dynamic>;
+    final room = saved['room'] as Map<String, dynamic>;
+    room['lamp'] = room['light'];
+    room['light'] = {'item': null, 'x': .84, 'y': .59};
+    final recovered = Progress.decode(jsonEncode(saved));
+    expect(recovered.points, original.points);
+    expect(recovered.room.toJson(), original.room.toJson());
+    expect(Progress.decode(recovered.encode()).room.toJson(),
+        original.room.toJson());
+
+    // An edited canonical light wins over the invisible starting alias.
+    room['light'] = {'item': 'star_jar', 'x': .5, 'y': .5};
+    final edited = Progress.decode(jsonEncode(saved)).room;
+    expect(edited[RoomSlot.light].item, 'star_jar');
+    expect(edited.toJson().containsKey('lamp'), isFalse);
+
+    room['lamp'] = {'item': 'cream_lamp', 'x': .2, 'y': .376};
+    expect(() => RoomLayout.fromJson(room), throwsFormatException);
+    room.remove('lamp');
+    room['sofa'] = {'item': 'bear_sofa', 'x': .5, 'y': .5};
+    expect(() => RoomLayout.fromJson(room), throwsFormatException);
+  });
+
   testWidgets('the starting room shows tatami and almost no furniture', (
     tester,
   ) async {
