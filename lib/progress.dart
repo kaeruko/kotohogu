@@ -412,23 +412,24 @@ class Progress {
     return identical(value, room) ? this : _withStoryAndRoom(story, value);
   }
 
+  /// Furniture is paid for with kotohodollar, not kotohogi, so buying and
+  /// selling only change the room inventory here. The shop settles the
+  /// kotohodollar wallet separately; points and the gacha balance are
+  /// untouched. Old saves keep the furnitureNetSpent they already recorded.
   Progress buyFurniture(String item) {
-    final price = RoomInventory.buyPrice(item);
     if (RoomInventory.isSurface(item) && roomInventory.owned(item) > 0) {
       throw StateError('Surface already owned: $item');
     }
-    return _withFurniture(roomInventory.acquire(item),
-        residents.tradeFurniture(price, points));
+    return _withFurniture(roomInventory.acquire(item));
   }
 
-  Progress sellFurniture(String item) => _withFurniture(
-      roomInventory.remove(item, room),
-      residents.tradeFurniture(-RoomInventory.sellPrice(item), points));
+  Progress sellFurniture(String item) =>
+      _withFurniture(roomInventory.remove(item, room));
 
-  Progress _withFurniture(RoomInventory inventory, ResidentCollection wallet) =>
+  Progress _withFurniture(RoomInventory inventory) =>
       Progress(
         playerName: playerName, day: day, lastCompletedDay: lastCompletedDay,
-        points: points, residents: wallet, completed: completed, history: history,
+        points: points, residents: residents, completed: completed, history: history,
         weeklyCompleted: weeklyCompleted, monthlyCompleted: monthlyCompleted,
         debugResets: debugResets, missionCounts: missionCounts,
         seenDialogues: seenDialogues, oyasumi: oyasumi, story: story,
@@ -1189,7 +1190,7 @@ class ProgressController extends ChangeNotifier {
   /// Return only the club story to the beginning; preserve other game data.
   Future<bool> resetOyasumiForDebug() async {
     if (!developerToolsAvailable) {
-      throw StateError('Oyasumi debug reset is unavailable in release builds.');
+      throw StateError('Oyasumi debug progression is unavailable in release builds.');
     }
     if (busy || failure != null || progress == null ||
         progress!.oyasumi.completed == 0) {
