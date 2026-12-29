@@ -244,15 +244,6 @@ class _CelebrationState extends State<Celebration>
                         ),
                       ),
                     ],
-                    if (widget.onOpenStory case final openStory?) ...[
-                      const SizedBox(height: 8),
-                      FilledButton.tonalIcon(
-                        key: const ValueKey('celebration-open-story'),
-                        onPressed: openStory,
-                        icon: const Icon(Icons.menu_book_outlined),
-                        label: const Text('新しいお話を見にいく'),
-                      ),
-                    ],
                     const SizedBox(height: 8),
                     SizedBox(
                       width: double.infinity,
@@ -267,9 +258,16 @@ class _CelebrationState extends State<Celebration>
                           ),
                           minimumSize: const Size(0, 60),
                         ),
-                        onPressed: () => Navigator.of(context).pop(),
+                        onPressed: () {
+                          final openStory = widget.onOpenStory;
+                          if (openStory != null) {
+                            openStory();
+                          } else {
+                            Navigator.of(context).pop();
+                          }
+                        },
                         child: const Text(
-                          'ありがとうを受け取る',
+                          'もどる',
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
