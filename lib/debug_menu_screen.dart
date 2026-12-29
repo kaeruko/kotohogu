@@ -175,7 +175,7 @@ class DebugMenuScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 9),
                 const Text(
-                  '拍手と「ありがとうを受け取る」を何度でも試せます。'
+                  '拍手と「もどる」を何度でも試せます。'
                   '\nことほぎ・達成状況・履歴は変わりません。',
                   style: TextStyle(color: wood, height: 1.65),
                 ),
@@ -261,7 +261,7 @@ class DebugMenuScreen extends StatelessWidget {
                     key: const ValueKey('debug-replay-celebration'),
                     onPressed: busy ? null : onPreview,
                     icon: const Icon(Icons.celebration_rounded),
-                    label: const Text('もう一度ありがとうを受け取る'),
+                    label: const Text('もう一度お祝いを見る'),
                     style: FilledButton.styleFrom(
                       backgroundColor: const Color(0xFFB94219),
                       foregroundColor: const Color(0xFFFFF7DD),

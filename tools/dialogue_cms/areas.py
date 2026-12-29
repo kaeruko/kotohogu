@@ -57,7 +57,7 @@ def validate_areas(doc, previous=None, *, asset_root=None):
 
         background = entry["backgroundAsset"]
         if not isinstance(background, str) or not re.fullmatch(
-                r"assets/kotohogu/[A-Za-z0-9_][A-Za-z0-9_.-]*\.(?:png|jpg|jpeg)",
+                r"assets/kotohogu/[A-Za-z0-9_][A-Za-z0-9_.-]*\.(?:png|jpg|jpeg|webp)",
                 background):
             raise ValueError(f"Invalid background path for {expected_id}")
         if not (root / background).is_file():

@@ -500,19 +500,24 @@ void main() {
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 1400));
         expect(find.text(storyTitle), findsNothing);
-        final open = find.byKey(const ValueKey('celebration-open-story'));
+        final back = find.byKey(const ValueKey('close-celebration'));
+        expect(back, findsOneWidget);
+        expect(find.text('もどる'), findsOneWidget);
         if (startingPoints == 20) {
-          expect(open, findsNothing);
           expect(Progress.decode(store.raw!).points, 30);
+          await tester.ensureVisible(back);
+          await tester.pump(const Duration(milliseconds: 100));
+          await tester.tap(back);
+          await tester.pumpAndSettle();
+          expect(find.text(storyTitle), findsNothing);
           expect(tester.takeException(), isNull);
           await tester.pumpWidget(const SizedBox());
           return;
         }
-        expect(open, findsOneWidget);
         expect(find.text('ふれあい公園が開放されました！'), findsOneWidget);
-        await tester.ensureVisible(open);
+        await tester.ensureVisible(back);
         await tester.pump(const Duration(milliseconds: 100));
-        await tester.tap(open);
+        await tester.tap(back);
         await tester.pumpAndSettle();
         expect(Progress.decode(store.raw!).points, startingPoints + 10);
         expect(find.text(storyTitle), findsOneWidget);
