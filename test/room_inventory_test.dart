@@ -22,9 +22,8 @@ int _balance(Progress progress) =>
     progress.residents.availableKotohogi(progress.points);
 
 void main() {
-  test('furniture purchase, placement, sale and gacha use one durable balance', () {
+  test('furniture purchase, placement and sale leave the kotohogi balance untouched while gacha still spends it', () {
     final initial = _funded();
-    final price = RoomInventory.buyPrice('teddy');
     expect(initial.roomInventory.owned('teddy'), 0);
     expect(initial.roomInventory.allows(initial.room), isTrue);
     expect(() => initial.withRoom(initial.room.choose(RoomSlot.plush, 'teddy')),
@@ -32,7 +31,7 @@ void main() {
 
     var progress = initial.buyFurniture('teddy').buyFurniture('teddy');
     expect(progress.points, initial.points);
-    expect(_balance(progress), _balance(initial) - 2 * price);
+    expect(_balance(progress), _balance(initial));
     expect(progress.roomInventory.owned('teddy'), 2);
 
     final one = progress.room.choose(RoomSlot.plush, 'teddy');
@@ -43,8 +42,7 @@ void main() {
 
     progress = progress.withRoom(one).sellFurniture('teddy');
     expect(progress.roomInventory.owned('teddy'), 1);
-    expect(_balance(progress),
-        _balance(initial) - 2 * price + RoomInventory.sellPrice('teddy'));
+    expect(_balance(progress), _balance(initial));
 
     final beforeDraw = _balance(progress);
     progress = progress.acquireResident(TownResident.bear);
@@ -69,14 +67,13 @@ void main() {
     expect(sold.roomInventory.owned('wood_floor_01'), 0);
   });
 
-  test('selling a removed starter item credits the wallet without changing points', () {
+  test('selling a removed starter item does not credit kotohogi or change points', () {
     final initial = Progress.empty(_today);
-    expect(() => initial.buyFurniture('teddy'), throwsStateError);
     final sold = initial.withRoom(initial.room.choose(RoomSlot.bed, null))
         .sellFurniture('hammock');
     final restored = Progress.decode(sold.encode());
     expect(restored.points, 0);
-    expect(_balance(restored), RoomInventory.sellPrice('hammock'));
+    expect(_balance(restored), 0);
     expect(restored.roomInventory.owned('hammock'), 0);
   });
 
