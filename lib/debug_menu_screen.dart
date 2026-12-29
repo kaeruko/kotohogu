@@ -15,6 +15,7 @@ class DebugMenuScreen extends StatelessWidget {
     required this.onMissionChanged,
     required this.onPreview,
     required this.onReplayTutorial,
+    required this.onReplayRoomEvent,
     required this.onResetAll,
     required this.onAddTickets,
     required this.onAdvanceOyasumi,
@@ -33,6 +34,7 @@ class DebugMenuScreen extends StatelessWidget {
   final ValueChanged<Mission> onMissionChanged;
   final VoidCallback onPreview;
   final VoidCallback onReplayTutorial;
+  final VoidCallback onReplayRoomEvent;
   final Future<bool> Function() onResetAll;
   final Future<bool> Function(int) onAddTickets;
   final Future<bool> Function() onAdvanceOyasumi;
@@ -265,6 +267,35 @@ class DebugMenuScreen extends StatelessWidget {
                     style: FilledButton.styleFrom(
                       backgroundColor: const Color(0xFFB94219),
                       foregroundColor: const Color(0xFFFFF7DD),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                const Text(
+                  'マイルーム開放イベント',
+                  style: TextStyle(
+                    color: wood,
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'マイルーム開放イベントの紙芝居をもう一度見ます。'
+                  '見終わると既読になります。途中で閉じると未見のままです。',
+                  style: TextStyle(color: wood, height: 1.65),
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    key: const ValueKey('debug-replay-room-unlock-event'),
+                    onPressed: busy ? null : onReplayRoomEvent,
+                    icon: const Icon(Icons.replay_rounded),
+                    label: const Text('マイルーム開放イベントをもう一度見る'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: const Color(0xFF277A70),
+                      minimumSize: const Size(0, 52),
                     ),
                   ),
                 ),
