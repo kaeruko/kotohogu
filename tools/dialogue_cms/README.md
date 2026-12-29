@@ -416,6 +416,17 @@ CMS の `/timed-events` でイベントを追加・編集できます。設定�
 
 CMS・Flutterのテストが通った後、`main` へpushすると Publish AWS content が起動し、同じリリースの住民・スプライト・クラブ設定が原子的に発行されます。**配布中の旧アプリはAWS配信版のクラブ進行を使いません。最初の対応バイナリ公開は別途必要です。** 新しい住民IDは配信カタログの `inGacha=true` で、**対応版アプリならAWSのみでガチャに追加できます**。ただし、おやすみクラブの新しい出演者として使う場合は現状のFlutterの固定イベント住民型が残るため別途改修が必要です。
 
+## 家具をAWSだけで追加する
+
+家具も住民と同じく配信カタログで追加できます。アプリの更新（aab/ipa）は要りません。
+
+1. 画像（透過WebP・1枚）を `assets/room/remote/` に置きます。ファイル名は `id.webp` にするのが分かりやすいです。
+2. `assets/room/furniture.json` に1行追加します。`id` は小文字の英数字と `_` のみ、`slot` は種類（`light`・`table`・`floor` など。`lamp` は `light` の別名なので使えません）、`price` はことほドル、`file` は1で置いたファイル名、`tiled` は床タイルのときだけ `true` にします。
+3. ローカルで確認します。CMSサーバー（`python3 tools/dialogue_cms/server.py`）の `http://127.0.0.1:8765/api/runtime/furniture` に追加した家具が出ることと、`flutter test test/remote_furniture_test.dart` が通ることを確認します。
+4. `main` へpushすると Publish AWS content が起動し、家具とスプライトが同じリリースで発行されます。アプリは次回起動時に新しい家具を読み込み、だいくさんの家具屋に並びます。
+
+家具の `id` は一度公開したら変えず、公開済みの家具は削除しないでください。セーブデータに残っている家具がカタログから消えると、アプリが停止します。値段はカタログの `price` がそのまま使われます。床タイル（`slot: floor`・`tiled: true`）は1マスずつ貼れます。壁紙は `slot: wall` です。
+
 ## マップの歩行範囲
 
 CMSトップの「歩行範囲」（`http://127.0.0.1:8765/walk-regions`）から背景をクリックして、足元が通れる凸多角形を追加・削除できます。保存すると `assets/town/walk_regions.json` と `lib/walk_regions.g.dart` を同時更新します。アプリの再ビルドが必要です。昼夜の同一エリアは共通範囲です。通常の歩行・待機と配信住民に適用し、イベント専用の位置や固定配置は維持します。

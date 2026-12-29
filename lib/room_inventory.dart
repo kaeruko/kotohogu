@@ -1,3 +1,4 @@
+import 'remote_furniture.dart';
 import 'room_layout.dart';
 
 /// Owned furniture counts, independent of the current room arrangement.
@@ -5,8 +6,10 @@ class RoomInventory {
   RoomInventory(Map<String, int> counts)
       : counts = Map.unmodifiable(counts) {
     for (final entry in this.counts.entries) {
-      if (!RoomSlot.shared.any((slot) => slot.choices.containsKey(entry.key)) ||
-          entry.value <= 0) {
+      // Membership is not checked here: a save may hold a remote id from a
+      // release that has not loaded yet, and it is validated against the
+      // published catalog once it arrives (see validateSavedFurniture).
+      if (entry.value <= 0) {
         throw ArgumentError.value(entry, 'counts', 'Invalid room inventory');
       }
     }
@@ -40,6 +43,8 @@ class RoomInventory {
   };
 
   static int buyPrice(String item) {
+    final remote = RemoteFurnitureCatalog.current?.item(item);
+    if (remote != null) return remote.price;
     final slot = catalog[item];
     if (slot == null) throw ArgumentError.value(item, 'item');
     if (isSurface(item)) return 20;
@@ -101,8 +106,10 @@ class RoomInventory {
     for (final entry in data.entries) {
       final key = entry.key;
       final value = entry.value;
-      if (key is! String || value is! int || value <= 0 ||
-          !RoomSlot.shared.any((slot) => slot.choices.containsKey(key))) {
+      // Membership is not checked here: a save may hold a remote id from a
+      // release that has not loaded yet, and it is validated against the
+      // published catalog once it arrives (see validateSavedFurniture).
+      if (key is! String || value is! int || value <= 0) {
         throw FormatException('Invalid inventory entry: ${entry.key}');
       }
       counts[key] = value;

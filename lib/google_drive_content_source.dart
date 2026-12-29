@@ -1,10 +1,11 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart' show kReleaseMode;
+import 'package:flutter/foundation.dart' show debugPrint, kReleaseMode;
 
 import 'local_content_preview.dart';
 import 'oyasumi_remote_config.dart';
+import 'remote_furniture.dart';
 import 'story_data.dart';
 import 'story_remote_config.dart';
 import 'timed_events.dart';
@@ -23,6 +24,7 @@ class HostedTownContent {
     required this.clubConfig,
     required this.story,
     required this.timedEvents,
+    required this.furniture,
   });
   final Uri baseUri;
   final RemoteContentCatalog catalog;
@@ -31,6 +33,9 @@ class HostedTownContent {
   final Map<String, dynamic> clubConfig;
   final StoryCatalog story;
   final HostedTimedEvents timedEvents;
+  /// Furniture published in the same release, for the shop and the room
+  /// editor. Empty on older releases, which never served the document.
+  final RemoteFurnitureCatalog furniture;
 }
 
 Uri parseGoogleDriveContentEndpoint(String body) {
@@ -241,12 +246,25 @@ Future<String> _fetchPinnedJson(Uri url, {int maxBytes = 256 * 1024}) async {
 const timedEventsJsonPath = 'api/runtime/timed-events';
 
 Future<HostedTownContent> loadPinnedTownContent(Uri baseUri) async {
+  // Furniture is additive: a broken or missing document must never block
+  // the game, since the bundled furniture still works. The publish script
+  // validates the document before a release goes out, so a failure here
+  // means the release is bad, not the save.
+  final furnitureFuture = fetchRemoteFurniture(baseUri);
   final contents = await Future.wait<Object>([
     fetchLocalContent(baseUri),
     fetchHostedOyasumi(baseUri),
     _fetchPinnedJson(baseUri.resolve(storyJsonPath), maxBytes: maxStoryJsonBytes),
     _fetchPinnedJson(baseUri.resolve(timedEventsJsonPath)),
   ]);
+  RemoteFurnitureCatalog furniture;
+  try {
+    furniture = await furnitureFuture;
+  } catch (error) {
+    debugPrint(
+      'Remote furniture unavailable; continuing with bundled furniture: $error');
+    furniture = RemoteFurnitureCatalog.empty(baseUri);
+  }
   final catalog = contents[0] as RemoteContentCatalog;
   return HostedTownContent(
     baseUri: baseUri,
@@ -254,6 +272,7 @@ Future<HostedTownContent> loadPinnedTownContent(Uri baseUri) async {
     clubConfig: contents[1] as Map<String, dynamic>,
     story: parseHostedStory(contents[2] as String, baseUri, catalog),
     timedEvents: HostedTimedEvents.parse(contents[3] as String),
+    furniture: furniture,
   );
 }
 

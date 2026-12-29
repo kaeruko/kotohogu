@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:future_lift/debug_menu_screen.dart';
 import 'package:future_lift/google_drive_content_source.dart';
 import 'package:future_lift/oyasumi_config.g.dart';
+import 'package:future_lift/remote_furniture.dart';
 import 'package:future_lift/timed_events.dart';
 import 'package:future_lift/local_content_preview.dart';
 import 'package:future_lift/dialogue_engine.dart';
@@ -345,6 +346,8 @@ void main() {
         timedEvents: HostedTimedEvents({'version': 1, 'events': []},
             DialogueCatalog.fromEventRows([])),
         story: bundledStory,
+        furniture: RemoteFurnitureCatalog.empty(
+            localServerUri('http://10.0.2.2:8765')),
       ),
     ));
     await tester.pumpAndSettle();
