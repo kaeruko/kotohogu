@@ -34,7 +34,11 @@ def plan(path):
 def persist(path, expected_version, next_build_number):
     source, match, name, build = read_version(path)
     expected = f"{name}+{build}"
-    if expected != expected_version:
+    expected_match = VERSION_RE.fullmatch("version: " + expected_version)
+    if expected_match is None:
+        raise ValueError(f"Invalid expected version: {expected_version}")
+    # iOS owns the release name; preserve its latest value.
+    if str(build) != expected_match.group(2):
         raise ValueError(f"Version changed during build: expected {expected_version}, found {expected}")
     if build + 1 != next_build_number:
         raise ValueError(f"Next build number must be {build + 1}, received {next_build_number}")
@@ -63,8 +67,8 @@ def main():
             print(json.dumps(values))
     else:
         persist(args.pubspec, args.expected_version, args.next_build_number)
-        print(f"Updated {args.pubspec}: {args.expected_version} -> "
-              f"{args.expected_version.split('+')[0]}+{args.next_build_number}")
+        _, _, name, build = read_version(args.pubspec)
+        print(f"Updated {args.pubspec}: {name}+{build}")
 
 
 if __name__ == "__main__":

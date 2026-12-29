@@ -24,6 +24,11 @@ class IOSReleaseVersionTest(unittest.TestCase):
         self.assertEqual(self.path.read_text(encoding="utf-8"),
                          "name: future_lift\nversion: 1.0.4+6\n")
 
+    def test_preserves_android_increment_during_upload(self):
+        self.path.write_text("version: 1.0.23+31\n", encoding="utf-8")
+        release_version.persist(self.path, "1.0.23+30", "1.0.24")
+        self.assertEqual(self.path.read_text(), "version: 1.0.24+31\n")
+
     def test_patch_increment_with_large_number(self):
         self.path.write_text("version: 2.12.99+123\n", encoding="utf-8")
         self.assertEqual(release_version.plan(self.path)["next_ios_version"], "2.12.100")

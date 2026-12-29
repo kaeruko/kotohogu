@@ -42,7 +42,11 @@ def plan(path):
 def persist(path, expected_version, next_version):
     source, match, name, build = read_version(path)
     current = f"{name}+{build}"
-    if current != expected_version:
+    expected_match = VERSION_RE.fullmatch("version: " + expected_version)
+    if expected_match is None:
+        raise ValueError(f"Invalid expected version: {expected_version}")
+    # Android owns the build suffix; preserve its latest value.
+    if name != expected_version.split("+")[0]:
         raise ValueError(f"Version changed during upload: expected {expected_version}, found {current}")
     planned_next = plan(path)["next_ios_version"]
     if next_version != planned_next:
@@ -72,7 +76,8 @@ def main():
             print(json.dumps(values))
     else:
         persist(args.pubspec, args.expected_version, args.next_version)
-        print(f"Updated {args.pubspec}: {args.expected_version} -> {args.next_version}")
+        _, _, name, build = read_version(args.pubspec)
+        print(f"Updated {args.pubspec}: {name}+{build}")
 
 
 if __name__ == "__main__":

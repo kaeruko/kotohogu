@@ -23,6 +23,11 @@ class ReleaseVersionTest(unittest.TestCase):
         release_version.persist(self.path, "1.0.0+1", 2)
         self.assertIn("version: 1.0.0+2\n", self.path.read_text())
 
+    def test_preserves_ios_increment_during_build(self):
+        self.path.write_text("version: 1.0.24+30\n", encoding="utf-8")
+        release_version.persist(self.path, "1.0.23+30", 31)
+        self.assertEqual(self.path.read_text(), "version: 1.0.24+31\n")
+
     def test_rejects_stale_build(self):
         with self.assertRaisesRegex(ValueError, "Version changed"):
             release_version.persist(self.path, "1.0.0+4", 5)
