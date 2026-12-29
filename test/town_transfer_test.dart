@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:future_lift/progress.dart';
 import 'package:future_lift/town_transfer.dart';
@@ -18,7 +20,12 @@ void main() {
       return {'save': progress.encode()};
     });
     expect((await api.create(progress)).code, code);
-    expect((await api.fetch(code)).encode(), progress.encode());
+    // A round-trip through decode rebuilds the room map in enum order, so
+    // the JSON text is not byte-identical; the schema is what must match.
+    expect(
+      jsonDecode((await api.fetch(code)).encode()),
+      jsonDecode(progress.encode()),
+    );
     await expectLater(api.fetch('wrong'), throwsFormatException);
   });
 
