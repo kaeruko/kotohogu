@@ -189,6 +189,27 @@ class _CommunityCenterRoomState extends State<CommunityCenterRoom> {
                     if (!widget.hideShoppingMother ||
                         resident != familyOutingMother)
                       _instructor(resident),
+                  // The entrance is part of the background artwork.
+                  // Include the doormat so the exit stays reachable when cropped.
+                  Positioned(
+                    left: 290,
+                    top: 1190,
+                    width: 360,
+                    height: 482,
+                    child: Semantics(
+                      label: '玄関・のんびり里にもどる',
+                      button: true,
+                      child: Tooltip(
+                        message: 'のんびり里にもどる',
+                        child: GestureDetector(
+                          key: const ValueKey('community-center-return-village'),
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => Navigator.of(context).pop(),
+                          child: const SizedBox.expand(),
+                        ),
+                      ),
+                    ),
+                  ),
                   // Keep the stair sign anchored to the artwork, including
                   // when BoxFit.cover crops the sides on tall phones.
                   Positioned(
@@ -223,24 +244,6 @@ class _CommunityCenterRoomState extends State<CommunityCenterRoom> {
                     ),
                   ),
                 ],
-              ),
-            ),
-          ),
-        ),
-        SafeArea(
-          child: Align(
-            alignment: Alignment.topLeft,
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: FilledButton.tonalIcon(
-                key: const ValueKey('community-center-return-village'),
-                onPressed: () => Navigator.of(context).pop(),
-                icon: const Icon(Icons.arrow_back),
-                label: const Text('のんびり里にもどる'),
-                style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFFFFF3DA),
-                  foregroundColor: const Color(0xFF785039),
-                ),
               ),
             ),
           ),
