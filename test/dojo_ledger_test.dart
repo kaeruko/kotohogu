@@ -94,4 +94,60 @@ void main() {
       throwsFormatException,
     );
   });
+
+  test('trade spends kotohodollar and refuses overspending', () async {
+    final data = <String, String>{};
+    final store = DojoLedgerStore(
+      read: (key) async => data[key],
+      write: (key, value) async { data[key] = value; },
+    );
+    final funded = await store.recordClear(DojoMode.solo, DojoLevel.advanced, 60);
+    expect(funded.balance, 35);
+    final spent = await store.trade(30);
+    expect(spent.balance, 5);
+    expect(spent.record(DojoMode.solo, DojoLevel.advanced), (1, 60));
+    expect(data[DojoLedgerStore.storageKey], spent.encode());
+    await expectLater(store.trade(6), throwsStateError);
+    // A failed trade poisons the wallet, like a failed recordClear.
+    await expectLater(store.load(), throwsStateError);
+  });
+
+  test('trade credits a sale and rejects a zero amount without writing', () async {
+    final data = <String, String>{};
+    var writes = 0;
+    final store = DojoLedgerStore(
+      read: (key) async => data[key],
+      write: (key, value) async {
+        writes++;
+        data[key] = value;
+      },
+    );
+    final funded = await store.recordClear(DojoMode.solo, DojoLevel.oni, 90);
+    expect(funded.balance, 80);
+    final credited = await store.trade(-15);
+    expect(credited.balance, 95);
+    expect(writes, 2);
+    await expectLater(store.trade(0), throwsArgumentError);
+    expect(writes, 2);
+    expect((await store.load()).balance, 95);
+  });
+
+  test('failed trade keeps original error and stops further writes', () async {
+    final seed = <String, String>{};
+    final seeder = DojoLedgerStore(
+      read: (key) async => seed[key],
+      write: (key, value) async { seed[key] = value; },
+    );
+    await seeder.recordClear(DojoMode.solo, DojoLevel.oni, 90);
+    final error = StateError('disk error');
+    var writes = 0;
+    final store = DojoLedgerStore(
+      read: (key) async => seed[key],
+      write: (_, _) async { writes++; throw error; },
+    );
+    await expectLater(store.trade(5), throwsA(same(error)));
+    await expectLater(store.load(), throwsA(same(error)));
+    await expectLater(store.trade(-5), throwsA(same(error)));
+    expect(writes, 1);
+  });
 }
