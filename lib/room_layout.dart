@@ -355,7 +355,7 @@ class RoomLayout {
             (item: null, x: .31, y: .72, flipped: false),
           ],
           RoomSlot.light: [
-            (item: null, x: .84, y: .59, flipped: false),
+            (item: 'cream_lamp', x: .1, y: .376, flipped: false),
           ],
           RoomSlot.seat: [
             (item: null, x: .71, y: .79, flipped: false),
@@ -377,9 +377,6 @@ class RoomLayout {
           ],
           RoomSlot.pillow: [
             (item: 'flower_pillow', x: .285, y: .87, flipped: false),
-          ],
-          RoomSlot.lamp: [
-            (item: 'cream_lamp', x: .1, y: .376, flipped: false),
           ],
         },
         floorCells = const {};

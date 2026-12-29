@@ -130,7 +130,6 @@ void main() {
     for (final slot in [
       RoomSlot.house,
       RoomSlot.bed,
-      RoomSlot.light,
       RoomSlot.seat,
       RoomSlot.plants,
       RoomSlot.ornament,
