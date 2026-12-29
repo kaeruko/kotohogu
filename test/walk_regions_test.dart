@@ -122,6 +122,18 @@ void main() {
       }
     }
   });
+  test('village walkers stay off the salon house roof', () {
+    // The road in front of the right house runs below its roof and door;
+    // a walker at the old top edge stood on the roof with its whole body.
+    // Points measured against the 756x1344 village illustration.
+    for (final (x, y) in [(0.75, 0.44), (0.85, 0.44), (0.90, 0.44),
+        (0.85, 0.46)]) {
+      expect(walkRegionContains('village', x, y), isFalse);
+    }
+    for (final (x, y) in [(0.85, 0.50), (0.80, 0.52)]) {
+      expect(walkRegionContains('village', x, y), isTrue);
+    }
+  });
   test('invalid region or slots fail', () {
     expect(() => boundedTownWalkRoute('hospital', 'visitor', 0,
         totalSlots: 1, footOffsetX: .04, footOffsetY: .045), throwsArgumentError);
