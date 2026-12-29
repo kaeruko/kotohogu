@@ -429,7 +429,9 @@ class _TownSceneState extends State<TownScene> {
                             ),
                           ],
                         ),
-                        child: const Column(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: const Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Row(
@@ -457,6 +459,7 @@ class _TownSceneState extends State<TownScene> {
                               ),
                             ),
                           ],
+                        ),
                         ),
                       ),
                     ),
