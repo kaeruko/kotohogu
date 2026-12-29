@@ -75,6 +75,7 @@ flutter:
     - assets/story/story_003_shopping_clue.webp
     - assets/events/room_unlock/01.webp
     - assets/events/room_unlock/02.webp
+    - assets/events/room_unlock/03.webp
     - assets/ui/story/title_frame.png
     - assets/ui/story/button_back.png
     - assets/ui/story/button_prev.png
