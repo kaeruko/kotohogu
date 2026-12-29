@@ -33,6 +33,21 @@ class _RoomUnlockEventState extends State<RoomUnlockEvent> {
   static const _cream = Color(0xFFFFF5DF);
   static const _ui = 'assets/ui/story/';
 
+  Widget _headerButton(String asset, String label, VoidCallback onTap) {
+    return Semantics(
+      button: true,
+      label: label,
+      child: InkWell(
+        onTap: onTap,
+        child: SizedBox(
+          width: 64,
+          height: 48,
+          child: Image.asset('$_ui$asset', excludeFromSemantics: true),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final (image, line) = _scenes[_index];
@@ -48,24 +63,41 @@ class _RoomUnlockEventState extends State<RoomUnlockEvent> {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
-              child: SizedBox(
-                height: 64,
-                width: 250,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    Image.asset('${_ui}title_frame.png',
-                        fit: BoxFit.fill, excludeFromSemantics: true),
-                    const Center(
-                      child: Text('ある日のこと……',
-                          style: TextStyle(
-                            color: _ink,
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                          )),
+              child: Row(
+                children: [
+                  _headerButton('button_back.png', '戻る',
+                      () => Navigator.of(context).pop(false)),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: SizedBox(
+                      height: 64,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          Image.asset('${_ui}title_frame.png',
+                              fit: BoxFit.fill, excludeFromSemantics: true),
+                          const Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 22),
+                            child: Center(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text('ある日のこと……',
+                                    style: TextStyle(
+                                      color: _ink,
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.bold,
+                                    )),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(width: 4),
+                  _headerButton('button_skip.png', 'スキップ',
+                      () => Navigator.of(context).pop(true)),
+                ],
               ),
             ),
             Padding(
