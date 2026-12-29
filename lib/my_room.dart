@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 
 import 'home_skin.dart';
+import 'remote_furniture.dart';
+import 'room_item_image.dart';
 import 'room_layout.dart';
 import 'room_inventory.dart';
 
 const _assets = 'assets/room/night_forest';
-String _asset(String id) => RoomSlot.assetPath(id);
 const _night = Color(0xff0a273a);
 const _cream = Color(0xfffff3d2);
 
@@ -620,7 +621,11 @@ class _Choice extends StatelessWidget {
               height: 54,
               child: item == null
                   ? const Center(child: Icon(Icons.block_outlined, color: wood))
-                  : Image.asset(_asset(item!), excludeFromSemantics: true),
+                  : Image(
+                      image: roomItemImageProvider(item!),
+                      excludeFromSemantics: true,
+                      errorBuilder: roomItemImageError,
+                    ),
             ),
             FittedBox(
               fit: BoxFit.scaleDown,
@@ -653,8 +658,27 @@ class _TiledFloor extends StatelessWidget {
       if (tileSize <= 0 || constraints.maxHeight <= 0) {
         return const SizedBox.shrink();
       }
-      return Image.asset(
-        _asset(item),
+      // The generic Image constructor has no `scale`, so the tile size is
+      // set through the asset/network constructor instead.
+      final remote = RemoteFurnitureCatalog.current?.item(item);
+      if (remote == null) {
+        return Image.asset(
+          RoomSlot.assetPath(item),
+          key: const ValueKey('room-floor-texture'),
+          scale: 256 / tileSize,
+          fit: BoxFit.none,
+          repeat: ImageRepeat.repeat,
+          alignment: Alignment.topLeft,
+          gaplessPlayback: true,
+          semanticLabel: semanticLabel,
+          excludeFromSemantics: semanticLabel == null,
+        );
+      }
+      return Image.network(
+        remoteFurnitureSpriteUri(
+          RemoteFurnitureCatalog.current!.baseUri,
+          remote,
+        ).toString(),
         key: const ValueKey('room-floor-texture'),
         scale: 256 / tileSize,
         fit: BoxFit.none,
@@ -663,6 +687,8 @@ class _TiledFloor extends StatelessWidget {
         gaplessPlayback: true,
         semanticLabel: semanticLabel,
         excludeFromSemantics: semanticLabel == null,
+        // A failed tile stays blank instead of repeating an error icon.
+        errorBuilder: (_, _, _) => const SizedBox.shrink(),
       );
     },
   );
@@ -700,11 +726,12 @@ class _LegacyForestFloor extends StatelessWidget {
                     flipY: row.isOdd,
                     child: Transform.scale(
                       scale: 1.4,
-                      child: Image.asset(
-                        _asset(item),
+                      child: Image(
+                        image: roomItemImageProvider(item),
                         fit: BoxFit.cover,
                         gaplessPlayback: true,
                         excludeFromSemantics: true,
+                        errorBuilder: (_, _, _) => const SizedBox.shrink(),
                       ),
                     ),
                   ),
@@ -750,13 +777,14 @@ class _Surface extends StatelessWidget {
                     Expanded(
                       child: Transform.flip(
                         flipX: flipped,
-                        child: Image.asset(
-                          _asset(item),
+                        child: Image(
+                          image: roomItemImageProvider(item),
                           fit: slot == RoomSlot.floor
                               ? BoxFit.cover
                               : BoxFit.fill,
                           gaplessPlayback: true,
                           excludeFromSemantics: true,
+                          errorBuilder: (_, _, _) => const SizedBox.shrink(),
                         ),
                       ),
                     ),
@@ -789,11 +817,12 @@ class _FloorCellOverlay extends StatelessWidget {
             top: (cell.key ~/ RoomLayout.floorColumns) * tileSize,
             width: tileSize,
             height: tileSize,
-            child: Image.asset(
-              _asset(cell.value),
+            child: Image(
+              image: roomItemImageProvider(cell.value),
               fit: BoxFit.fill,
               gaplessPlayback: true,
               excludeFromSemantics: true,
+              errorBuilder: (_, _, _) => const SizedBox.shrink(),
             ),
           ),
       ],
@@ -984,11 +1013,12 @@ class _RoomScene extends StatelessWidget {
                   ),
                   child: Transform.flip(
                     flipX: piece.flipped,
-                    child: Image.asset(
-                      _asset(piece.item!),
+                    child: Image(
+                      image: roomItemImageProvider(piece.item!),
                       semanticLabel: slot.choices[piece.item],
                       fit: BoxFit.contain,
                       gaplessPlayback: true,
+                      errorBuilder: roomItemImageError,
                     ),
                   ),
                 ),

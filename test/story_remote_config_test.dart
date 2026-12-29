@@ -8,6 +8,7 @@ import 'package:future_lift/google_drive_content_source.dart';
 import 'package:future_lift/local_content_preview.dart';
 import 'package:future_lift/main.dart';
 import 'package:future_lift/oyasumi_config.g.dart';
+import 'package:future_lift/remote_furniture.dart';
 import 'package:future_lift/timed_events.dart';
 import 'package:future_lift/timed_events_config.g.dart';
 import 'package:future_lift/progress.dart';
@@ -355,6 +356,10 @@ void main() {
             .readAsStringSync(),
         storyJsonPath: jsonEncode(storyDocument()),
         timedEventsJsonPath: jsonEncode(timedEventsFixture()),
+        'api/runtime/furniture': jsonEncode({
+          'version': 1,
+          'furniture': [],
+        }),
       };
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       addTearDown(() => server.close(force: true));
@@ -449,6 +454,7 @@ void main() {
           clubConfig: oyasumiConfig,
           timedEvents: HostedTimedEvents.parse(jsonEncode(timedEventsFixture())),
           story: hosted,
+          furniture: RemoteFurnitureCatalog.empty(base),
         ),
       ),
     );
