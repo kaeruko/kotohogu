@@ -8,7 +8,7 @@ import 'kotohoguru_dojo.dart';
 import 'resident_collection.dart';
 import 'town_areas.dart';
 
-/// The public community center, reached from the shopping street after
+/// The public community center, reached from the village after
 /// earning 240 lifetime kotohogi points. The resident placements follow the
 /// uploaded 941x1672 artwork, not the screen's pixel coordinates.
 class CommunityCenterRoom extends StatefulWidget {
@@ -119,7 +119,7 @@ class _CommunityCenterRoomState extends State<CommunityCenterRoom> {
         if (dojo) {
           await Navigator.of(context).push<void>(
             MaterialPageRoute<void>(
-              settings: const RouteSettings(name: '/shopping/community-center/dojo'),
+              settings: const RouteSettings(name: '/village/community-center/dojo'),
               builder: (_) => const KotohoguruDojo(),
             ),
           );
@@ -206,7 +206,7 @@ class _CommunityCenterRoomState extends State<CommunityCenterRoom> {
                         onTap: _talking ? null : () => Navigator.of(context).push<void>(
                           MaterialPageRoute<void>(
                             settings: const RouteSettings(
-                              name: '/shopping/community-center/2f',
+                              name: '/village/community-center/2f',
                             ),
                             builder: (_) => const CommunityCenterSecondFloor(),
                           ),
@@ -232,20 +232,14 @@ class _CommunityCenterRoomState extends State<CommunityCenterRoom> {
             alignment: Alignment.topLeft,
             child: Padding(
               padding: const EdgeInsets.all(14),
-              child: Semantics(
-                label: '商店街にもどる',
-                button: true,
-                child: GestureDetector(
-                  key: const ValueKey('community-center-return-shopping'),
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => Navigator.of(context).pop(),
-                  child: Image.asset(
-                    CommunityCenterRoom.backAsset,
-                    width: 144,
-                    height: 48,
-                    fit: BoxFit.contain,
-                    excludeFromSemantics: true,
-                  ),
+              child: FilledButton.tonalIcon(
+                key: const ValueKey('community-center-return-village'),
+                onPressed: () => Navigator.of(context).pop(),
+                icon: const Icon(Icons.arrow_back),
+                label: const Text('のんびり里にもどる'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: const Color(0xFFFFF3DA),
+                  foregroundColor: const Color(0xFF785039),
                 ),
               ),
             ),

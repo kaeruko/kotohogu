@@ -11,7 +11,7 @@ enum TownArea {
   plaza("plaza", "中央ひろば", "みんなが集まるまちの中心。", 0, "assets/kotohogu/town_plaza_background.png", 937, 1679),
   park("park", "ふれあい公園", "お散歩やおしゃべりを楽しむ場所。", 90, "assets/kotohogu/park_background.png", 941, 1672),
   shopping("shopping", "ことほぎ商店街", "お店と仕事の話が聞こえてくる通り。", 180, "assets/kotohogu/street_background.png", 941, 1672),
-  village("village", "のんびり里", "畑とおうちで、それぞれのペースで暮らす場所。", 300, "assets/kotohogu/village_background.webp", 756, 1344),
+  village("village", "のんびり里", "畑とおうちで、それぞれのペースで暮らす場所。", 240, "assets/kotohogu/village_background.webp", 756, 1344),
   library("library", "ことほぎ図書館", "本を読んだり、学んだり、静かに過ごせる場所。", 390, "assets/kotohogu/library_background.png", 941, 1672),
   hospital("hospital", "びょういん", "せんせいがみんなを迎える、花に囲まれた動物病院。", 0, "assets/kotohogu/hospital_background.png", 941, 1672);
   // END CMS TOWN AREAS

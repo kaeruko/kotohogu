@@ -32,7 +32,7 @@
       "id": "village",
       "label": "のんびり里",
       "description": "畑とおうちで、それぞれのペースで暮らす場所。",
-      "unlockAt": 300,
+      "unlockAt": 240,
       "backgroundAsset": "assets/kotohogu/village_background.webp",
       "sourceWidth": 756,
       "sourceHeight": 1344

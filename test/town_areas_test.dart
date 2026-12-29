@@ -29,8 +29,8 @@ void main() {
     expect(TownArea.plaza.isUnlocked(0), true);
     expect(TownArea.park.isUnlocked(89), false);
     expect(TownArea.park.isUnlocked(90), true);
-    expect(TownArea.village.isUnlocked(299), false);
-    expect(TownArea.village.isUnlocked(300), true);
+    expect(TownArea.village.isUnlocked(239), false);
+    expect(TownArea.village.isUnlocked(240), true);
     expect(TownArea.library.isUnlocked(389), false);
     expect(TownArea.library.isUnlocked(390), true);
   });
@@ -42,9 +42,9 @@ void main() {
     expect(unlockedTownAreas(179), [TownArea.plaza, TownArea.park]);
     expect(unlockedTownAreas(180),
         [TownArea.plaza, TownArea.park, TownArea.shopping]);
-    expect(unlockedTownAreas(299),
+    expect(unlockedTownAreas(239),
         [TownArea.plaza, TownArea.park, TownArea.shopping]);
-    expect(unlockedTownAreas(300),
+    expect(unlockedTownAreas(240),
         [TownArea.plaza, TownArea.park, TownArea.shopping, TownArea.village]);
     expect(unlockedTownAreas(389).length, 4);
     expect(unlockedTownAreas(390), [
@@ -726,9 +726,9 @@ void main() {
     expect(area, TownArea.shopping);
     expect(find.text('3 / 3'), findsOneWidget);
     expect(find.byKey(const ValueKey('town-area-next')), findsNothing);
-    await refresh(299);
+    await refresh(239);
     expect(find.byKey(const ValueKey('town-area-next')), findsNothing);
-    await refresh(300);
+    await refresh(240);
     expect(find.text('3 / 4'), findsOneWidget);
     expect(find.byKey(const ValueKey('town-area-next')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('town-area-next')));
