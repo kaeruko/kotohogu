@@ -16,6 +16,7 @@ import story
 from urllib.parse import parse_qs, urlsplit
 from characters import (archive_code_blockers, load_catalog, validate_catalog,
                         save_catalog_and_dialogues)
+from furniture import runtime_furniture, furniture_sprite_path
 from areas import load_areas, validate_areas, AREAS as AREA_DATA
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -442,7 +443,7 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(404, {"error": str(exc)})
             except OSError as exc:
                 self._send(500, {"error": str(exc)})
-        elif path in {"/api/runtime/catalog", "/api/runtime/oyasumi", "/api/runtime/story", "/api/runtime/timed-events"}:
+        elif path in {"/api/runtime/catalog", "/api/runtime/oyasumi", "/api/runtime/story", "/api/runtime/timed-events", "/api/runtime/furniture"}:
             if url.query:
                 self._send(400, {"error": "Runtime content takes no query parameters"})
                 return
@@ -456,10 +457,27 @@ class Handler(BaseHTTPRequestHandler):
                     self._send(200, story.load_story(people))
                 elif path == "/api/runtime/timed-events":
                     self._send(200, timed_events.runtime_document())
+                elif path == "/api/runtime/furniture":
+                    self._send(200, runtime_furniture())
                 else:
                     self._send(200, runtime_catalog() if path.endswith("/catalog")
                                else events.load())
             except (OSError, ValueError, TypeError) as exc:
+                self._send(500, {"error": str(exc)})
+        elif path.startswith("/api/runtime/sprites/furniture/"):
+            try:
+                if url.query:
+                    raise ValueError("Furniture sprites take no query parameters")
+                name = path.removeprefix("/api/runtime/sprites/furniture/")
+                image = furniture_sprite_path(name)
+                raw = sprite_bytes(image)
+                self._headers(200, "image/webp", len(raw))
+                self.wfile.write(raw)
+            except ValueError as exc:
+                self._send(400, {"error": str(exc)})
+            except FileNotFoundError as exc:
+                self._send(404, {"error": str(exc)})
+            except OSError as exc:
                 self._send(500, {"error": str(exc)})
         elif path.startswith("/api/runtime/story-images/"):
             try:

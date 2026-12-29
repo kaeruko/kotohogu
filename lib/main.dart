@@ -17,6 +17,8 @@ import 'local_content_preview.dart';
 import 'google_drive_content_source.dart';
 import 'local_town_visitors.dart';
 import 'progress.dart';
+import 'remote_furniture.dart';
+import 'room_layout.dart';
 import 'town_transfer.dart';
 import 'home_skin.dart';
 import 'game_home.dart';
@@ -686,6 +688,12 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
             _activeHostedContent?.catalog.validateSavedResidentIds(
               imported.residents.remotelyOwnedIds,
             );
+            if (_activeHostedContent != null) {
+              RoomLayout.validateSavedFurniture(
+                imported.room,
+                imported.roomInventory.counts.keys,
+              );
+            }
             if (imported.story.signature == _storyCatalog.progressSignature) {
               imported.story.validateFor(_storyCatalog, imported.points);
             }
@@ -1085,6 +1093,10 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
         );
       }
       _activeHostedContent = hostedSnapshot.data;
+      if (_activeHostedContent != null) {
+        // Remote furniture merges into the room choices from here on.
+        RemoteFurnitureCatalog.install(_activeHostedContent!.furniture);
+      }
       return FutureBuilder<DialogueCatalog>(
     future: _dialoguesFuture,
     builder: (context, snapshot) {
@@ -1214,6 +1226,27 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
                     '所持している住民が配信カタログに見つからないため停止しました。\n'
                     '$error\n$stack',
                     key: const ValueKey('owned-resident-catalog-error'),
+                  ),
+                ),
+              ),
+            ),
+          );
+        }
+        try {
+          RoomLayout.validateSavedFurniture(
+            progress.room,
+            progress.roomInventory.counts.keys,
+          );
+        } catch (error, stack) {
+          return Scaffold(
+            body: SafeArea(
+              child: Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(24),
+                  child: SelectableText(
+                    '所持している家具が配信カタログに見つからないため停止しました。\n'
+                    '$error\n$stack',
+                    key: const ValueKey('owned-furniture-catalog-error'),
                   ),
                 ),
               ),

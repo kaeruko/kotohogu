@@ -23,6 +23,7 @@ from server import runtime_catalog, runtime_sprite_path, sprite_bytes  # noqa: E
 from events import load as load_oyasumi_event  # noqa: E402
 from timed_events import runtime_document as load_timed_events  # noqa: E402
 from characters import frames_for  # noqa: E402
+from furniture import runtime_furniture, furniture_sprite_path  # noqa: E402
 from story import (load_story, story_images,
                    story_image_bytes, story_image_mime)  # noqa: E402
 
@@ -70,6 +71,16 @@ def prepare(stage):
     _record(stage, STORY_PATH, encode_json(story), records)
     for name in story_images(story):
         _record(stage, STORY_IMAGES / name, story_image_bytes(name), records)
+    # Remote furniture: the catalog document plus one sprite per item,
+    # staged under the shared sprites tree so the sprite sync picks it up.
+    furniture = runtime_furniture()
+    _record(stage, Path("api/runtime/furniture"),
+            encode_json(furniture), records)
+    for item in furniture["furniture"]:
+        path = furniture_sprite_path(item["file"])
+        raw = sprite_bytes(path)
+        relative = Path("api/runtime/sprites/furniture") / item["file"]
+        _record(stage, relative, raw, records)
     for resident in catalog["characters"]:
         for frame in frames_for(resident):
             path = runtime_sprite_path(resident["artFolder"], frame)
@@ -184,6 +195,8 @@ def publish(args):
             "--sse", "AES256", "--only-show-errors", "--no-progress")
         upload(args, bucket, stage / "api" / "runtime" / "catalog",
                prefix + "api/runtime/catalog", "application/json", IMMUTABLE)
+        upload(args, bucket, stage / "api" / "runtime" / "furniture",
+               prefix + "api/runtime/furniture", "application/json", IMMUTABLE)
         upload(args, bucket, stage / "api" / "runtime" / "oyasumi",
                prefix + "api/runtime/oyasumi", "application/json", IMMUTABLE)
         upload(args, bucket, stage / "api" / "runtime" / "timed-events",

@@ -44,8 +44,13 @@ class PublishContentTests(unittest.TestCase):
         self.assertEqual(records, second_records)
         self.assertEqual(current, current2)
         all_images = publisher.story_images(story)
-        self.assertEqual(len(records), 23 + len(all_images))
+        self.assertEqual(len(records), 24 + len(all_images))
         self.assertIn('api/runtime/timed-events', [row['path'] for row in records])
+        self.assertIn('api/runtime/furniture', [row['path'] for row in records])
+        self.assertEqual(
+            json.loads((self.base / 'one' / 'api/runtime/furniture').read_text('utf-8')),
+            publisher.runtime_furniture(),
+        )
         self.assertEqual(json.loads((self.base / 'one' / 'api/runtime/timed-events').read_text('utf-8')),
                          publisher.load_timed_events())
         self.assertIn("api/runtime/oyasumi", [row["path"] for row in records])
@@ -73,6 +78,39 @@ class PublishContentTests(unittest.TestCase):
         self.assertEqual(current["basePath"], f"/releases/{first}/")
         self.assertEqual(current["manifestSha256"],
                          publisher.digest((self.base / "one" / "manifest.json").read_bytes()))
+
+    def test_furniture_document_and_sprites_are_staged(self):
+        furniture_doc = {
+            "version": 1,
+            "furniture": [{
+                "id": "paper_lantern", "label": "ちょうちん",
+                "slot": "light", "price": 40,
+                "file": "paper_lantern.webp", "tiled": False,
+            }],
+        }
+        actual_catalog = publisher.runtime_catalog()
+        people = {row["id"] for row in actual_catalog["characters"]}
+        story = publisher.load_story(people)
+        with (patch.object(publisher, "runtime_catalog", return_value=self.catalog),
+              patch.object(publisher, "load_story", return_value=story),
+              patch.object(publisher, "runtime_sprite_path",
+                           return_value=self.webp),
+              patch.object(publisher, "runtime_furniture",
+                           return_value=furniture_doc),
+              patch.object(publisher, "furniture_sprite_path",
+                           return_value=self.webp)):
+            first, records, current = publisher.prepare(self.base / "one")
+        paths = [row["path"] for row in records]
+        self.assertIn("api/runtime/furniture", paths)
+        self.assertIn("api/runtime/sprites/furniture/paper_lantern.webp", paths)
+        self.assertEqual(
+            json.loads((self.base / "one" / "api/runtime/furniture").read_text("utf-8")),
+            furniture_doc,
+        )
+        self.assertEqual(
+            (self.base / "one" / "api/runtime/sprites/furniture/paper_lantern.webp").read_bytes(),
+            self.webp.read_bytes(),
+        )
 
     def test_missing_webp_fails_before_publishing_pointer(self):
         with (patch.object(publisher, "runtime_catalog", return_value=self.catalog),
