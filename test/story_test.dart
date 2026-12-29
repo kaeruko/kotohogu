@@ -562,7 +562,7 @@ void main() {
       final notice = find.byKey(const ValueKey('celebration-update-community-center'));
       final back = find.byKey(const ValueKey('close-celebration'));
       expect(notice, findsOneWidget);
-      expect(find.text('あたらしいお話がかいほうされました！'), findsNothing);
+      expect(find.text('あたらしいお話が開放されました！'), findsNothing);
       expect(find.text(storyTitle), findsNothing);
       if (openStory) {
         await tester.ensureVisible(notice);
@@ -570,7 +570,7 @@ void main() {
         await tester.tap(notice);
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 300));
-        expect(find.text('あたらしいお話がかいほうされました！'), findsOneWidget);
+        expect(find.text('あたらしいお話が開放されました！'), findsOneWidget);
         expect(find.text(storyTitle), findsNothing);
         await tester.tap(find.text('あとで'));
         await tester.pump();
