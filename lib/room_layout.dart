@@ -335,6 +335,54 @@ class RoomLayout {
       : style = RoomStyle.forest,
         _changes = const {},
         floorCells = const {};
+
+  // The room a new player starts with: a small, warm Japanese room with
+  // almost no furniture. The forest pieces are explicitly empty, since the
+  // shared defaults would otherwise furnish the room with the wild set.
+  const RoomLayout.starting()
+      : style = RoomStyle.sunlit,
+        _changes = const {
+          RoomSlot.floor: [
+            (item: 'tatami_02', x: .5, y: .75, flipped: false),
+          ],
+          RoomSlot.wall: [
+            (item: 'panel_wall', x: .5, y: .24, flipped: false),
+          ],
+          RoomSlot.house: [
+            (item: null, x: .45, y: .39, flipped: false),
+          ],
+          RoomSlot.bed: [
+            (item: null, x: .31, y: .72, flipped: false),
+          ],
+          RoomSlot.light: [
+            (item: null, x: .84, y: .59, flipped: false),
+          ],
+          RoomSlot.seat: [
+            (item: null, x: .71, y: .79, flipped: false),
+          ],
+          RoomSlot.plants: [
+            (item: null, x: .13, y: .56, flipped: false),
+          ],
+          RoomSlot.ornament: [
+            (item: null, x: .46, y: .88, flipped: false),
+          ],
+          RoomSlot.branch: [
+            (item: null, x: .22, y: .115, flipped: false),
+          ],
+          RoomSlot.rocks: [
+            (item: null, x: .85, y: .92, flipped: false),
+          ],
+          RoomSlot.table: [
+            (item: 'tea_table', x: .405, y: .69, flipped: false),
+          ],
+          RoomSlot.pillow: [
+            (item: 'flower_pillow', x: .285, y: .87, flipped: false),
+          ],
+          RoomSlot.lamp: [
+            (item: 'cream_lamp', x: .1, y: .376, flipped: false),
+          ],
+        },
+        floorCells = const {};
   RoomLayout._(this.style, Map<RoomSlot, List<RoomPiece>> changes,
       [this.floorCells = const {}])
       : _changes = Map.unmodifiable(changes);

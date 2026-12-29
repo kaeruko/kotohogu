@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -117,14 +119,73 @@ void main() {
     },
   );
 
+  test('a new player starts in a small warm Japanese room', () {
+    const room = RoomLayout.starting();
+    expect(room.style, RoomStyle.sunlit);
+    expect(room[RoomSlot.floor].item, 'tatami_02');
+    expect(room[RoomSlot.wall].item, 'panel_wall');
+    expect(room[RoomSlot.table].item, 'tea_table');
+    expect(room[RoomSlot.pillow].item, 'flower_pillow');
+    expect(room[RoomSlot.lamp].item, 'cream_lamp');
+    for (final slot in [
+      RoomSlot.house,
+      RoomSlot.bed,
+      RoomSlot.light,
+      RoomSlot.seat,
+      RoomSlot.plants,
+      RoomSlot.ornament,
+      RoomSlot.branch,
+      RoomSlot.rocks,
+      RoomSlot.sofa,
+      RoomSlot.indoorBed,
+      RoomSlot.rug,
+      RoomSlot.storage,
+      RoomSlot.window,
+      RoomSlot.wallArt,
+      RoomSlot.greenery,
+      RoomSlot.plush,
+    ]) {
+      expect(room[slot].item, isNull, reason: slot.name);
+    }
+    expect(RoomLayout.fromJson(room.toJson()).toJson(), room.toJson());
+    expect(
+      Progress.empty(DateTime(2026, 12, 26)).room.toJson(),
+      room.toJson(),
+    );
+  });
+
+  testWidgets('the starting room shows tatami and almost no furniture', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MyRoom(
+          playerName: 'アキ',
+          initial: const RoomLayout.starting(),
+          onSave: (_) async => true,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('room-house')), findsNothing);
+    expect(find.byKey(const ValueKey('room-table')), findsOneWidget);
+    expect(find.byKey(const ValueKey('room-floor')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   test(
     'legacy progress opens a furnished room and later changes survive rollover',
     () {
       final today = DateTime(2026, 12, 26);
       final original = Progress.empty(today);
-      expect(original.encode(), isNot(contains('"room"')));
-      final room = Progress.decode(original.encode()).room;
-      expect(room[RoomSlot.house].item, 'tree_house');
+      // A save written before the room was stored carries no room data.
+      final legacy = jsonDecode(original.encode()) as Map<String, dynamic>
+        ..remove('room')
+        ..remove('roomInventory');
+      final room = Progress.decode(jsonEncode(legacy)).room;
+      expect(room.style, RoomStyle.sunlit);
+      expect(room[RoomSlot.floor].item, 'tatami_02');
+      expect(room[RoomSlot.house].item, isNull);
       final updated = room
           .choose(RoomSlot.house, 'rock_house')
           .choose(RoomSlot.light, null)

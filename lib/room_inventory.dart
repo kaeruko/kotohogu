@@ -14,9 +14,19 @@ class RoomInventory {
 
   final Map<String, int> counts;
 
-  /// Initial ownership matches the existing initial room.
-  factory RoomInventory.initial() =>
-      RoomInventory(placedCounts(const RoomLayout.initial()));
+  /// Initial ownership matches the starting room plus the original forest
+  /// set, so rooms furnished before the starting room changed still load.
+  factory RoomInventory.initial() {
+    final counts = placedCounts(const RoomLayout.initial());
+    for (final entry in placedCounts(const RoomLayout.starting()).entries) {
+      counts.update(
+        entry.key,
+        (owned) => owned > entry.value ? owned : entry.value,
+        ifAbsent: () => entry.value,
+      );
+    }
+    return RoomInventory(counts);
+  }
 
   int owned(String item) => counts[item] ?? 0;
 
