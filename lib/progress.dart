@@ -1190,7 +1190,7 @@ class ProgressController extends ChangeNotifier {
   /// Return only the club story to the beginning; preserve other game data.
   Future<bool> resetOyasumiForDebug() async {
     if (!developerToolsAvailable) {
-      throw StateError('Oyasumi debug progression is unavailable in release builds.');
+      throw StateError('Oyasumi debug reset is unavailable in release builds.');
     }
     if (busy || failure != null || progress == null ||
         progress!.oyasumi.completed == 0) {
