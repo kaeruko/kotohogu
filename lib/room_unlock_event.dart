@@ -93,12 +93,8 @@ class _RoomUnlockEventState extends State<RoomUnlockEvent> {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Image.asset('${_ui}paw_print.png',
-                      width: 28, height: 28, excludeFromSemantics: true),
-                  Text('画面タップで次へ',
-                      style: const TextStyle(color: _ink, fontSize: 12)),
                   SizedBox(
                     width: 116,
                     height: 52,
