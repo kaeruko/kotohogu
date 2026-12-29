@@ -71,8 +71,12 @@ class _RoomUnlockEventState extends State<RoomUnlockEvent> {
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 28, vertical: 38),
+                  // The nine-slice has 110.8 logical pixels of fixed vertical
+                  // borders (644 / 5 - (76 - 58)). Keep even one-line text
+                  // above that minimum so painting cannot collapse the frame.
+                  constraints: const BoxConstraints(minHeight: 130),
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.fromLTRB(32, 48, 32, 38),
                   decoration: const BoxDecoration(
                     image: DecorationImage(
                       image: AssetImage('${_ui}dialogue_frame.png'),
