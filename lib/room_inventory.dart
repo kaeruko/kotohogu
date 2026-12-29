@@ -20,6 +20,26 @@ class RoomInventory {
 
   int owned(String item) => counts[item] ?? 0;
 
+  static bool isSurface(String item) =>
+      RoomSlot.shared.any((slot) => slot.fixed && slot.choices.containsKey(item));
+
+  /// One catalog entry per item, even if several categories share it.
+  static Map<String, RoomSlot> get catalog => {
+    for (final slot in RoomSlot.shared.reversed)
+      for (final item in slot.choices.keys) item: slot,
+  };
+
+  static int buyPrice(String item) {
+    final slot = catalog[item];
+    if (slot == null) throw ArgumentError.value(item, 'item');
+    if (isSurface(item)) return 20;
+    if (slot == RoomSlot.house || slot == RoomSlot.bed) return 60;
+    if (slot == RoomSlot.seat || slot == RoomSlot.light) return 40;
+    return 30;
+  }
+
+  static int sellPrice(String item) => buyPrice(item) ~/ 2;
+
   /// Surface patterns are reusable once owned; furniture consumes one copy
   /// per placement, including items shared by multiple categories.
   static Map<String, int> placedCounts(RoomLayout layout) {
