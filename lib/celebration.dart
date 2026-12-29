@@ -89,8 +89,9 @@ class _CelebrationState extends State<Celebration>
         title: const Text('あたらしいお話が開放されました！'),
         actions: [
           TextButton(
+            key: const ValueKey('celebration-story-back'),
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('あとで'),
+            child: const Text('もどる'),
           ),
           FilledButton(
             key: const ValueKey('celebration-open-story'),
@@ -100,7 +101,22 @@ class _CelebrationState extends State<Celebration>
         ],
       ),
     );
-    if (open == true && mounted) openStory();
+    if (!mounted) return;
+    if (open == true) {
+      openStory();
+    } else if (open == false) {
+      _closeCelebration();
+    }
+  }
+
+  void _closeCelebration() {
+    // マイルームの紙芝居の開放演出は従来どおり。
+    final openRoomEvent = widget.onOpenRoomEvent;
+    if (openRoomEvent != null) {
+      openRoomEvent();
+    } else {
+      Navigator.of(context).pop();
+    }
   }
 
   bool get _communityStoryNotice =>
@@ -305,16 +321,7 @@ class _CelebrationState extends State<Celebration>
                           ),
                           minimumSize: const Size(0, 60),
                         ),
-                        onPressed: () {
-                          // ストーリーは明示的なお知らせ操作でのみ開く。
-                          // マイルームの紙芝居の開放演出は従来どおり。
-                          final openRoomEvent = widget.onOpenRoomEvent;
-                          if (openRoomEvent != null) {
-                            openRoomEvent();
-                          } else {
-                            Navigator.of(context).pop();
-                          }
-                        },
+                        onPressed: _closeCelebration,
                         child: const Text(
                           'もどる',
                           style: TextStyle(

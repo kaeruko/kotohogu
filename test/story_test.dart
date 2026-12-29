@@ -529,8 +529,8 @@ void main() {
     );
   }
 
-  for (final openStory in [false, true]) {
-    testWidgets('community notice at 240 points opens story only by choice: $openStory', (
+  for (final action in ['back', 'notice-back', 'story']) {
+    testWidgets('community notice at 240 points opens story only by choice: $action', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(390, 844);
@@ -564,7 +564,7 @@ void main() {
       expect(notice, findsOneWidget);
       expect(find.text('あたらしいお話が開放されました！'), findsNothing);
       expect(find.text(storyTitle), findsNothing);
-      if (openStory) {
+      if (action != 'back') {
         await tester.ensureVisible(notice);
         await tester.pump(const Duration(milliseconds: 100));
         await tester.tap(notice);
@@ -572,17 +572,19 @@ void main() {
         await tester.pump(const Duration(milliseconds: 300));
         expect(find.text('あたらしいお話が開放されました！'), findsOneWidget);
         expect(find.text(storyTitle), findsNothing);
-        await tester.tap(find.text('あとで'));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
-        expect(back, findsOneWidget);
-        expect(find.text(storyTitle), findsNothing);
-        await tester.tap(notice);
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
-        await tester.tap(find.byKey(const ValueKey('celebration-open-story')));
+        expect(find.text('あとで'), findsNothing);
+        final button = action == 'story'
+            ? 'celebration-open-story'
+            : 'celebration-story-back';
+        await tester.tap(find.byKey(ValueKey(button)));
         await tester.pumpAndSettle();
-        expect(find.text(storyTitle), findsOneWidget);
+        expect(back, findsNothing);
+        if (action == 'story') {
+          expect(find.text(storyTitle), findsOneWidget);
+        } else {
+          expect(find.text(storyTitle), findsNothing);
+          expect(mission, findsOneWidget);
+        }
       } else {
         await tester.ensureVisible(back);
         await tester.pump(const Duration(milliseconds: 100));
