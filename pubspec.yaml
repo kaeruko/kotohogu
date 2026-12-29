@@ -79,6 +79,8 @@ flutter:
     - assets/ui/story/button_back.png
     - assets/ui/story/button_next.png
     - assets/ui/story/pattern_pink.png
+    - assets/ui/story/cloud_gold.png
+    - assets/ui/story/cloud_line_large.png
     - assets/ui/story/panel_plain.png
     - assets/ui/story/dialogue_frame.png
     - assets/ui/story/nameplate.png
