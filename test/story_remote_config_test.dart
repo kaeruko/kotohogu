@@ -171,7 +171,7 @@ void main() {
     final oshisho = catalog.episodes[4];
     expect(oshisho.id, 'episode_04');
     expect(oshisho.dialogue.first.$1.label, 'おししょう');
-    expect(oshisho.resultDialogue.any((line) => line.$2.contains('白い熊')), isTrue);
+    expect(oshisho.resultDialogue.any((line) => line.$2.contains('伝説の熊')), isTrue);
     final bakery = catalog.episodes.skip(5).take(3).toList();
     expect(bakery.length, 3);
     expect(bakery.map((e) => e.area.id), ['shopping', 'shopping', 'shopping']);
