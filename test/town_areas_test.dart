@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:future_lift/gacha_hud.dart';
+import 'package:future_lift/oyasumi_club.dart';
 import 'package:future_lift/resident_collection.dart';
 import 'package:future_lift/town.dart';
 import 'package:future_lift/salon_room.dart';
@@ -571,13 +572,55 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('village reveals the house and sign after the opening story, day or night',
+      (tester) async {
+    addTearDown(tester.view.reset);
+    tester.view.physicalSize = const Size(430, 930);
+    tester.view.devicePixelRatio = 1;
+
+    for (final night in [false, true]) {
+      for (final hasRoom in [false, true]) {
+        await tester.pumpWidget(MaterialApp(
+          home: Scaffold(body: TownAreaNavigator(
+            area: TownArea.village,
+            onAreaChanged: (_) {},
+            lifetimePoints: hasRoom ? 300 : 240,
+            residents: const [],
+            roomSign: hasRoom ? 'ハルさんへ\\nあなたのおうち' : null,
+            onEnterRoom: () {},
+            oyasumi: OyasumiScene(
+              saved: const OyasumiProgress(),
+              owned: const [],
+              now: DateTime(2026, 12, 29, night ? 22 : 12),
+            ),
+          )),
+        ));
+        await tester.pump();
+        final background = tester.widget<Image>(
+            find.byKey(const ValueKey('town-background')));
+        expect((background.image as AssetImage).assetName,
+            'assets/kotohogu/village_background${night ? '_night' : ''}'
+            '${hasRoom ? '' : '_no_room'}.webp');
+        expect(find.byKey(const ValueKey('village-room-sign')),
+            hasRoom ? findsOneWidget : findsNothing);
+        expect(find.byKey(const ValueKey('village-room-entrance')),
+            hasRoom ? findsOneWidget : findsNothing);
+        expect(find.byKey(const ValueKey('village-community-center-entrance')),
+            findsOneWidget);
+        expect(tester.takeException(), isNull);
+      }
+    }
+    await tester.pumpWidget(const SizedBox());
+  });
+
   test('all adopted map and facility backgrounds match their source canvas', () {
     for (final name in [
       'town_background.png', 'town_plaza_background.png',
       'town_background_night.png', 'park_background.png',
       'park_background_night.png', 'street_background.png',
       'street_background_night.png', 'village_background.webp',
-      'village_background_night.webp', 'library_background.png',
+      'village_background_night.webp', 'village_background_no_room.webp',
+      'village_background_night_no_room.webp', 'library_background.png',
       'mt_background.png', 'hospital_background.png',
       'bakery_background.png', 'community_center_background.png',
       'community_center_2f_background.png', 'night_cafe_background.png',
@@ -586,8 +629,7 @@ void main() {
       expect(_imageDimensions(File('assets/kotohogu/$name').readAsBytesSync()),
           name == 'town_plaza_background.png'
               ? (937, 1679)
-              : (name == 'village_background.webp' ||
-                      name == 'village_background_night.webp')
+              : name.startsWith('village_background')
                   ? (756, 1344)
                   : (941, 1672),
           reason: name);
