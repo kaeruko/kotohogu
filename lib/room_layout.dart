@@ -715,6 +715,31 @@ class RoomLayout {
       'sunlit' => RoomStyle.sunlit,
       _ => throw FormatException('Unknown room background: ${data['style']}'),
     };
+    // The released starting-room constructor wrote a hidden lamp alias
+    // alongside the canonical light slot (before ac8c98c). Repair only
+    // that exact emitted alias; other version 2 aliases remain invalid.
+    if (version == 2 && data.containsKey('lamp')) {
+      final lamp = data['lamp'];
+      if (lamp is Map &&
+          lamp.length == 3 &&
+          lamp['item'] == 'cream_lamp' &&
+          lamp['x'] == .1 &&
+          lamp['y'] == .376) {
+        final light = data['light'];
+        final repaired = Map<Object?, Object?>.of(data)..remove('lamp');
+        // The untouched starting slot was empty. If the player changed
+        // the visible canonical slot, retain their choice instead.
+        if (light is Map &&
+            light.length == 3 &&
+            light.containsKey('item') &&
+            light['item'] == null &&
+            light['x'] == .84 &&
+            light['y'] == .59) {
+          repaired['light'] = lamp;
+        }
+        data = repaired;
+      }
+    }
     final legacy = version == null;
     var layout = legacy
         ? RoomLayout.preset(style)
