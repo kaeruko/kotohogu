@@ -366,7 +366,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('footer-consultation')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('consultation-page')), findsOneWidget);
-    expect(displayedAsset(), 'assets/kotohogu/village_background.png');
+    expect(displayedAsset(), 'assets/kotohogu/village_background.webp');
     expect(tester.widget<Image>(wallpaper).fit, BoxFit.cover);
     expect(tester.getRect(wallpaper).contains(
         tester.getCenter(find.byType(GachaHud))), isTrue);

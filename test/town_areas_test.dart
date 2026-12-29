@@ -71,7 +71,9 @@ void main() {
         continue;
       }
       final pixels = decoded[area]!;
-      expect(pixels, area == TownArea.plaza ? (937, 1679) : (941, 1672),
+      expect(pixels, area == TownArea.plaza
+          ? (937, 1679)
+          : area == TownArea.village ? (756, 1344) : (941, 1672),
           reason: '${area.id} source canvas');
       expect(pixels.$1, area.sourceWidth,
           reason: '${area.id} background width');
@@ -574,15 +576,20 @@ void main() {
       'town_background.png', 'town_plaza_background.png',
       'town_background_night.png', 'park_background.png',
       'park_background_night.png', 'street_background.png',
-      'street_background_night.png', 'village_background.png',
-      'village_background_night.png', 'library_background.png',
+      'street_background_night.png', 'village_background.webp',
+      'village_background_night.webp', 'library_background.png',
       'mt_background.png', 'hospital_background.png',
       'bakery_background.png', 'community_center_background.png',
       'community_center_2f_background.png', 'night_cafe_background.png',
       'salon_background.jpg',
     ]) {
       expect(_imageDimensions(File('assets/kotohogu/$name').readAsBytesSync()),
-          name == 'town_plaza_background.png' ? (937, 1679) : (941, 1672),
+          name == 'town_plaza_background.png'
+              ? (937, 1679)
+              : (name == 'village_background.webp' ||
+                      name == 'village_background_night.webp')
+                  ? (756, 1344)
+                  : (941, 1672),
           reason: name);
     }
   });
