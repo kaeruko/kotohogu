@@ -364,8 +364,14 @@ class _TownSceneState extends State<TownScene> {
       children: [
         Positioned.fill(
           child: Image.asset(
-            widget.oyasumi?.background(widget.area) ?? widget.area.backgroundAsset ??
-                (throw StateError('Missing background for ${widget.area.id}')),
+            widget.area == TownArea.village
+                ? villageBackground(
+                    // A room sign is supplied once the opening story is seen.
+                    hasRoom: widget.roomSign != null,
+                    night: widget.oyasumi?.night ?? false,
+                  )
+                : widget.oyasumi?.background(widget.area) ?? widget.area.backgroundAsset ??
+                    (throw StateError('Missing background for ${widget.area.id}')),
             key: const ValueKey('town-background'),
             fit: BoxFit.cover,
             excludeFromSemantics: true,

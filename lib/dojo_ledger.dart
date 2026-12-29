@@ -61,6 +61,17 @@ class DojoLedger {
     });
   }
 
+  /// Spend kotohodollar with a positive amount, credit it with a negative
+  /// one. Furniture trades use this; the dojo only ever credits rewards.
+  DojoLedger trade(int amount) {
+    if (amount == 0) throw ArgumentError.value(amount, 'amount');
+    final next = balance - amount;
+    if (next < 0) {
+      throw StateError('Kotohodollar balance would go below zero: $next');
+    }
+    return DojoLedger._(next, _records);
+  }
+
   String encode() => jsonEncode({
     'version': 1,
     'balance': balance,
@@ -139,6 +150,25 @@ class DojoLedgerStore {
     _writing = true;
     try {
       final next = (await load())._complete(mode, level, seconds);
+      await write(storageKey, next.encode());
+      return next;
+    } catch (error, stack) {
+      _failure = AsyncError(error, stack);
+      rethrow;
+    } finally {
+      _writing = false;
+    }
+  }
+
+  /// One durable wallet-only write, with the same failure handling as
+  /// [recordClear]: a failed write is remembered and stops later loads
+  /// and writes.
+  Future<DojoLedger> trade(int amount) async {
+    if (amount == 0) throw ArgumentError.value(amount, 'amount');
+    if (_writing) throw StateError('Dojo wallet write already in progress');
+    _writing = true;
+    try {
+      final next = (await load()).trade(amount);
       await write(storageKey, next.encode());
       return next;
     } catch (error, stack) {

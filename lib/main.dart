@@ -1391,7 +1391,8 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
                           ),
                         ],
                       ),
-                      backgroundAsset: 'assets/kotohogu/village_background.webp',
+                      backgroundAsset: villageBackground(
+                        hasRoom: progress.roomUnlockEventSeen, night: false),
                     )
                   : _page == 6
                   ? _pageWithSharedHeader(

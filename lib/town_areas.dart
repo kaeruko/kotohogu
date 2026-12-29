@@ -52,6 +52,15 @@ enum TownArea {
   );
 }
 
+/// The house appears after the opening story, before the player discovers it.
+String villageBackground({required bool hasRoom, required bool night}) =>
+    switch ((hasRoom, night)) {
+      (false, false) => 'assets/kotohogu/village_background_no_room.webp',
+      (false, true) => 'assets/kotohogu/village_background_night_no_room.webp',
+      (true, false) => 'assets/kotohogu/village_background.webp',
+      (true, true) => 'assets/kotohogu/village_background_night.webp',
+    };
+
 /// Areas counted in the town-page indicator, based solely on actual
 /// lifetime-point unlocks. Debug navigation must not increase the total.
 List<TownArea> unlockedTownAreas(int lifetimePoints,

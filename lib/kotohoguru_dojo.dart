@@ -41,7 +41,9 @@ class _KotohoguruDojoState extends State<KotohoguruDojo> {
     if (_playing || _saveError != null) return;
     final mode = _mode;
     final puzzle = DojoPuzzle.generate(level, _random);
-    setState(() => _playing = true);
+    setState(() {
+      _playing = true;
+    });
     try {
       final seconds = await Navigator.of(context).push<int>(
         MaterialPageRoute<int>(
@@ -53,7 +55,9 @@ class _KotohoguruDojoState extends State<KotohoguruDojo> {
       if (seconds != null) {
         final next = await _store.recordClear(mode, level, seconds);
         if (!mounted) return;
-        setState(() => _records = Future.value(next));
+        setState(() {
+          _records = Future.value(next);
+        });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('+ ${kotohodollarReward(level)} ことほドル！')),
         );
@@ -65,7 +69,11 @@ class _KotohoguruDojoState extends State<KotohoguruDojo> {
         _saveStack = stack;
       });
     } finally {
-      if (mounted) setState(() => _playing = false);
+      if (mounted) {
+        setState(() {
+          _playing = false;
+        });
+      }
     }
   }
 
