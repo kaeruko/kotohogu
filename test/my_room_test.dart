@@ -586,6 +586,123 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  test('floor stamps override single cells and survive save', () {
+    const base = RoomLayout.initial();
+    expect(base[RoomSlot.floor].item, 'moss');
+    final stamped = base
+        .stampFloor(0, 0, 'wood_floor_01')
+        .stampFloor(2, 3, 'tatami_01');
+    expect(stamped.floorCells, {0: 'wood_floor_01', 11: 'tatami_01'});
+    expect(stamped[RoomSlot.floor].item, 'moss');
+    expect(stamped.isInitial, isFalse);
+    final restored = RoomLayout.fromJson(stamped.toJson());
+    expect(restored.floorCells, stamped.floorCells);
+    expect(restored.toJson(), stamped.toJson());
+    // Stamping the base pattern or lifting a cell stores nothing.
+    final tiledBase = base.choose(RoomSlot.floor, 'wood_floor_01');
+    expect(tiledBase.stampFloor(1, 1, 'wood_floor_01'), same(tiledBase));
+    expect(stamped.stampFloor(0, 0, null).floorCells, {11: 'tatami_01'});
+    expect(stamped.clearFloorCells().floorCells, isEmpty);
+    expect(stamped.clearFloorCells().toJson(), base.toJson());
+    // Stamps survive a background switch and vanish with a reset or clear.
+    expect(
+      stamped.switchStyle(RoomStyle.sunlit).floorCells,
+      stamped.floorCells,
+    );
+    expect(stamped.resetCurrent().floorCells, isEmpty);
+    expect(stamped.clearAll().floorCells, isEmpty);
+    // Only tiled floors can be stamped, and only inside the grid.
+    expect(() => base.stampFloor(0, 0, 'pine_floor'), throwsArgumentError);
+    expect(() => base.stampFloor(0, 0, 'moss'), throwsArgumentError);
+    expect(() => base.stampFloor(8, 0, 'wood_floor_01'), throwsArgumentError);
+    expect(() => base.stampFloor(0, 4, 'wood_floor_01'), throwsArgumentError);
+    // Saves written before stamping load with no stamped cells.
+    expect(
+      RoomLayout.fromJson({
+        'version': 2,
+        'floor': {'item': 'moss', 'x': .5, 'y': .75},
+      }).floorCells,
+      isEmpty,
+    );
+    // Broken cell data is rejected instead of half-loaded.
+    for (final cells in [
+      {'99': 'wood_floor_01'},
+      {'0': 'pine_floor'},
+      {'x': 'wood_floor_01'},
+      'nope',
+    ]) {
+      expect(
+        () => RoomLayout.fromJson({
+          'version': 2,
+          'floor': {'item': 'moss', 'x': .5, 'y': .75, 'cells': cells},
+        }),
+        throwsFormatException,
+      );
+    }
+  });
+
+  testWidgets('tapping the floor stamps one tile at a time', (tester) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    RoomLayout? saved;
+    final initial = RoomLayout.preset(RoomStyle.forest)
+        .clearAll()
+        .choose(RoomSlot.floor, 'wood_floor_01');
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MyRoom(
+          playerName: 'アキ',
+          initial: initial,
+          onSave: (value) async {
+            saved = value;
+            return true;
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    Finder key(String name) => find.byKey(ValueKey(name));
+    Future<void> tap(Finder target) async {
+      await tester.ensureVisible(target);
+      await tester.pumpAndSettle();
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+
+    await tap(key('edit-room'));
+    await tap(key('category-floor'));
+    // Picking a tile only arms the stamp; the base stays put.
+    await tap(key('choose-grass_flower_01'));
+    expect(saved, isNull);
+    final floorRect = tester.getRect(key('room-floor'));
+    final tileSize = floorRect.width / RoomLayout.floorColumns;
+    final center = floorRect.center;
+    final row = ((center.dy - floorRect.top) / tileSize).floor();
+    final col = ((center.dx - floorRect.left) / tileSize).floor();
+    final cellKey = 'room-floor-cell-${row * RoomLayout.floorColumns + col}';
+    await tester.tapAt(center);
+    await tester.pumpAndSettle();
+    expect(key(cellKey), findsOneWidget);
+    await tap(key('set-floor-base'));
+    await tap(key('save-room'));
+    expect(saved![RoomSlot.floor].item, 'grass_flower_01');
+    expect(saved!.floorCells.length, 1);
+    expect(saved!.floorCells.values.single, 'grass_flower_01');
+
+    // Lifting the same cell with はずす clears it again.
+    await tap(key('edit-room'));
+    await tap(key('category-floor'));
+    await tap(key('choose-none'));
+    await tester.tapAt(center);
+    await tester.pumpAndSettle();
+    expect(key(cellKey), findsNothing);
+    await tap(key('save-room'));
+    expect(saved![RoomSlot.floor].item, 'grass_flower_01');
+    expect(saved!.floorCells, isEmpty);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('compact room can restore a removed item, reset and cancel', (
     tester,
   ) async {

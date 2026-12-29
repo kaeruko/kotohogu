@@ -30,6 +30,8 @@ class _MyRoomState extends State<MyRoom> {
   RoomSlot? selected;
   int selectedIndex = 0;
   bool saving = false;
+  // The tile pasted onto floor cells. Null means tapping a cell lifts it.
+  String? floorStamp;
   final _camera = TransformationController();
 
   void _resetCamera() => _camera.value = Matrix4.identity();
@@ -83,9 +85,40 @@ class _MyRoomState extends State<MyRoom> {
   }
 
   void _choose(RoomSlot slot, String? item) {
+    if (slot.category == RoomSlot.floor) {
+      if (item != null && !RoomSlot.isTiledFloor(item)) {
+        // Whole-floor pictures still replace the base pattern as before.
+        setState(() {
+          draft = draft.choose(slot, item, index: selectedIndex);
+        });
+        return;
+      }
+      // Tiled patterns become the stamp; tap the floor to paste them.
+      setState(() => floorStamp = item);
+      return;
+    }
     setState(() {
       draft = draft.choose(slot, item, index: selectedIndex);
       if (selectedIndex >= draft.pieces(slot).length) selectedIndex--;
+    });
+  }
+
+  void _setFloorBase() {
+    setState(() {
+      draft = draft.choose(RoomSlot.floor, floorStamp);
+    });
+  }
+
+  void _clearFloorCells() {
+    setState(() {
+      draft = draft.clearFloorCells();
+    });
+  }
+
+  void _stampFloor(int row, int col) {
+    if (saving) return;
+    setState(() {
+      draft = draft.stampFloor(row, col, floorStamp);
     });
   }
 
@@ -202,6 +235,7 @@ class _MyRoomState extends State<MyRoom> {
                       selected: selected,
                       selectedIndex: selectedIndex,
                       onSelect: _select,
+                      onStampFloor: _stampFloor,
                       onMove: (slot, index, delta) {
                         if (!saving) {
                           final piece = draft.pieces(slot)[index];
@@ -404,7 +438,11 @@ class _MyRoomState extends State<MyRoom> {
                           child: _Choice(
                             item: item,
                             label: items[item] ?? 'はずす',
-                            active: current == item,
+                            active: slot.category == RoomSlot.floor
+                                ? (item == null || RoomSlot.isTiledFloor(item)
+                                    ? item == floorStamp
+                                    : item == current)
+                                : current == item,
                             onTap: () => _choose(slot, item),
                           ),
                         ),
@@ -452,10 +490,36 @@ class _MyRoomState extends State<MyRoom> {
                 else
                   Expanded(
                     child: Text(
-                      slot.fixed ? '${slot.label}の柄を選んでね' : 'ドラッグで移動',
+                      slot.category == RoomSlot.floor
+                          ? 'タイル柄はスタンプになるよ。画面の床をタップして貼ってね'
+                          : slot.fixed
+                              ? '${slot.label}の柄を選んでね'
+                              : 'ドラッグで移動',
                       style: const TextStyle(fontSize: 12, color: wood),
                     ),
                   ),
+                if (slot.category == RoomSlot.floor) ...[
+                  OutlinedButton(
+                    key: const ValueKey('set-floor-base'),
+                    onPressed: saving ? null : _setFloorBase,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: wood,
+                      side: const BorderSide(color: gold, width: 2),
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                    ),
+                    child: Text(floorStamp == null ? '土台をはずす' : '土台にする'),
+                  ),
+                  if (draft.floorCells.isNotEmpty)
+                    TextButton(
+                      key: const ValueKey('clear-floor-cells'),
+                      onPressed: saving ? null : _clearFloorCells,
+                      style: TextButton.styleFrom(
+                        foregroundColor: wood,
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      child: const Text('貼った分を消す'),
+                    ),
+                ],
                 if (!slot.fixed && current != null)
                   OutlinedButton.icon(
                     key: const ValueKey('flip-room-item'),
@@ -635,7 +699,8 @@ class _Surface extends StatelessWidget {
   final RoomSlot slot;
   final String item;
   final bool active;
-  final VoidCallback onTap;
+  // Null when the parent handles taps, as the floor does for stamping.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) => GestureDetector(
@@ -677,6 +742,38 @@ class _Surface extends StatelessWidget {
 
 typedef _Placement = ({RoomSlot slot, int index, RoomPiece piece});
 
+// Stamped tiles sit on top of the base floor, one per grid cell.
+class _FloorCellOverlay extends StatelessWidget {
+  const _FloorCellOverlay({required this.cells, required this.tileSize});
+
+  final Map<int, String> cells;
+  final double tileSize;
+
+  @override
+  Widget build(BuildContext context) {
+    if (cells.isEmpty || tileSize <= 0) return const SizedBox.shrink();
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        for (final cell in cells.entries)
+          Positioned(
+            key: ValueKey('room-floor-cell-${cell.key}'),
+            left: (cell.key % RoomLayout.floorColumns) * tileSize,
+            top: (cell.key ~/ RoomLayout.floorColumns) * tileSize,
+            width: tileSize,
+            height: tileSize,
+            child: Image.asset(
+              _asset(cell.value),
+              fit: BoxFit.fill,
+              gaplessPlayback: true,
+              excludeFromSemantics: true,
+            ),
+          ),
+      ],
+    );
+  }
+}
+
 class _RoomScene extends StatelessWidget {
   const _RoomScene({
     required this.layout,
@@ -684,12 +781,14 @@ class _RoomScene extends StatelessWidget {
     required this.selectedIndex,
     required this.onSelect,
     required this.onMove,
+    required this.onStampFloor,
   });
   final RoomLayout layout;
   final RoomSlot? selected;
   final int selectedIndex;
   final void Function(RoomSlot, int) onSelect;
   final void Function(RoomSlot, int, Offset) onMove;
+  final void Function(int row, int col) onStampFloor;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -747,36 +846,84 @@ class _RoomScene extends StatelessWidget {
               top: height * (naturalFloor && wall == null
                   ? .26
                   : RoomLayout.wallFraction),
-              child: naturalFloor && wall == null
-                  ? ShaderMask(
-                      blendMode: BlendMode.dstIn,
-                      shaderCallback: (rect) => const LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [Colors.transparent, Colors.white, Colors.white],
-                        stops: [0, .16, 1],
-                      ).createShader(rect),
-                      child: GestureDetector(
-                        onTap: () => onSelect(RoomSlot.floor, 0),
-                        child: RoomSlot.isTiledFloor(floor)
-                            ? _TiledFloor(
-                                key: const ValueKey('room-floor'),
-                                item: floor,
-                                semanticLabel: RoomSlot.floor.choices[floor],
-                              )
-                            : Semantics(
-                                key: const ValueKey('room-floor'),
-                                label: RoomSlot.floor.choices[floor],
-                                child: _LegacyForestFloor(item: floor),
-                              ),
-                      ),
-                    )
-                  : _Surface(
-                      slot: RoomSlot.floor,
-                      item: floor,
-                      active: selected == RoomSlot.floor,
-                      onTap: () => onSelect(RoomSlot.floor, 0),
+              child: LayoutBuilder(
+                builder: (context, floorLimits) {
+                  final tileSize =
+                      floorLimits.maxWidth / RoomLayout.floorColumns;
+                  final rows = tileSize <= 0
+                      ? 1
+                      : (floorLimits.maxHeight / tileSize).ceil();
+                  final overlay = _FloorCellOverlay(
+                    cells: layout.floorCells,
+                    tileSize: tileSize,
+                  );
+                  final base = naturalFloor && wall == null
+                      ? (RoomSlot.isTiledFloor(floor)
+                          ? _TiledFloor(
+                              key: const ValueKey('room-floor'),
+                              item: floor,
+                              semanticLabel: RoomSlot.floor.choices[floor],
+                            )
+                          : Semantics(
+                              key: const ValueKey('room-floor'),
+                              label: RoomSlot.floor.choices[floor],
+                              child: _LegacyForestFloor(item: floor),
+                            ))
+                      : _Surface(
+                          slot: RoomSlot.floor,
+                          item: floor,
+                          active: selected == RoomSlot.floor,
+                          onTap: null,
+                        );
+                  return GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTapUp: tileSize <= 0
+                        ? null
+                        : (details) {
+                            final position = details.localPosition;
+                            final col = (position.dx / tileSize)
+                                .floor()
+                                .clamp(0, RoomLayout.floorColumns - 1);
+                            final row = (position.dy / tileSize)
+                                .floor()
+                                .clamp(0, rows - 1);
+                            if (selected == RoomSlot.floor) {
+                              onStampFloor(row, col);
+                            } else {
+                              onSelect(RoomSlot.floor, 0);
+                            }
+                          },
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        if (naturalFloor && wall == null)
+                          ShaderMask(
+                            blendMode: BlendMode.dstIn,
+                            shaderCallback: (rect) => const LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                                Colors.transparent,
+                                Colors.white,
+                                Colors.white,
+                              ],
+                              stops: [0, .16, 1],
+                            ).createShader(rect),
+                            child: Stack(
+                              fit: StackFit.expand,
+                              children: [base, overlay],
+                            ),
+                          )
+                        else
+                          Stack(
+                            fit: StackFit.expand,
+                            children: [base, overlay],
+                          ),
+                      ],
                     ),
+                  );
+                },
+              ),
             ),
           for (final (:slot, :index, :piece) in placements)
             Positioned(
