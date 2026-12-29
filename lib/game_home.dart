@@ -77,7 +77,12 @@ class _GameHomeState extends State<GameHome> {
         widget.progress.residents.owned,
         debugOverride: widget.debugTownResidents,
       );
-      final availableWidth = constraints.maxWidth * .80;
+      // The row sits inside a horizontal scroll view whose viewport is
+      // narrower than the screen: the Column is inset 22px on each side
+      // and the Padding takes another 10% on each side, so the visible
+      // width is maxWidth * .80 - 44. Shrinking to maxWidth * .80 alone
+      // would still leave the last resident clipped by the scroll view.
+      final availableWidth = constraints.maxWidth * .80 - 44;
       final defaultSlotWidth =
           (constraints.maxWidth * .15).clamp(44.0, 80.0).toDouble() + 6;
       final slotWidth = residents.isEmpty
@@ -87,6 +92,12 @@ class _GameHomeState extends State<GameHome> {
               math.max(38.0, availableWidth / residents.length),
             );
       final imageSize = slotWidth - 6;
+      // When shrinking, the Row must not be spread back out to the old
+      // minWidth, or the last resident would be pushed off-screen again.
+      // With the default size, keep the old minWidth (2-resident look).
+      final rowMinWidth = slotWidth < defaultSlotWidth
+          ? residents.length * slotWidth
+          : constraints.maxWidth * .80;
       // The app's centered wrapper supplies loose constraints. Explicitly
       // fill the viewport rather than letting the Stack choose zero width.
       return SizedBox.expand(
@@ -193,7 +204,7 @@ class _GameHomeState extends State<GameHome> {
                           scrollDirection: Axis.horizontal,
                           child: ConstrainedBox(
                             constraints: BoxConstraints(
-                              minWidth: constraints.maxWidth * .80,
+                              minWidth: rowMinWidth,
                             ),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
