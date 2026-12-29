@@ -75,6 +75,13 @@ flutter:
     - assets/story/story_003_shopping_clue.webp
     - assets/events/room_unlock/01.webp
     - assets/events/room_unlock/02.webp
+    - assets/ui/story/title_frame.png
+    - assets/ui/story/button_back.png
+    - assets/ui/story/button_next.png
+    - assets/ui/story/pattern_pink.png
+    - assets/ui/story/panel_plain.png
+    - assets/ui/story/sakura_small.png
+    - assets/ui/story/paw_print.png
     - assets/story/kotohogu_story_ui/
     - assets/kotohoggle/dojo_level_advanced.webp
     - assets/kotohoggle/dojo_level_beginner.webp
