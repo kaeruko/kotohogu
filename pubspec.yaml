@@ -73,6 +73,8 @@ flutter:
     - assets/story/story_001_plaza_mystery.webp
     - assets/story/story_002_park_tree.webp
     - assets/story/story_003_shopping_clue.webp
+    - assets/events/room_unlock/01.webp
+    - assets/events/room_unlock/02.webp
     - assets/story/kotohogu_story_ui/
     - assets/kotohoggle/dojo_level_advanced.webp
     - assets/kotohoggle/dojo_level_beginner.webp
