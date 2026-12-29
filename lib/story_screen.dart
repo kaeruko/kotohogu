@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'kotohoguru_dojo.dart';
 import 'progress.dart';
-import 'resident_collection.dart' show communityCenterUnlockPoints, isCommunityCenterUnlocked;
 import 'story_data.dart';
 import 'story_remote_config.dart' show storyImagePath;
 import 'sudoku_duel_view.dart';
@@ -112,7 +110,6 @@ class StoryScreen extends StatelessWidget {
               icon: const Icon(Icons.place_outlined),
               label: Text('${lastDestination.label}へ行く'),
             ),
-          _StoryDojoGuide(points: progress.points, onSelfCare: onSelfCare),
           const Padding(
             padding: EdgeInsets.only(top: 4),
             child: Text(
@@ -400,7 +397,7 @@ class _EpisodeScreenState extends State<_EpisodeScreen> {
           ),
           Text(
             '空いているマスを選び、数字を入れます。たて・よこ・太い線の四角で、'
-            '1から${episode.size}までの数字をひとつずつ使います。',
+            '1から${episode.size}までの数字をひ���つずつ使います。',
           ),
           _PuzzleBoard(
             episode: episode,
@@ -770,63 +767,6 @@ class _StoryNextEpisodeCard extends StatelessWidget {
       ],
     ),
   );
-}
-
-/// Shortcut to the same dojo, retaining the community center's unlock rule.
-class _StoryDojoGuide extends StatelessWidget {
-  const _StoryDojoGuide({required this.points, required this.onSelfCare});
-
-  final int points;
-  final VoidCallback onSelfCare;
-
-  @override
-  Widget build(BuildContext context) {
-    final unlocked = isCommunityCenterUnlocked(points);
-    return Card(
-      color: _paper,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const Text('数独だけを楽しみたい方へ',
-              style: TextStyle(color: _ink, fontSize: 18,
-                fontWeight: FontWeight.w900)),
-            const SizedBox(height: 6),
-            const Text('公民館の道場では9×9の数独や対戦も遊べます。',
-              style: TextStyle(color: _ink, fontSize: 16, height: 1.4)),
-            const SizedBox(height: 8),
-            if (unlocked)
-              OutlinedButton.icon(
-                key: const ValueKey('story-open-dojo'),
-                onPressed: () => Navigator.of(context).push<void>(
-                  MaterialPageRoute<void>(
-                    settings: const RouteSettings(name: '/shopping/community-center/dojo'),
-                    builder: (_) => const KotohoguruDojo(),
-                  ),
-                ),
-                icon: const Icon(Icons.grid_on),
-                label: const Text('数独道場へ行く'),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(0, 52),
-                ),
-              )
-            else ...[
-              Text(
-                'あと${(communityCenterUnlockPoints - points + 9) ~/ 10}回の健康記録で公民館が開きます。',
-                key: const ValueKey('story-dojo-locked'),
-                style: const TextStyle(color: _ink, fontSize: 16, height: 1.4),
-              ),
-              TextButton(
-                onPressed: onSelfCare,
-                child: const Text('今日の記録へ'),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
 }
 
 class _StoryClueRow extends StatelessWidget {
