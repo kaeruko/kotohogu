@@ -136,10 +136,12 @@ class _RoomUnlockEventState extends State<RoomUnlockEvent> {
                 child: Container(
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(
-                      horizontal: 24, vertical: 20),
+                      horizontal: 28, vertical: 38),
                   decoration: const BoxDecoration(
                     image: DecorationImage(
-                      image: AssetImage('${_ui}panel_plain.png'),
+                      image: AssetImage('${_ui}dialogue_frame.png'),
+                      scale: 5,
+                      centerSlice: Rect.fromLTRB(72, 58, 230, 76),
                       fit: BoxFit.fill,
                     ),
                   ),
