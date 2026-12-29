@@ -80,6 +80,8 @@ flutter:
     - assets/ui/story/button_next.png
     - assets/ui/story/pattern_pink.png
     - assets/ui/story/panel_plain.png
+    - assets/ui/story/dialogue_frame.png
+    - assets/ui/story/nameplate.png
     - assets/ui/story/sakura_small.png
     - assets/ui/story/paw_print.png
     - assets/story/kotohogu_story_ui/
