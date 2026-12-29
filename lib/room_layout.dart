@@ -325,17 +325,30 @@ class RoomLayout {
   static const double sceneAspectRatio = 2 / 3;
   static const double furnitureScale = .8;
   static const double wallFraction = .30;
+  // The floor is a grid of square tiles, four across. Stamped tiles override
+  // single cells; the rendered rows follow the floor height (five in the
+  // 2:3 scene), with room to spare in saved data.
+  static const int floorColumns = 4;
+  static const int floorMaxRows = 8;
 
-  const RoomLayout.initial() : style = RoomStyle.forest, _changes = const {};
-  RoomLayout._(this.style, Map<RoomSlot, List<RoomPiece>> changes)
-    : _changes = Map.unmodifiable(changes);
+  const RoomLayout.initial()
+      : style = RoomStyle.forest,
+        _changes = const {},
+        floorCells = const {};
+  RoomLayout._(this.style, Map<RoomSlot, List<RoomPiece>> changes,
+      [this.floorCells = const {}])
+      : _changes = Map.unmodifiable(changes);
 
   final RoomStyle style;
   final Map<RoomSlot, List<RoomPiece>> _changes;
-  bool get isInitial => style == RoomStyle.forest && _changes.isEmpty;
+  // Cell index (row * floorColumns + col) to stamped tile. Empty means the
+  // whole floor shows its base pattern.
+  final Map<int, String> floorCells;
+  bool get isInitial =>
+      style == RoomStyle.forest && _changes.isEmpty && floorCells.isEmpty;
 
   RoomLayout switchStyle(RoomStyle next) =>
-      style == next ? this : RoomLayout._(next, _changes);
+      style == next ? this : RoomLayout._(next, _changes, floorCells);
 
   // Changing the background never changes the furnishings. A preset is an
   // explicit reset of the entire shared scene.
@@ -353,7 +366,7 @@ class RoomLayout {
         flipped: false,
       )]);
     }
-    return layout;
+    return layout._withFloorCells(const {});
   }
 
   factory RoomLayout.preset(RoomStyle style) {
@@ -507,6 +520,39 @@ class RoomLayout {
     return _replace(slot, updated);
   }
 
+  // Paste one tile onto a single floor cell, or lift it with a null item.
+  // Stamping the base pattern stores nothing: the cell already shows it.
+  RoomLayout stampFloor(int row, int col, String? item) {
+    if (row < 0 || row >= floorMaxRows || col < 0 || col >= floorColumns) {
+      throw ArgumentError.value(
+        '($row, $col)',
+        'cell',
+        'Outside the floor grid',
+      );
+    }
+    if (item != null && !RoomSlot.isTiledFloor(item)) {
+      throw ArgumentError.value(
+        item,
+        'item',
+        'Only tiled floors can be stamped',
+      );
+    }
+    final index = row * floorColumns + col;
+    if (item == null || item == this[RoomSlot.floor].item) {
+      if (!floorCells.containsKey(index)) return this;
+      final cells = Map<int, String>.of(floorCells)..remove(index);
+      return _withFloorCells(cells);
+    }
+    if (floorCells[index] == item) return this;
+    return _withFloorCells({...floorCells, index: item});
+  }
+
+  RoomLayout clearFloorCells() =>
+      floorCells.isEmpty ? this : _withFloorCells(const {});
+
+  RoomLayout _withFloorCells(Map<int, String> cells) =>
+      RoomLayout._(style, _changes, Map<int, String>.unmodifiable(cells));
+
   RoomLayout _replace(RoomSlot slot, List<RoomPiece> pieces) {
     slot = slot.category;
     final changes = {..._changes, slot: List<RoomPiece>.unmodifiable(pieces)};
@@ -514,7 +560,7 @@ class RoomLayout {
         pieces.first == const RoomLayout.initial()[slot]) {
       changes.remove(slot);
     }
-    return RoomLayout._(style, changes);
+    return RoomLayout._(style, changes, floorCells);
   }
 
   static Map<String, Object?> _encode(RoomPiece piece) => {
@@ -524,16 +570,32 @@ class RoomLayout {
     if (piece.flipped) 'flipped': true,
   };
 
-  Map<String, Object> toJson() => {
-    'version': 2,
-    if (style != RoomStyle.forest) 'style': style.name,
-    for (final entry in _changes.entries)
-      entry.key.name: {
+  Map<String, Object> toJson() {
+    final entries = <String, Object>{};
+    for (final entry in _changes.entries) {
+      entries[entry.key.name] = {
         ..._encode(entry.value.first),
         if (entry.value.length > 1)
           'extra': entry.value.skip(1).map(_encode).toList(),
-      },
-  };
+      };
+    }
+    if (floorCells.isNotEmpty) {
+      final base = entries['floor'] as Map<String, Object?>? ??
+          _encode(pieces(RoomSlot.floor).first);
+      entries['floor'] = {
+        ...base,
+        'cells': {
+          for (final cell in floorCells.entries)
+            cell.key.toString(): cell.value,
+        },
+      };
+    }
+    return {
+      'version': 2,
+      if (style != RoomStyle.forest) 'style': style.name,
+      ...entries,
+    };
+  }
 
   factory RoomLayout.fromJson(Object? data) {
     if (data is! Map) throw const FormatException('Invalid room layout');
@@ -626,6 +688,27 @@ class RoomLayout {
           ]);
         }
       }
+    }
+    final floorData = data['floor'];
+    if (floorData is Map && floorData.containsKey('cells')) {
+      final rawCells = floorData['cells'];
+      if (rawCells is! Map) {
+        throw const FormatException('Invalid floor cells');
+      }
+      final cells = <int, String>{};
+      for (final cell in rawCells.entries) {
+        final index = int.tryParse(cell.key.toString());
+        final item = cell.value;
+        if (index == null ||
+            index < 0 ||
+            index >= floorColumns * floorMaxRows ||
+            item is! String ||
+            !RoomSlot.isTiledFloor(item)) {
+          throw FormatException('Invalid floor cell: ${cell.key}');
+        }
+        cells[index] = item;
+      }
+      layout = layout._withFloorCells(cells);
     }
     return layout;
   }
