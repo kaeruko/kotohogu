@@ -559,14 +559,14 @@ class _MyRoomState extends State<MyRoom> {
                   )
                 else
                   Expanded(
-                    child: Text(
-                      slot.category == RoomSlot.floor
-                          ? 'タイル柄はスタンプになるよ。画面の床をタップして貼ってね'
-                          : slot.fixed
-                              ? '${slot.label}の柄を選んでね'
-                              : 'ドラッグで移動',
-                      style: const TextStyle(fontSize: 12, color: wood),
-                    ),
+                    child: slot.category == RoomSlot.floor
+                        ? const SizedBox.shrink()
+                        : Text(
+                            slot.fixed
+                                ? '${slot.label}の柄を選んでね'
+                                : 'ドラッグで移動',
+                            style: const TextStyle(fontSize: 12, color: wood),
+                          ),
                   ),
                 if (slot.category == RoomSlot.floor) ...[
                   OutlinedButton(
