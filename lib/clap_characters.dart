@@ -4,6 +4,20 @@ import 'package:flutter/material.dart';
 
 import 'resident_collection.dart';
 
+/// Pick up to [applauseResidentLimit] residents for one celebration,
+/// shuffled so a different group applauds each time.
+///
+/// Archived residents never join applause. The input list is not modified,
+/// and the returned order is the display order for that celebration.
+List<TownResident> randomApplauseResidents(
+  List<TownResident> residents, {
+  math.Random? random,
+}) {
+  final pool = residents.where((resident) => !resident.archived).toList();
+  pool.shuffle(random);
+  return pool.take(applauseResidentLimit).toList(growable: false);
+}
+
 /// Supplied two-frame sprites. Keep every frame mounted to avoid flicker.
 class ClapCharacters extends StatelessWidget {
   const ClapCharacters({

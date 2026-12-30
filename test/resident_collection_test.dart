@@ -501,6 +501,24 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  test('celebration applause samples 8 distinct owned residents at random', () {
+    final owned = TownResident.values.where((r) => !r.archived).toList();
+    expect(owned.length, greaterThan(applauseResidentLimit));
+    // The same seed samples the same group, so the test stays deterministic.
+    final first = randomApplauseResidents(owned, random: Random(1));
+    final second = randomApplauseResidents(owned, random: Random(1));
+    expect(first, second);
+    expect(first.length, applauseResidentLimit);
+    expect(first.toSet().length, applauseResidentLimit);
+    expect(first, isNot(contains(TownResident.c037_tora)));
+    // Fewer than 8 owned residents all applaud, in a shuffled order.
+    final few = randomApplauseResidents([
+      TownResident.shiba,
+      TownResident.rabbit,
+    ], random: Random(2));
+    expect(few, unorderedEquals([TownResident.shiba, TownResident.rabbit]));
+  });
+
   testWidgets(
     'new resident appears in town, applause and restored collection',
     (tester) async {
@@ -568,7 +586,11 @@ void main() {
       expect(find.byType(Celebration), findsOneWidget);
       expect(
         tester.widget<ClapCharacters>(find.byType(ClapCharacters)).residents,
-        [TownResident.shiba, TownResident.rabbit, TownResident.squirrel],
+        unorderedEquals([
+          TownResident.shiba,
+          TownResident.rabbit,
+          TownResident.squirrel,
+        ]),
       );
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());

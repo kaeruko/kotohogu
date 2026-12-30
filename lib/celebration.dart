@@ -19,6 +19,7 @@ class Celebration extends StatefulWidget {
     this.onOpenStory,
     this.onOpenRoomEvent,
     this.explainKotohogi = false,
+    this.applauseRandom,
   });
   final String missionTitle;
   final int total;
@@ -31,6 +32,10 @@ class Celebration extends StatefulWidget {
   /// 紙芝居の従来の開放演出は維持する。
   final VoidCallback? onOpenRoomEvent;
   final bool explainKotohogi;
+
+  /// Seed for the one-time applause sampling in [initState]; tests pass a
+  /// fixed random, the app leaves it null for a fresh shuffle each time.
+  final math.Random? applauseRandom;
 
   /// An animation-only replay that does not award points.
   final bool preview;
@@ -54,6 +59,20 @@ class _CelebrationState extends State<Celebration>
     duration: const Duration(milliseconds: 600),
   );
   bool? _reduced;
+
+  /// The applause group for this celebration, sampled once when the screen
+  /// opens. Sampling here (not in build) keeps the same residents on screen
+  /// while the applause animation rebuilds every frame.
+  late final List<TownResident> _applauseResidents;
+
+  @override
+  void initState() {
+    super.initState();
+    _applauseResidents = randomApplauseResidents(
+      widget.residents,
+      random: widget.applauseRandom,
+    );
+  }
 
   @override
   void didChangeDependencies() {
@@ -173,7 +192,7 @@ class _CelebrationState extends State<Celebration>
                           animation: _applause,
                           builder: (context, child) => ClapCharacters(
                             phase: _applause.value,
-                            residents: widget.residents,
+                            residents: _applauseResidents,
                             reduced: _reduced!,
                           ),
                         ),
