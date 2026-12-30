@@ -277,6 +277,7 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
   }
 
   static const _roomDiscoveredId = 'room_discovered';
+  static const _shopNoticeId = 'daiku_shop_opened';
 
   /// Kotohoguma's one-time welcome gift on the first room discovery.
   static const _kotohogumaWelcomeGiftId = 'kotohoguma_welcome_gift';
@@ -422,6 +423,25 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
     if (progress == null || controller.busy || controller.failure != null) return;
     if (!_roomOpened(progress)) return;
     if (!mounted) return;
+    // First entry: say the furniture shop is open. The shop itself teaches
+    // the kotohodollar currency where it is used, so this stays one fact.
+    // A failed save only skips the notice; entering the room still works.
+    if (!progress.seenDialogues.contains(_shopNoticeId)) {
+      final recorded = await controller.recordDialogueSeen(_shopNoticeId);
+      if (recorded && mounted) {
+        await showDialog<void>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text('だいくさんのお店がオープンしました！'),
+            content: const Text('……おれの店が開いた。家具が要るときは、声をかけな。'),
+            actions: [TextButton(onPressed: () => Navigator.pop(context),
+                child: const Text('わかった'))],
+          ),
+        );
+        if (!mounted) return;
+      }
+    }
+    if (!mounted) return;
     Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => MyRoom(
         playerName: progress.playerName,
@@ -435,8 +455,7 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
   Future<void> _openFurnitureShop() async {
     final progress = controller.progress;
     if (!mounted || progress == null || controller.busy ||
-        controller.failure != null || !_roomOpened(progress) ||
-        !progress.residents.owned.contains(TownResident.bear)) {
+        controller.failure != null || !_roomOpened(progress)) {
       return;
     }
     await Navigator.of(context).push<void>(MaterialPageRoute<void>(
@@ -1782,9 +1801,9 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
               '${progress.playerName}さんへ',
           roomDiscovered: _roomOpened(progress),
           onEnterRoom: controller.busy ? null : _discoverRoom,
-          onEnterFurnitureShop: _roomOpened(progress) &&
-              progress.residents.owned.contains(TownResident.bear) &&
-              !controller.busy ? _openFurnitureShop : null,
+          onEnterFurnitureShop: _roomOpened(progress) && !controller.busy
+              ? _openFurnitureShop
+              : null,
         ),
         if (widget.remoteContentLoader != null)
           Positioned(

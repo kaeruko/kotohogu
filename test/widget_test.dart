@@ -18,6 +18,8 @@ import 'package:future_lift/progress.dart';
 import 'package:future_lift/resident_collection.dart';
 import 'package:future_lift/residents.dart';
 import 'package:future_lift/town.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 import 'progress_test.dart' show MemoryStore;
 
@@ -209,6 +211,92 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.bySemanticsLabel('岩の家'), findsOneWidget);
     expect((await store.load())!.room.toJson(), room.toJson());
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('first room entry announces the furniture shop once', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 740);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final saved = Progress.empty(DateTime(2026, 10, 9))
+        .markDialogueSeen(Progress.roomUnlockEventId)
+        .markDialogueSeen('room_discovered');
+    final store = MemoryStore()..raw = saved.encode();
+    final controller = await launch(tester, store);
+    Future<void> tap(String key) async {
+      final target = find.byKey(ValueKey(key));
+      await tester.ensureVisible(target);
+      await tester.pumpAndSettle();
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+
+    await tap('open-room');
+    expect(find.text('だいくさんのお店がオープンしました！'), findsOneWidget);
+    expect(find.text('……おれの店が開いた。家具が要るときは、声をかけな。'),
+        findsOneWidget);
+    await tester.tap(find.text('わかった'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('edit-room')), findsOneWidget);
+    expect(controller.progress!.seenDialogues.contains('daiku_shop_opened'),
+        isTrue);
+    expect((await store.load())!.seenDialogues.contains('daiku_shop_opened'),
+        isTrue);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tap('open-room');
+    expect(find.text('だいくさんのお店がオープンしました！'), findsNothing);
+    expect(find.byKey(const ValueKey('edit-room')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('furniture shop entrance shows without owning the bear', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 740);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    // The shop reads the kotohodollar wallet from SharedPreferences;
+    // give it the in-memory platform like the other shop tests do.
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
+    final saved = Progress(
+      day: '2026-10-09',
+      lastCompletedDay: '2026-10-09',
+      points: 180,
+      completed: {},
+      seenDialogues: {Progress.roomUnlockEventId, 'room_discovered'},
+    );
+    final store = MemoryStore()..raw = saved.encode();
+    await launch(tester, store);
+    Future<void> tap(String key) async {
+      final target = find.byKey(ValueKey(key));
+      await tester.ensureVisible(target);
+      await tester.pumpAndSettle();
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+
+    await tap('footer-town');
+    // The area buttons sit inside the town scene: tap them directly,
+    // without ensureVisible, which would scroll the scene and miss.
+    Future<void> tapArea(String key) async {
+      await tester.tap(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
+    }
+
+    await tapArea('town-area-next');
+    await tapArea('town-area-next');
+    expect(find.text('お店と仕事の話が聞こえてくる通り。'), findsOneWidget);
+    expect(find.byKey(const ValueKey('shopping-daiku-shop-entrance')),
+        findsOneWidget);
+    await tapArea('shopping-daiku-shop-entrance');
+    expect(find.text('だいくさんの家具屋'), findsOneWidget);
+    expect(find.text('0 ことほドル'), findsOneWidget);
+    expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });
 
