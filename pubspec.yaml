@@ -143,10 +143,15 @@ flutter:
     - assets/gacya/resident_nameplate.png
     - assets/gacya/summon_glow.png
     - assets/kotohogu/
-    - assets/room/furniture/
-    - assets/room/nature/
-    - assets/room/items/
-    - assets/room/patterns/
+    # Flutter bundles only the files directly inside a listed directory;
+    # subfolders are not included, so every leaf folder must be listed here.
+    - assets/room/furniture/island/
+    - assets/room/furniture/night_forest/
+    - assets/room/furniture/rose_cottage/
+    - assets/room/furniture/sunlit/
+    - assets/room/nature/island/
+    - assets/room/items/island/
+    - assets/room/patterns/island/
     - assets/room/floors/
     - assets/room/wallpapers/
     - assets/kotohogu/parts/
