@@ -166,6 +166,7 @@ class _CommunityCenterRoomState extends State<CommunityCenterRoom> {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: const Color(0xFFFFF3DC),
+    appBar: AppBar(title: const Text('公民館')),
     body: Stack(
       fit: StackFit.expand,
       children: [

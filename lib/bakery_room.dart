@@ -115,6 +115,7 @@ class _BakeryRoomState extends State<BakeryRoom> {
     final staff = bakeryResidents(widget.ownedResidents);
     return Scaffold(
     backgroundColor: const Color(0xFFFFF3DC),
+    appBar: AppBar(title: const Text('洋菓子店')),
     body: Stack(
       fit: StackFit.expand,
       children: [

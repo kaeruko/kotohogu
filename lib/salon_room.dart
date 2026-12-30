@@ -123,6 +123,7 @@ class _SalonRoomState extends State<SalonRoom> {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: const Color(0xFFFFF3DC),
+    appBar: AppBar(title: const Text('桜の美容室')),
     body: Stack(
       fit: StackFit.expand,
       children: [

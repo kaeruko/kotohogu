@@ -170,6 +170,10 @@ class _NightCafeRoomState extends State<NightCafeRoom>
     final guests = _guests;
     return Scaffold(
       backgroundColor: const Color(0xFF231E2B),
+      appBar: AppBar(
+        title: const Text('夜カフェ'),
+        leading: BackButton(onPressed: _returnToShopping),
+      ),
       body: Stack(
         fit: StackFit.expand,
         children: [

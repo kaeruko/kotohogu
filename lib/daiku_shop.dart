@@ -190,22 +190,17 @@ class _DaikuShopState extends State<DaikuShop> {
 
     return Scaffold(
       backgroundColor: _paper,
+      appBar: AppBar(
+        title: const Text('だいくさんの家具屋'),
+        leading: BackButton(
+          onPressed: () {
+            if (!widget.controller.busy) Navigator.pop(context);
+          },
+        ),
+      ),
       body: SafeArea(
         child: Column(
           children: [
-            SizedBox(height: 58, child: _art('header_wood', Row(
-              children: [
-                IconButton(
-                  tooltip: '商店街にもどる',
-                  onPressed: widget.controller.busy ? null : () => Navigator.pop(context),
-                  icon: Image.asset('$_shop/button_back.png', width: 40, height: 30),
-                ),
-                const Expanded(child: Text('だいくさんの家具屋',
-                  textAlign: TextAlign.center, style: TextStyle(
-                    color: _ink, fontWeight: FontWeight.bold, fontSize: 19))),
-                const SizedBox(width: 48),
-              ],
-            ))),
             Expanded(child: CustomScrollView(
               slivers: [
                 SliverToBoxAdapter(child: Padding(
