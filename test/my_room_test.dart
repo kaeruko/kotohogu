@@ -254,13 +254,22 @@ void main() {
   testWidgets('every shared furniture and surface asset is bundled', (tester) async {
     final assets = (await AssetManifest.loadFromAssetBundle(rootBundle)).listAssets();
     final items = RoomSlot.shared.expand((slot) => slot.choices.keys).toSet();
-    expect(items, hasLength(129));
-    expect(RoomSlot.floor.choices, hasLength(26));
-    expect(items.where(RoomSlot.isTiledFloor), hasLength(19));
+    expect(items, hasLength(176));
+    expect(RoomSlot.floor.choices, hasLength(73));
+    expect(items.where(RoomSlot.isTiledFloor), hasLength(66));
     for (final item in items) {
       expect(assets, contains(RoomSlot.assetPath(item)));
     }
     expect(assets, contains('assets/room/night_forest/clearing.png'));
+  });
+
+  test('water tiles are stampable surfaces costing 20 kotohodollar', () {
+    for (final item in ['water_ripples_01', 'water_v1_moon_01']) {
+      expect(RoomSlot.isTiledFloor(item), isTrue);
+      expect(RoomSlot.assetPath(item), 'assets/room/floors/$item.webp');
+      expect(RoomInventory.buyPrice(item), 20);
+      expect(RoomInventory.sellPrice(item), 10);
+    }
   });
 
   test('all new floor choices round-trip without changing the presets', () {
