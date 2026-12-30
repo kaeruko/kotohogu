@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:future_lift/celebration.dart';
 import 'package:future_lift/clap_characters.dart';
 import 'package:future_lift/main.dart';
+import 'package:future_lift/game_footer.dart';
 import 'package:future_lift/room_layout.dart';
 import 'package:future_lift/gacha_hud.dart';
 import 'package:future_lift/home_skin.dart';
@@ -286,21 +287,19 @@ void main() {
     addTearDown(tester.view.reset);
 
     await launch(tester, MemoryStore());
-    final nav = tester.widget<NavigationBar>(find.byType(NavigationBar));
-    expect(nav.labelBehavior, NavigationDestinationLabelBehavior.alwaysHide);
-    expect(tester.getSize(find.byType(NavigationBar)).height, 80);
-    expect(
-      nav.destinations.map((destination) =>
-          (destination as NavigationDestination).label).toList(),
+    expect(tester.getSize(find.byType(GameFooter)).height, GameFooter.height);
+    expect(GameFooter.destinations.map((destination) => destination.label).toList(),
       ['ホーム', 'セルフケア', '相談会', 'まち', 'メニュー'],
     );
-    for (final (index, asset) in [
-      (1, 'assets/kotohogu/10_nav_quest.png'),
-      (2, 'assets/kotohogu/13_nav_gacya.png'),
-    ]) {
-      final icon = (nav.destinations[index] as NavigationDestination).icon as Image;
-      expect((icon.image as AssetImage).assetName, asset);
+    final background = tester.getRect(find.byKey(const ValueKey('footer-background')));
+    for (final destination in GameFooter.destinations) {
+      final finder = find.byKey(ValueKey('${destination.id}-icon'));
+      final icon = tester.widget<Image>(finder);
+      expect((icon.image as AssetImage).assetName,
+          'assets/kotohogu/${destination.asset}.png');
       expect(icon.fit, BoxFit.contain);
+      expect(tester.getRect(finder).top, lessThan(background.top));
+      expect(tester.getRect(finder).bottom, greaterThan(background.top));
     }
     for (final id in [
       'footer-home', 'footer-missions', 'footer-consultation',
@@ -309,14 +308,15 @@ void main() {
       expect(find.byKey(ValueKey(id)), findsOneWidget);
     }
 
-    await tester.tap(find.byKey(const ValueKey('footer-missions')));
+    final raisedIcon = tester.getRect(find.byKey(const ValueKey('footer-missions-icon')));
+    await tester.tapAt(Offset(raisedIcon.center.dx, raisedIcon.top + 4));
     await tester.pumpAndSettle();
-    expect(tester.widget<NavigationBar>(find.byType(NavigationBar))
+    expect(tester.widget<GameFooter>(find.byType(GameFooter))
         .selectedIndex, 1);
     expect(find.byType(MissionsScreen), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('footer-consultation')));
     await tester.pumpAndSettle();
-    expect(tester.widget<NavigationBar>(find.byType(NavigationBar))
+    expect(tester.widget<GameFooter>(find.byType(GameFooter))
         .selectedIndex, 2);
     expect(find.byKey(const ValueKey('consultation-page')), findsOneWidget);
     expect(find.byKey(const ValueKey('draw-resident')), findsOneWidget);
@@ -324,7 +324,7 @@ void main() {
     expect(find.textContaining('2/$ownedResidentLimit'), findsNothing);
     await tester.tap(find.byKey(const ValueKey('footer-home')));
     await tester.pumpAndSettle();
-    expect(tester.widget<NavigationBar>(find.byType(NavigationBar))
+    expect(tester.widget<GameFooter>(find.byType(GameFooter))
         .selectedIndex, 0);
     expect(tester.takeException(), isNull);
   });
@@ -779,7 +779,7 @@ void main() {
 
       // The footer is icon-only; selected destinations still have a label
       // for semantics and identification.
-      expect(tester.widget<NavigationBar>(find.byType(NavigationBar))
+      expect(tester.widget<GameFooter>(find.byType(GameFooter))
           .selectedIndex, 3);
       // With only the first area unlocked, the removable lower panel
       // must not leave a redundant area label behind.
@@ -794,7 +794,7 @@ void main() {
       final fullScreen = tester.getRect(
         find.byKey(const ValueKey('town-page-fullscreen')),
       );
-      final nav = tester.getRect(find.byType(NavigationBar));
+      final nav = tester.getRect(find.byKey(const ValueKey('footer-background')));
       expect(scene.left, closeTo(fullScreen.left, .1));
       expect(scene.top, closeTo(fullScreen.top, .1));
       expect(scene.width, closeTo(fullScreen.width, .1));

@@ -22,6 +22,7 @@ import 'room_layout.dart';
 import 'town_transfer.dart';
 import 'home_skin.dart';
 import 'game_home.dart';
+import 'game_footer.dart';
 import 'my_room.dart';
 import 'daiku_shop.dart';
 import 'room_unlock_event.dart';
@@ -1275,7 +1276,19 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
         );
       }
       return Scaffold(
-        body: SafeArea(
+        extendBody: true,
+        body: Builder(
+          builder: (context) => MediaQuery(
+            // Reserve only the opaque footer and system inset.
+            data: MediaQuery.of(context).copyWith(
+              padding: MediaQuery.paddingOf(context).copyWith(
+                bottom: math.max(
+                  0.0,
+                  MediaQuery.paddingOf(context).bottom - GameFooter.overlap,
+                ),
+              ),
+            ),
+            child: SafeArea(
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 680),
@@ -1544,12 +1557,11 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
             ),
           ),
         ),
-        bottomNavigationBar: NavigationBar(
-          height: 80,
-          // Keep labels for accessibility, but display just the icons.
-          labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
+          ),
+        ),
+        bottomNavigationBar: GameFooter(
           selectedIndex: _selectedFooterIndex,
-          onDestinationSelected: (index) {
+          onSelected: (index) {
             if (_tutorialSaving ||
                 _tutorialReplay ||
                 _showCareGuide(progress)) {
@@ -1557,33 +1569,6 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
             }
             _onNavigationDestinationSelected(index);
           },
-          destinations: [
-            NavigationDestination(
-              key: const ValueKey('footer-home'),
-              icon: uiPart('09_nav_home', width: 54, height: 58),
-              label: 'ホーム',
-            ),
-            NavigationDestination(
-              key: const ValueKey('footer-missions'),
-              icon: uiPart('10_nav_quest', width: 54, height: 58),
-              label: 'セルフケア',
-            ),
-            NavigationDestination(
-              key: const ValueKey('footer-consultation'),
-              icon: uiPart('13_nav_gacya', width: 54, height: 58),
-              label: '相談会',
-            ),
-            NavigationDestination(
-              key: const ValueKey('footer-town'),
-              icon: uiPart('11_nav_town', width: 54, height: 58),
-              label: 'まち',
-            ),
-            NavigationDestination(
-              key: const ValueKey('footer-menu'),
-              icon: uiPart('21_nav_menu', width: 54, height: 58),
-              label: 'メニュー',
-            ),
-          ],
         ),
       );
     },
