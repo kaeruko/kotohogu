@@ -78,6 +78,7 @@ flutter:
     - assets/events/room_unlock/03.webp
     - assets/ui/daiku_shop/
     - assets/ui/village_signs/
+    - assets/ui/shopping_signs/
     - assets/ui/kotohodollar.webp
     - assets/ui/story/title_frame.png
     - assets/ui/story/button_back.png

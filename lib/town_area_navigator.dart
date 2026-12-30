@@ -291,9 +291,13 @@ class _TownAreaNavigatorState extends State<TownAreaNavigator> {
             Positioned(
               bottom: math.max(86, constraints.maxHeight * .10),
               left: 12,
-              child: FilledButton.tonalIcon(
-                key: const ValueKey('shopping-night-cafe-entrance'),
-                onPressed: () {
+              child: Semantics(
+                button: true,
+                label: '夜カフェへ',
+                child: GestureDetector(
+                  key: const ValueKey('shopping-night-cafe-entrance'),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () {
                   final schedule = cafeSchedule;
                   if (!schedule.includes(clock())) {
                     setState(() {});
@@ -309,8 +313,14 @@ class _TownAreaNavigatorState extends State<TownAreaNavigator> {
                     ),
                   ));
                 },
-                icon: const Icon(Icons.nightlife),
-                label: const Text('夜カフェへ'),
+                  child: Image.asset(
+                    'assets/ui/shopping_signs/night_cafe_sign.png',
+                    width: math.min(132.0, constraints.maxWidth * .38),
+                    height: 64,
+                    fit: BoxFit.contain,
+                    excludeFromSemantics: true,
+                  ),
+                ),
               ),
             ),
           if (area == TownArea.shopping && accessible &&
@@ -318,11 +328,21 @@ class _TownAreaNavigatorState extends State<TownAreaNavigator> {
             Positioned(
               bottom: math.max(86, constraints.maxHeight * .10),
               right: 12,
-              child: FilledButton.tonalIcon(
-                key: const ValueKey('shopping-daiku-shop-entrance'),
-                onPressed: widget.onEnterFurnitureShop,
-                icon: const Icon(Icons.chair_rounded),
-                label: const Text('だいくさんの家具屋'),
+              child: Semantics(
+                button: true,
+                label: 'だいくさんの家具屋',
+                child: GestureDetector(
+                  key: const ValueKey('shopping-daiku-shop-entrance'),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: widget.onEnterFurnitureShop,
+                  child: Image.asset(
+                    'assets/ui/shopping_signs/furniture_shop_sign.png',
+                    width: math.min(132.0, constraints.maxWidth * .38),
+                    height: 64,
+                    fit: BoxFit.contain,
+                    excludeFromSemantics: true,
+                  ),
+                ),
               ),
             ),
           if (showNavigation)

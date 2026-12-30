@@ -563,12 +563,18 @@ class _TownSceneState extends State<TownScene> {
             top: height * 470 / 1376,
             width: width * 205 / 768,
             height: height * 80 / 1376,
-            child: FittedBox(
-              child: FilledButton.tonalIcon(
+            child: Semantics(
+              button: true,
+              label: '洋菓子店に入る',
+              child: GestureDetector(
                 key: const ValueKey('shopping-bakery-open-marker'),
-                onPressed: widget.onEnterBakery,
-                icon: const Icon(Icons.cake_outlined),
-                label: const Text('洋菓子店\n入口はこちら ↘'),
+                behavior: HitTestBehavior.opaque,
+                onTap: widget.onEnterBakery,
+                child: Image.asset(
+                  'assets/ui/shopping_signs/bakery_sign.png',
+                  fit: BoxFit.contain,
+                  excludeFromSemantics: true,
+                ),
               ),
             ),
           ),
