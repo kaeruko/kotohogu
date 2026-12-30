@@ -9,7 +9,7 @@
 リポジトリのルートから Python と Pillow で実行する。
 
 ```powershell
-python tools/split_room.py assets/room/be742e0e-9cba-4d8b-8827-544090096a3d.png --layout assets/room/sunlit.json --out assets/room/sunlit
+python tools/split_room.py assets/room/be742e0e-9cba-4d8b-8827-544090096a3d.png --layout assets/room/sunlit.json --out assets/room/furniture/sunlit
 ```
 
 - `seeds` は「素材名 → 原画の左上からの [x, y]」。`threshold` はこの原画の薄い背景を除くため36に設定した。家具19点は影を含む輪郭に透明な余白を四辺16 pxずつ付ける。ベッドとナイトテーブルは絵が接しているので一緒に切り出す。
