@@ -313,9 +313,9 @@ void main() {
   testWidgets('every shared furniture and surface asset is bundled', (tester) async {
     final assets = (await AssetManifest.loadFromAssetBundle(rootBundle)).listAssets();
     final items = RoomSlot.shared.expand((slot) => slot.choices.keys).toSet();
-    expect(items, hasLength(209));
-    expect(RoomSlot.floor.choices, hasLength(73));
-    expect(items.where(RoomSlot.isTiledFloor), hasLength(66));
+    expect(items, hasLength(243));
+    expect(RoomSlot.floor.choices, hasLength(81));
+    expect(items.where(RoomSlot.isTiledFloor), hasLength(74));
     for (final item in items) {
       expect(assets, contains(RoomSlot.assetPath(item)));
     }
@@ -388,6 +388,85 @@ void main() {
     }
     expect(const RoomLayout.starting()[RoomSlot.trees].item, isNull);
     expect(const RoomLayout.starting()[RoomSlot.shrubs].item, isNull);
+  });
+
+  test('island parts are registered, priced and saveable', () {
+    final expected = <String, (RoomSlot slot, String folder, int price)>{
+      'island_tree_house': (RoomSlot.house, 'furniture/island', 60),
+      'palm_hammock': (RoomSlot.bed, 'furniture/island', 60),
+      'bench': (RoomSlot.seat, 'furniture/island', 40),
+      'island_tea_table': (RoomSlot.table, 'furniture/island', 30),
+      'treasure_chest': (RoomSlot.storage, 'furniture/island', 30),
+      'morning_glories': (RoomSlot.plants, 'nature/island', 30),
+      'island_mushrooms': (RoomSlot.plants, 'nature/island', 30),
+      'wise_tree': (RoomSlot.trees, 'nature/island', 30),
+      'palm_tree': (RoomSlot.trees, 'nature/island', 30),
+      'flower_rocks': (RoomSlot.rocks, 'nature/island', 30),
+      'mini_volcano': (RoomSlot.rocks, 'nature/island', 30),
+      'rainbow_volcano': (RoomSlot.rocks, 'nature/island', 30),
+      'hot_spring': (RoomSlot.rocks, 'nature/island', 30),
+      'stepping_stones': (RoomSlot.rocks, 'items/island', 30),
+      'island_sign': (RoomSlot.ornament, 'items/island', 30),
+      'mailbox': (RoomSlot.ornament, 'items/island', 30),
+      'pirate_boat': (RoomSlot.ornament, 'items/island', 30),
+      'starfish': (RoomSlot.ornament, 'items/island', 30),
+      'rainbow_sun': (RoomSlot.wallArt, 'nature/island', 30),
+      'flower_rug': (RoomSlot.rug, 'furniture/island', 30),
+      'rainbow_rug': (RoomSlot.rug, 'furniture/island', 30),
+      'accordion': (RoomSlot.hobby, 'furniture/island', 30),
+      'guitar': (RoomSlot.hobby, 'furniture/island', 30),
+      'tambourine': (RoomSlot.hobby, 'furniture/island', 30),
+      'bucket': (RoomSlot.hobby, 'furniture/island', 30),
+      'watering_can': (RoomSlot.hobby, 'furniture/island', 30),
+    };
+    final catalog = RoomInventory.catalog;
+    expect(
+      catalog.keys.where(expected.containsKey),
+      unorderedEquals(expected.keys),
+    );
+    for (final entry in expected.entries) {
+      final item = entry.key;
+      final (slot, folder, price) = entry.value;
+      expect(catalog[item], slot);
+      expect(RoomSlot.isBundledItem(item), isTrue);
+      expect(RoomSlot.assetPath(item), 'assets/room/$folder/$item.png');
+      final size = slot.placementSizeFor(item);
+      expect(size.width, greaterThan(0));
+      expect(size.height, greaterThan(0));
+      expect(RoomInventory.buyPrice(item), price);
+      expect(RoomInventory.sellPrice(item), price ~/ 2);
+      for (final style in RoomStyle.values) {
+        final layout = RoomLayout.preset(style).choose(slot, item);
+        final restored = RoomLayout.fromJson(layout.toJson());
+        expect(restored[slot].item, item);
+        expect(restored.switchStyle(RoomStyle.forest)[slot].item, item);
+        expect(restored.switchStyle(RoomStyle.sunlit)[slot].item, item);
+      }
+    }
+    // The pattern tiles are stampable floors, not furniture.
+    for (final tile in [
+      'tile_leaves',
+      'tile_morning_glory',
+      'tile_ocean',
+      'tile_patchwork',
+      'tile_rainbow',
+      'tile_stars',
+      'tile_stripe',
+      'tile_wood',
+    ]) {
+      expect(RoomSlot.isTiledFloor(tile), isTrue);
+      expect(RoomSlot.isBundledItem(tile), isTrue);
+      expect(
+        RoomSlot.assetPath(tile),
+        'assets/room/patterns/island/$tile.webp',
+      );
+      expect(RoomInventory.buyPrice(tile), 20);
+      expect(RoomInventory.sellPrice(tile), 10);
+    }
+    for (final style in RoomStyle.values) {
+      expect(RoomLayout.preset(style)[RoomSlot.hobby].item, isNull);
+    }
+    expect(const RoomLayout.starting()[RoomSlot.hobby].item, isNull);
   });
 
   test('water tiles are stampable surfaces costing 20 kotohodollar', () {

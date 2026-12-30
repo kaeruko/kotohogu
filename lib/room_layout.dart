@@ -15,6 +15,7 @@ const _outdoorFloorTiles = <String, String>{
   'soil_plain_01': '明るい土',
   'soil_sprout_01': '双葉の庭',
   ..._waterFloorTiles,
+  ..._islandFloorTiles,
 };
 
 // Water surfaces, cut from the 4x6 water sheets: the muted set and the
@@ -67,6 +68,19 @@ const _waterFloorTiles = <String, String>{
   'water_v1_stream_01': 'せせらぎの浅瀬',
   'water_v1_sunset_01': '夕焼けの池',
   'water_waves_01': 'さざ波の水面',
+};
+
+// Island pattern tiles, cut from the kotohogu_island_assets set. Files are
+// 256x256 webp in assets/room/patterns/island/ like the other tiles.
+const _islandFloorTiles = <String, String>{
+  'tile_leaves': '葉っぱのタイル',
+  'tile_morning_glory': 'アサガオのタイル',
+  'tile_ocean': '海のタイル',
+  'tile_patchwork': 'パッチワークのタイル',
+  'tile_rainbow': '虹のタイル',
+  'tile_stars': '星のタイル',
+  'tile_stripe': 'ストライプのタイル',
+  'tile_wood': '木のタイル',
 };
 
 const _indoorFloorTiles = <String, String>{
@@ -144,6 +158,27 @@ const _woodlandSizes = <String, ({double width, double height})>{
   'woodland_wooden_perch': (width: .23, height: .18),
 };
 
+// Island parts whose own picture ratio differs from their slot's, so they
+// would stretch under BoxFit.fill. Dimensions are fractions of scene width
+// before the common furniture scale is applied, like _woodlandSizes above.
+// The drawn box keeps the picture's own ratio (width / height).
+const _islandSizes = <String, ({double width, double height})>{
+  'island_tree_house': (width: .35, height: .40),
+  'palm_hammock': (width: .38, height: .29),
+  'island_tea_table': (width: .27, height: .19),
+  'treasure_chest': (width: .30, height: .33),
+  'morning_glories': (width: .23, height: .14),
+  'mini_volcano': (width: .17, height: .16),
+  'hot_spring': (width: .19, height: .16),
+  'stepping_stones': (width: .19, height: .16),
+  'mailbox': (width: .17, height: .21),
+  'bucket': (width: .14, height: .20),
+  'watering_can': (width: .20, height: .14),
+  'accordion': (width: .20, height: .14),
+  'guitar': (width: .16, height: .20),
+  'flower_rug': (width: .43, height: .28),
+};
+
 enum RoomStyle {
   forest('夜の森'),
   sunlit('無地');
@@ -158,7 +193,11 @@ enum RoomStyle {
 /// fractions of its width; placementSizeFor adapts them to the tall room.
 /// The first choice is the initial decoration for each slot.
 enum RoomSlot {
-  house('おうち', .45, .39, .79, .40, {'tree_house': '大木の家', 'rock_house': '岩の家'}),
+  house('おうち', .45, .39, .79, .40, {
+    'tree_house': '大木の家',
+    'rock_house': '岩の家',
+    'island_tree_house': '島のツリーハウス',
+  }),
   floor('床', .5, .75, 1, .5, {
     'moss': '苔のじゅうたん',
     'fallen_leaves': '落ち葉',
@@ -176,6 +215,7 @@ enum RoomSlot {
     'hammock': 'ハンモック',
     'log_bed': '丸太の寝床',
     'nest_bed': '巣のベッド',
+    'palm_hammock': 'ヤシのハンモック',
   }),
   light('照明', .84, .59, .18, .28, {
     'standing_lamp': '森の街灯',
@@ -189,6 +229,7 @@ enum RoomSlot {
     'leaf_seat': '葉の座布団',
     'check_cushion': 'クッション',
     'woodland_tree_stump': '森の切り株',
+    'bench': '島のベンチ',
   }),
   plants('草花', .13, .56, .23, .2, {
     'mushrooms': '光るきのこ',
@@ -203,6 +244,8 @@ enum RoomSlot {
     'woodland_moss_tuft': '苔の茂み',
     'woodland_ivy': 'つたの葉',
     'woodland_glowing_mushrooms': '青く光るきのこ',
+    'morning_glories': 'アサガオ',
+    'island_mushrooms': '島のきのこ',
   }),
   trees('樹木', .25, .46, .28, .35, {
     'woodland_twisted_tree': '曲がり木',
@@ -211,6 +254,8 @@ enum RoomSlot {
     'woodland_sapling': '若木',
     'woodland_conifer': '針葉樹',
     'woodland_lantern_tree': '灯りの木',
+    'wise_tree': '物知りの木',
+    'palm_tree': 'ヤシの木',
   }, preset: false),
   shrubs('低木', .25, .65, .22, .15, {
     'woodland_hydrangea': 'あじさい',
@@ -227,6 +272,10 @@ enum RoomSlot {
     'woodland_hollow_log': 'うろのある倒木',
     'woodland_owl_rock': '岩のフクロウ',
     'woodland_wooden_perch': '木の止まり木',
+    'island_sign': 'コトホグ島の看板',
+    'mailbox': 'ポスト',
+    'pirate_boat': '海賊船',
+    'starfish': 'ヒトデ',
   }),
   branch('枝飾り', .22, .115, .35, .22, {
     'hanging_lights': '枝の灯り',
@@ -238,6 +287,11 @@ enum RoomSlot {
     'woodland_mossy_boulders': '森の苔岩',
     'woodland_petal_rock': '花びらの岩',
     'woodland_flower_rock': '花の咲く岩',
+    'flower_rocks': '花の岩',
+    'mini_volcano': '小さな火山',
+    'rainbow_volcano': '虹の火山',
+    'hot_spring': '温泉',
+    'stepping_stones': '飛び石',
   }),
   indoorFloor('床', .5, .74, 1, .52, {
     'pine_floor': '木の床',
@@ -255,14 +309,18 @@ enum RoomSlot {
   }, style: RoomStyle.sunlit),
   table('テーブル', .405, .69, .27, .26, {
     'tea_table': 'お茶のテーブル',
+    'island_tea_table': '島のお茶テーブル',
   }, style: RoomStyle.sunlit),
   rug('ラグ', .49, .82, .55, .28, {
     'paw_rug': '肉球ラグ',
     'leaf_rug': '木の葉ラグ',
+    'flower_rug': '花のラグ',
+    'rainbow_rug': '虹のラグ',
   }, style: RoomStyle.sunlit),
   storage('収納', .79, .421, .3, .39, {
     'ivy_bookcase': 'つたの本棚',
     'flower_chest': '花のたんす',
+    'treasure_chest': '宝箱',
   }, style: RoomStyle.sunlit),
   window('窓', .39, .195, .33, .31, {
     'curtain_window': 'カーテンの窓',
@@ -270,6 +328,7 @@ enum RoomSlot {
   wallArt('壁飾り', .795, .135, .33, .215, {
     'bear_shelf': 'くまの飾り棚',
     'meadow_picture': '花畑の絵',
+    'rainbow_sun': '虹と太陽',
   }, style: RoomStyle.sunlit),
   lamp('照明', .1, .376, .15, .30, {
     'cream_lamp': '木のランプ',
@@ -288,7 +347,13 @@ enum RoomSlot {
     'pink_pillow': '桃色チェック',
   }, style: RoomStyle.sunlit),
   food('食べ物・食器', .55, .72, .20, .18, {}, preset: false),
-  hobby('趣味・本', .60, .75, .20, .20, {}, preset: false),
+  hobby('趣味・本', .60, .75, .20, .20, {
+    'accordion': 'アコーディオン',
+    'guitar': 'ギター',
+    'tambourine': 'タンバリン',
+    'bucket': 'バケツ',
+    'watering_can': 'じょうろ',
+  }, preset: false),
   fabric('布・衣類', .45, .75, .28, .24, {}, preset: false);
 
   const RoomSlot(
@@ -418,6 +483,53 @@ enum RoomSlot {
       (item != null &&
           RemoteFurnitureCatalog.current?.item(item)?.slot == RoomSlot.wall);
 
+  // Island parts live in the category/theme folders, not in the style
+  // folders, so they are resolved by id before the style fallback below.
+  // The sets follow the files, not the slots: rainbow_sun lives in
+  // nature/island/ and stepping_stones in items/island/.
+  static const _islandFurniture = <String>{
+    'island_tree_house',
+    'palm_hammock',
+    'bench',
+    'island_tea_table',
+    'treasure_chest',
+    'flower_rug',
+    'rainbow_rug',
+    'accordion',
+    'guitar',
+    'tambourine',
+  };
+  static const _islandNature = <String>{
+    'wise_tree',
+    'palm_tree',
+    'morning_glories',
+    'island_mushrooms',
+    'flower_rocks',
+    'mini_volcano',
+    'rainbow_volcano',
+    'hot_spring',
+    'rainbow_sun',
+  };
+  static const _islandItems = <String>{
+    'island_sign',
+    'mailbox',
+    'pirate_boat',
+    'starfish',
+    'stepping_stones',
+    'bucket',
+    'watering_can',
+  };
+  static const _islandPatterns = <String>{
+    'tile_leaves',
+    'tile_morning_glory',
+    'tile_ocean',
+    'tile_patchwork',
+    'tile_rainbow',
+    'tile_stars',
+    'tile_stripe',
+    'tile_wood',
+  };
+
   static String assetPath(String item) {
     final extension =
         isTiledFloor(item) || isNightWallpaper(item) ? 'webp' : 'png';
@@ -425,6 +537,10 @@ enum RoomSlot {
   }
 
   static String assetFolder(String item) {
+    if (_islandFurniture.contains(item)) return 'furniture/island';
+    if (_islandNature.contains(item)) return 'nature/island';
+    if (_islandItems.contains(item)) return 'items/island';
+    if (_islandPatterns.contains(item)) return 'patterns/island';
     if (isTiledFloor(item)) return 'floors';
     if (isNightWallpaper(item)) return 'wallpapers';
     for (final slot in shared) {
@@ -457,6 +573,8 @@ enum RoomSlot {
     if (item != null) {
       final woodlandSize = _woodlandSizes[item];
       if (woodlandSize != null) return woodlandSize;
+      final islandSize = _islandSizes[item];
+      if (islandSize != null) return islandSize;
       for (final slot in values) {
         if (slot.items.containsKey(item)) {
           return (width: slot.width, height: slot.height);
