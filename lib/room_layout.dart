@@ -106,6 +106,44 @@ const _nightWallpapers = <String, String>{
   'night_star_sprout_01': '星空と双葉',
 };
 
+// Compact woodland decorations have their own footprints. Dimensions are
+// fractions of scene width before the common furniture scale is applied.
+const _woodlandSizes = <String, ({double width, double height})>{
+  'woodland_twisted_tree': (width: .32, height: .35),
+  'woodland_deciduous_tree': (width: .27, height: .35),
+  'woodland_cherry_tree': (width: .30, height: .35),
+  'woodland_sapling': (width: .16, height: .29),
+  'woodland_conifer': (width: .19, height: .35),
+  'woodland_lantern_tree': (width: .27, height: .35),
+  'woodland_hydrangea': (width: .22, height: .15),
+  'woodland_camellia': (width: .19, height: .15),
+  'woodland_fern_shrub': (width: .23, height: .15),
+  'woodland_flowering_shrub': (width: .20, height: .15),
+  'woodland_bamboo': (width: .23, height: .21),
+  'woodland_hedge': (width: .26, height: .13),
+  'woodland_fern': (width: .19, height: .14),
+  'woodland_hosta': (width: .17, height: .13),
+  'woodland_lily_of_the_valley': (width: .15, height: .15),
+  'woodland_bellflower': (width: .15, height: .16),
+  'woodland_silver_grass': (width: .17, height: .17),
+  'woodland_cattails': (width: .14, height: .18),
+  'woodland_moss_tuft': (width: .16, height: .09),
+  'woodland_ivy': (width: .16, height: .20),
+  'woodland_glowing_mushrooms': (width: .17, height: .16),
+  'woodland_mossy_boulders': (width: .25, height: .14),
+  'woodland_petal_rock': (width: .20, height: .11),
+  'woodland_flower_rock': (width: .20, height: .15),
+  'woodland_firefly_jar': (width: .11, height: .17),
+  'woodland_post_lantern': (width: .15, height: .21),
+  'woodland_rock_lantern': (width: .20, height: .18),
+  'woodland_branch_lights': (width: .27, height: .16),
+  'woodland_bat_branch': (width: .23, height: .14),
+  'woodland_tree_stump': (width: .20, height: .15),
+  'woodland_hollow_log': (width: .25, height: .14),
+  'woodland_owl_rock': (width: .19, height: .19),
+  'woodland_wooden_perch': (width: .23, height: .18),
+};
+
 enum RoomStyle {
   forest('夜の森'),
   sunlit('無地');
@@ -142,24 +180,65 @@ enum RoomSlot {
   light('照明', .84, .59, .18, .28, {
     'standing_lamp': '森の街灯',
     'star_jar': '星のびん',
+    'woodland_firefly_jar': '蛍のびん',
+    'woodland_post_lantern': '森の灯籠',
+    'woodland_rock_lantern': '岩の灯籠',
   }),
   seat('椅子', .71, .79, .29, .2, {
     'stump': '切り株',
     'leaf_seat': '葉の座布団',
     'check_cushion': 'クッション',
+    'woodland_tree_stump': '森の切り株',
   }),
   plants('草花', .13, .56, .23, .2, {
     'mushrooms': '光るきのこ',
     'fern': 'シダ',
     'potted_plant': '鉢植え',
+    'woodland_fern': '森のシダ',
+    'woodland_hosta': 'ギボウシ',
+    'woodland_lily_of_the_valley': 'すずらん',
+    'woodland_bellflower': '釣鐘草',
+    'woodland_silver_grass': 'すすき',
+    'woodland_cattails': 'ガマ',
+    'woodland_moss_tuft': '苔の茂み',
+    'woodland_ivy': 'つたの葉',
+    'woodland_glowing_mushrooms': '青く光るきのこ',
   }),
+  trees('樹木', .25, .46, .28, .35, {
+    'woodland_twisted_tree': '曲がり木',
+    'woodland_deciduous_tree': '森の木',
+    'woodland_cherry_tree': '夜桜',
+    'woodland_sapling': '若木',
+    'woodland_conifer': '針葉樹',
+    'woodland_lantern_tree': '灯りの木',
+  }, preset: false),
+  shrubs('低木', .25, .65, .22, .15, {
+    'woodland_hydrangea': 'あじさい',
+    'woodland_camellia': '椿',
+    'woodland_fern_shrub': 'シダの茂み',
+    'woodland_flowering_shrub': '白い花の茂み',
+    'woodland_bamboo': '竹の茂み',
+    'woodland_hedge': '生け垣',
+  }, preset: false),
   ornament('小物', .46, .88, .17, .16, {
     'owl_statue': 'ふくろう',
     'moon_books': '月の本',
     'single_leaf': '一枚の葉',
+    'woodland_hollow_log': 'うろのある倒木',
+    'woodland_owl_rock': '岩のフクロウ',
+    'woodland_wooden_perch': '木の止まり木',
   }),
-  branch('枝飾り', .22, .115, .35, .22, {'hanging_lights': '枝の灯り'}),
-  rocks('岩', .85, .92, .26, .16, {'moss_rocks': '苔むした岩'}),
+  branch('枝飾り', .22, .115, .35, .22, {
+    'hanging_lights': '枝の灯り',
+    'woodland_branch_lights': '三つの吊り灯',
+    'woodland_bat_branch': 'コウモリの枝',
+  }),
+  rocks('岩', .85, .92, .26, .16, {
+    'moss_rocks': '苔むした岩',
+    'woodland_mossy_boulders': '森の苔岩',
+    'woodland_petal_rock': '花びらの岩',
+    'woodland_flower_rock': '花の咲く岩',
+  }),
   indoorFloor('床', .5, .74, 1, .52, {
     'pine_floor': '木の床',
     'herringbone_floor': '寄せ木',
@@ -374,6 +453,8 @@ enum RoomSlot {
   // The original item's dimensions, not the category currently displaying it.
   ({double width, double height}) sizeFor(String? item) {
     if (item != null) {
+      final woodlandSize = _woodlandSizes[item];
+      if (woodlandSize != null) return woodlandSize;
       for (final slot in values) {
         if (slot.items.containsKey(item)) {
           return (width: slot.width, height: slot.height);

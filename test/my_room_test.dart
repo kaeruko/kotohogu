@@ -254,13 +254,81 @@ void main() {
   testWidgets('every shared furniture and surface asset is bundled', (tester) async {
     final assets = (await AssetManifest.loadFromAssetBundle(rootBundle)).listAssets();
     final items = RoomSlot.shared.expand((slot) => slot.choices.keys).toSet();
-    expect(items, hasLength(176));
+    expect(items, hasLength(209));
     expect(RoomSlot.floor.choices, hasLength(73));
     expect(items.where(RoomSlot.isTiledFloor), hasLength(66));
     for (final item in items) {
       expect(assets, contains(RoomSlot.assetPath(item)));
     }
     expect(assets, contains('assets/room/night_forest/clearing.png'));
+  });
+
+  test('woodland decorations are compact, shared and saveable', () {
+    const expected = <String, RoomSlot>{
+      'woodland_twisted_tree': RoomSlot.trees,
+      'woodland_deciduous_tree': RoomSlot.trees,
+      'woodland_cherry_tree': RoomSlot.trees,
+      'woodland_sapling': RoomSlot.trees,
+      'woodland_conifer': RoomSlot.trees,
+      'woodland_lantern_tree': RoomSlot.trees,
+      'woodland_hydrangea': RoomSlot.shrubs,
+      'woodland_camellia': RoomSlot.shrubs,
+      'woodland_fern_shrub': RoomSlot.shrubs,
+      'woodland_flowering_shrub': RoomSlot.shrubs,
+      'woodland_bamboo': RoomSlot.shrubs,
+      'woodland_hedge': RoomSlot.shrubs,
+      'woodland_fern': RoomSlot.plants,
+      'woodland_hosta': RoomSlot.plants,
+      'woodland_lily_of_the_valley': RoomSlot.plants,
+      'woodland_bellflower': RoomSlot.plants,
+      'woodland_silver_grass': RoomSlot.plants,
+      'woodland_cattails': RoomSlot.plants,
+      'woodland_moss_tuft': RoomSlot.plants,
+      'woodland_ivy': RoomSlot.plants,
+      'woodland_glowing_mushrooms': RoomSlot.plants,
+      'woodland_mossy_boulders': RoomSlot.rocks,
+      'woodland_petal_rock': RoomSlot.rocks,
+      'woodland_flower_rock': RoomSlot.rocks,
+      'woodland_firefly_jar': RoomSlot.light,
+      'woodland_post_lantern': RoomSlot.light,
+      'woodland_rock_lantern': RoomSlot.light,
+      'woodland_branch_lights': RoomSlot.branch,
+      'woodland_bat_branch': RoomSlot.branch,
+      'woodland_tree_stump': RoomSlot.seat,
+      'woodland_hollow_log': RoomSlot.ornament,
+      'woodland_owl_rock': RoomSlot.ornament,
+      'woodland_wooden_perch': RoomSlot.ornament,
+    };
+    final catalog = RoomInventory.catalog;
+    expect(catalog.keys.where((id) => id.startsWith('woodland_')),
+        unorderedEquals(expected.keys));
+    for (final entry in expected.entries) {
+      final item = entry.key;
+      final slot = entry.value;
+      expect(catalog[item], slot);
+      expect(RoomSlot.isBundledItem(item), isTrue);
+      expect(RoomSlot.assetPath(item), 'assets/room/night_forest/$item.png');
+      final size = slot.placementSizeFor(item);
+      expect(size.width, greaterThan(0));
+      expect(size.height, greaterThan(0));
+      expect(size.width, lessThan(RoomSlot.house.placementSizeFor('tree_house').width));
+      expect(RoomInventory.buyPrice(item), greaterThan(0));
+      for (final style in RoomStyle.values) {
+        final layout = RoomLayout.preset(style).choose(slot, item);
+        final restored = RoomLayout.fromJson(layout.toJson());
+        expect(restored[slot].item, item);
+        expect(restored.switchStyle(RoomStyle.forest)[slot].item, item);
+        expect(restored.switchStyle(RoomStyle.sunlit)[slot].item, item);
+        expect(restored.duplicate(slot).pieces(slot), hasLength(2));
+      }
+    }
+    for (final style in RoomStyle.values) {
+      final preset = RoomLayout.preset(style);
+      expect(preset[RoomSlot.trees].item, isNull);
+      expect(preset[RoomSlot.shrubs].item, isNull);
+    }
+    expect(const RoomLayout.starting()[RoomSlot.trees].item, isNull);
+    expect(const RoomLayout.starting()[RoomSlot.shrubs].item, isNull);
   });
 
   test('water tiles are stampable surfaces costing 20 kotohodollar', () {
