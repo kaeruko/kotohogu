@@ -1,0 +1,13 @@
+{
+  "water.webp": [
+    "tile_grid",
+    [
+      "water_ripples_01", "water_clover_01", "water_fish_01", "water_pebble_01",
+      "water_rain_01", "water_duckweed_01", "water_reeds_01", "water_bubbles_01",
+      "water_plants_01", "water_stepping_stones_01", "water_fall_01", "water_mist_01",
+      "water_leaves_01", "water_petals_01", "water_frog_01", "water_boat_01",
+      "water_deep_01", "water_lotus_01", null, "water_waves_01",
+      "water_moss_01", "water_pebble_plants_01", "water_lotus_bud_01", "water_petals_02"
+    ]
+  ]
+}
