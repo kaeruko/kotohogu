@@ -193,9 +193,9 @@ class _CommunityCenterRoomState extends State<CommunityCenterRoom> {
                   // Include the doormat so the exit stays reachable when cropped.
                   Positioned(
                     left: 290,
-                    top: 1190,
+                    top: 1130,
                     width: 360,
-                    height: 482,
+                    height: 542,
                     child: Semantics(
                       label: '玄関・のんびり里にもどる',
                       button: true,
@@ -206,7 +206,7 @@ class _CommunityCenterRoomState extends State<CommunityCenterRoom> {
                           behavior: HitTestBehavior.opaque,
                           onTap: () => Navigator.of(context).pop(),
                           child: const Align(
-                            alignment: Alignment(0, .35),
+                            alignment: Alignment(0, -.85),
                             child: SizedBox(
                               width: 96,
                               height: 96,
