@@ -6,7 +6,7 @@ import 'room_item_image.dart';
 import 'room_layout.dart';
 import 'room_inventory.dart';
 
-const _assets = 'assets/room/night_forest';
+const _assets = 'assets/room/furniture/night_forest';
 const _night = Color(0xff0a273a);
 const _cream = Color(0xfffff3d2);
 

@@ -143,9 +143,10 @@ flutter:
     - assets/gacya/resident_nameplate.png
     - assets/gacya/summon_glow.png
     - assets/kotohogu/
-    - assets/room/night_forest/
-    - assets/room/sunlit/
-    - assets/room/rose_cottage/
+    - assets/room/furniture/
+    - assets/room/nature/
+    - assets/room/items/
+    - assets/room/patterns/
     - assets/room/floors/
     - assets/room/wallpapers/
     - assets/kotohogu/parts/

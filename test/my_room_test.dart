@@ -319,7 +319,7 @@ void main() {
     for (final item in items) {
       expect(assets, contains(RoomSlot.assetPath(item)));
     }
-    expect(assets, contains('assets/room/night_forest/clearing.png'));
+    expect(assets, contains('assets/room/furniture/night_forest/clearing.png'));
   });
 
   test('woodland decorations are compact, shared and saveable', () {
@@ -366,7 +366,7 @@ void main() {
       final slot = entry.value;
       expect(catalog[item], slot);
       expect(RoomSlot.isBundledItem(item), isTrue);
-      expect(RoomSlot.assetPath(item), 'assets/room/night_forest/$item.png');
+      expect(RoomSlot.assetPath(item), 'assets/room/furniture/night_forest/$item.png');
       final size = slot.placementSizeFor(item);
       expect(size.width, greaterThan(0));
       expect(size.height, greaterThan(0));
