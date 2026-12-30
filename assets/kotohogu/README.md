@@ -2,8 +2,8 @@
 
 ユーザー指定の `Downloads/tmp/kotohogu_ui_parts/ui_parts` から、原本を変更せずコピーしたUI素材です。
 
-- `09_nav_home.png`: ホームのナビゲーション
-- `11_nav_town.png`: まちのナビゲーションとリンク
+- フッターナビゲーションの素材は `assets/ui/footer/icons/` に移行しました。
+- `11_nav_town.png`: ホームのまちへのリンク
 - `12_nav_history.png`: 履歴のナビゲーション
 - `24_badge_clear.png`: 達成済みバッジ
 - `31_dialogue_box.png`: ハルのホームメッセージ枠

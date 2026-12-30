@@ -280,7 +280,7 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('bottom navigation shows icons without visible labels',
+  testWidgets('bottom navigation shows new icons with native labels',
       (tester) async {
     tester.view.physicalSize = const Size(360, 720);
     tester.view.devicePixelRatio = 1;
@@ -296,7 +296,9 @@ void main() {
       final finder = find.byKey(ValueKey('${destination.id}-icon'));
       final icon = tester.widget<Image>(finder);
       expect((icon.image as AssetImage).assetName,
-          'assets/kotohogu/${destination.asset}.png');
+          'assets/ui/footer/icons/${destination.asset == 'home' ? 'home_active' : destination.asset}.png');
+      expect(tester.widget<Text>(find.byKey(ValueKey('${destination.id}-label'))).data,
+          destination.label);
       expect(icon.fit, BoxFit.contain);
       expect(tester.getRect(finder).top, lessThan(background.top));
       expect(tester.getRect(finder).bottom, greaterThan(background.top));
@@ -314,6 +316,8 @@ void main() {
     expect(tester.widget<GameFooter>(find.byType(GameFooter))
         .selectedIndex, 1);
     expect(find.byType(MissionsScreen), findsOneWidget);
+    final homeIcon = tester.widget<Image>(find.byKey(const ValueKey('footer-home-icon')));
+    expect((homeIcon.image as AssetImage).assetName, 'assets/ui/footer/icons/home.png');
     await tester.tap(find.byKey(const ValueKey('footer-consultation')));
     await tester.pumpAndSettle();
     expect(tester.widget<GameFooter>(find.byType(GameFooter))

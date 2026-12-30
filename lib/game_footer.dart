@@ -14,11 +14,11 @@ class GameFooter extends StatelessWidget {
   static const double height = 70;
   static const double overlap = 18;
   static const destinations = [
-    (id: 'footer-home', label: 'ホーム', asset: '09_nav_home'),
-    (id: 'footer-missions', label: 'セルフケア', asset: '10_nav_quest'),
-    (id: 'footer-consultation', label: '相談会', asset: '13_nav_gacya'),
-    (id: 'footer-town', label: 'まち', asset: '11_nav_town'),
-    (id: 'footer-menu', label: 'メニュー', asset: '21_nav_menu'),
+    (id: 'footer-home', label: 'ホーム', asset: 'home'),
+    (id: 'footer-missions', label: 'セルフケア', asset: 'daily'),
+    (id: 'footer-consultation', label: '相談会', asset: 'chat'),
+    (id: 'footer-town', label: 'まち', asset: 'town'),
+    (id: 'footer-menu', label: 'メニュー', asset: 'menu'),
   ];
 
   @override
@@ -55,7 +55,7 @@ class GameFooter extends StatelessWidget {
                         child: Stack(
                           alignment: Alignment.topCenter,
                           children: [
-                            if (selectedIndex == index)
+                            if (selectedIndex == index && destination.asset != 'home')
                               Positioned(
                                 top: 26,
                                 child: Container(
@@ -68,14 +68,37 @@ class GameFooter extends StatelessWidget {
                                 ),
                               ),
                             Padding(
-                              padding: const EdgeInsets.only(top: 2),
-                              child: Image.asset(
-                                'assets/kotohogu/${destination.asset}.png',
-                                key: ValueKey('${destination.id}-icon'),
-                                width: 60,
-                                height: 64,
-                                fit: BoxFit.contain,
-                                excludeFromSemantics: true,
+                              padding: const EdgeInsets.fromLTRB(2, 2, 2, 2),
+                              child: ExcludeSemantics(
+                                child: Column(
+                                  children: [
+                                    Expanded(
+                                      child: Image.asset(
+                                        'assets/ui/footer/icons/${destination.asset == 'home' && selectedIndex == index ? 'home_active' : destination.asset}.png',
+                                        key: ValueKey('${destination.id}-icon'),
+                                        width: 60,
+                                        fit: BoxFit.contain,
+                                        excludeFromSemantics: true,
+                                      ),
+                                    ),
+                                    SizedBox(
+                                      height: 16,
+                                      child: FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: Text(
+                                          destination.label,
+                                          key: ValueKey('${destination.id}-label'),
+                                          maxLines: 1,
+                                          style: const TextStyle(
+                                            color: Color(0xFF63351F),
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w900,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ],
