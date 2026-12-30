@@ -243,10 +243,12 @@ class _DaikuShopState extends State<DaikuShop> {
                             const SizedBox(width: 4),
                             Expanded(child: FittedBox(
                               fit: BoxFit.scaleDown,
-                              alignment: Alignment.centerLeft,
-                              child: Text('$balance ことほドル',
+                              alignment: Alignment.centerRight,
+                              child: Text('$balance',
                                 key: const ValueKey('kotohodollar-balance'),
+                                semanticsLabel: '所持ことほドル $balance',
                                 style: const TextStyle(
+                                  fontSize: 20,
                                   fontWeight: FontWeight.bold, color: _paper)),
                             )),
                           ]),
@@ -385,8 +387,10 @@ class _DaikuShopState extends State<DaikuShop> {
                                   width: 18, height: 18, fit: BoxFit.contain,
                                   excludeFromSemantics: true),
                                 const SizedBox(width: 4),
-                                Text('$price ことほドル',
-                                  style: const TextStyle(color: _ink)),
+                                Text('$price',
+                                  semanticsLabel: '価格 $price ことほドル',
+                                  style: const TextStyle(
+                                    color: _ink, fontWeight: FontWeight.bold)),
                               ],
                             ),
                           ),

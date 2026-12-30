@@ -92,7 +92,8 @@ void main() {
         closeTo(tester.getTopRight(find.byType(GachaHud)).dx, .01));
     expect(tester.widget<Text>(find.byKey(const ValueKey('total-points'))).data,
         '190');
-    expect(find.text('ことほぎ'), findsOneWidget);
+    expect(find.text('ことほぎ'), findsNothing);
+    expect(find.bySemanticsLabel('ことほぎ 190'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

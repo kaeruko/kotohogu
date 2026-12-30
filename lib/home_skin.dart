@@ -228,18 +228,6 @@ class CompactCurrencyBar extends StatelessWidget {
                         excludeFromSemantics: true),
                       SizedBox(width: width * .025),
                       Expanded(
-                        flex: 5,
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerLeft,
-                          child: Text(label, maxLines: 1, softWrap: false,
-                            style: const TextStyle(color: Color(0xFFFFEFCD),
-                              fontSize: 13, fontWeight: FontWeight.w700)),
-                        ),
-                      ),
-                      SizedBox(width: width * .025),
-                      Expanded(
-                        flex: 6,
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
                           alignment: Alignment.centerRight,

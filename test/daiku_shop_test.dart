@@ -134,7 +134,7 @@ void main() {
   testWidgets('buying furniture spends kotohodollar, not kotohogi', (tester) async {
     final (controller, dollars) = await openShop(tester);
     expect(_kotohogi(controller), 0);
-    expect(find.text('80 ことほドル'), findsOneWidget);
+    expect(tester.widget<Text>(find.byKey(const ValueKey('kotohodollar-balance'))).data, '80');
     expect(find.text('ことほぎ'), findsNothing);
     expect(find.byWidgetPredicate(_isKotohodollarIcon), findsWidgets);
 
@@ -142,7 +142,7 @@ void main() {
 
     expect(controller.progress!.roomInventory.owned('bunny'), 1);
     expect((await dollars.load()).balance, 50);
-    expect(find.text('50 ことほドル'), findsOneWidget);
+    expect(tester.widget<Text>(find.byKey(const ValueKey('kotohodollar-balance'))).data, '50');
     expect(find.text('まいど！ おうちに飾ってみてくれよな。'), findsOneWidget);
     expect(_kotohogi(controller), 0);
     expect(tester.takeException(), isNull);
@@ -156,7 +156,7 @@ void main() {
       },
     );
     expect(controller.progress!.roomInventory.owned('bunny'), 1);
-    expect(find.text('80 ことほドル'), findsOneWidget);
+    expect(tester.widget<Text>(find.byKey(const ValueKey('kotohodollar-balance'))).data, '80');
 
     await tester.tap(find.text('売る'));
     await tester.pumpAndSettle();
@@ -164,7 +164,7 @@ void main() {
 
     expect(controller.progress!.roomInventory.owned('bunny'), 0);
     expect((await dollars.load()).balance, 95);
-    expect(find.text('95 ことほドル'), findsOneWidget);
+    expect(tester.widget<Text>(find.byKey(const ValueKey('kotohodollar-balance'))).data, '95');
     expect(find.text('また必要になったら来てくれよな。'), findsOneWidget);
     expect(_kotohogi(controller), 0);
     expect(tester.takeException(), isNull);
@@ -173,7 +173,7 @@ void main() {
   testWidgets('buy button stays disabled when kotohodollar is short', (tester) async {
     final (controller, dollars) = await openShop(tester, fundLevel: DojoLevel.entry);
     expect((await dollars.load()).balance, 5);
-    expect(find.text('5 ことほドル'), findsOneWidget);
+    expect(tester.widget<Text>(find.byKey(const ValueKey('kotohodollar-balance'))).data, '5');
     final button = find.byKey(const ValueKey('shop-buy-bunny'));
     await tester.ensureVisible(button);
     await tester.pumpAndSettle();

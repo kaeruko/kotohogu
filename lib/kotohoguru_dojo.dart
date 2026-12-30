@@ -215,7 +215,9 @@ class _KotohoguruDojoState extends State<KotohoguruDojo> {
                             Flexible(
                               child: Text(
                                 '${_mode == DojoMode.solo ? 'クリア' : '勝利'}報酬：'
-                                '${kotohodollarReward(level)} ことほドル',
+                                '${kotohodollarReward(level)}',
+                                semanticsLabel:
+                                    '${_mode == DojoMode.solo ? 'クリア' : '勝利'}報酬 ${kotohodollarReward(level)} ことほドル',
                                 style: const TextStyle(
                                   fontSize: 13,
                                   color: sudokuInk,
@@ -359,8 +361,9 @@ class _KotohoguruDojoState extends State<KotohoguruDojo> {
                               ),
                               const SizedBox(width: 6),
                               Text(
-                                '所持金：${ledger.balance} ことほドル',
+                                '${ledger.balance}',
                                 key: const ValueKey('kotohodollar-balance'),
+                                semanticsLabel: '所持ことほドル ${ledger.balance}',
                                 style: const TextStyle(
                                   color: sudokuInk,
                                   fontSize: 18,

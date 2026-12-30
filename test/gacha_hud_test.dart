@@ -67,6 +67,8 @@ void main() {
       expect(tester.getSize(bar).width,
           closeTo(available * GachaHud.balanceShare *
               GachaHud.kotohogiBarScale, .02));
+      expect(find.text('ことほぎ'), findsNothing);
+      expect(find.text('ことほドル'), findsNothing);
       expect(tester.getSize(bar).width, greaterThan(tester.getSize(name).width));
       expect(tester.getRect(name).right, lessThan(tester.getRect(bar).left));
       expect(tester.getSize(bar).height,
