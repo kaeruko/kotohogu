@@ -104,7 +104,11 @@ class _KotohodollarHudState extends State<_KotohodollarHud> {
     }
   }
 
-  void _refresh() => setState(() => _ledger = widget.store.load());
+  void _refresh() {
+    setState(() {
+      _ledger = widget.store.load();
+    });
+  }
 
   @override
   void dispose() {
