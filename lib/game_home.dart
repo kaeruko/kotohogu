@@ -298,27 +298,6 @@ class _GameHomeState extends State<GameHome> {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 12),
-                      Container(
-                        key: const ValueKey('home-footer-message'),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 5,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0xF5FFF4DA),
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: const Text(
-                          'あなたのペースで、できたことをひとつずつ。',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: wood,
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
                     ],
                   ),
                 ),
