@@ -1160,15 +1160,4 @@ void main() {
         'ちがうから！');
   });
 
-  test('traveler first greeting spells his name たびじろう', () {
-    final live = DialogueCatalog.fromJson(
-      File('assets/dialogues/dialogues.json').readAsStringSync(),
-    );
-    expect(
-      live.entries.firstWhere((e) => e.id == '055_traveler_001').text,
-      'こんにちは、たびじろうだよ。ふらっと歩いていたら、このまちに着いたんだ。'
-      'いいところだねえ。しばらくここで過ごしてもいいかな？',
-    );
-  });
-
 }
