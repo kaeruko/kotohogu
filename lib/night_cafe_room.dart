@@ -172,7 +172,7 @@ class _NightCafeRoomState extends State<NightCafeRoom>
       backgroundColor: const Color(0xFF231E2B),
       appBar: AppBar(
         title: const Text('夜カフェ'),
-        leading: BackButton(onPressed: _returnToShopping),
+        leading: BackButton(key: const ValueKey('night-cafe-return-shopping'), onPressed: _returnToShopping),
       ),
       body: Stack(
         fit: StackFit.expand,
@@ -197,20 +197,6 @@ class _NightCafeRoomState extends State<NightCafeRoom>
                       if (_orders.containsKey(resident)) _food(resident, guests),
                     for (final resident in guests) _guest(resident),
                   ],
-                ),
-              ),
-            ),
-          ),
-          SafeArea(
-            child: Align(
-              alignment: Alignment.topLeft,
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: FilledButton.tonalIcon(
-                  key: const ValueKey('night-cafe-return-shopping'),
-                  onPressed: _returnToShopping,
-                  icon: const Icon(Icons.arrow_back),
-                  label: const Text('商店街にもどる'),
                 ),
               ),
             ),

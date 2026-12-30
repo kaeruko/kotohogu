@@ -166,7 +166,7 @@ class _CommunityCenterRoomState extends State<CommunityCenterRoom> {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: const Color(0xFFFFF3DC),
-    appBar: AppBar(title: const Text('公民館')),
+    appBar: AppBar(title: const Text('公民館'), leading: const BackButton(key: ValueKey('community-center-return-village'))),
     body: Stack(
       fit: StackFit.expand,
       children: [
@@ -190,34 +190,6 @@ class _CommunityCenterRoomState extends State<CommunityCenterRoom> {
                     if (!widget.hideShoppingMother ||
                         resident != familyOutingMother)
                       _instructor(resident),
-                  // The entrance is part of the background artwork.
-                  // Include the doormat so the exit stays reachable when cropped.
-                  Positioned(
-                    left: 290,
-                    top: 1130,
-                    width: 360,
-                    height: 542,
-                    child: Semantics(
-                      label: '玄関・のんびり里にもどる',
-                      button: true,
-                      child: Tooltip(
-                        message: 'のんびり里にもどる',
-                        child: GestureDetector(
-                          key: const ValueKey('community-center-return-village'),
-                          behavior: HitTestBehavior.opaque,
-                          onTap: () => Navigator.of(context).pop(),
-                          child: const Align(
-                            alignment: Alignment(0, -.85),
-                            child: SizedBox(
-                              width: 96,
-                              height: 96,
-                              child: CustomPaint(painter: _ExitArrowPainter()),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
                   // Keep the stair sign anchored to the artwork, including
                   // when BoxFit.cover crops the sides on tall phones.
                   Positioned(
@@ -259,38 +231,4 @@ class _CommunityCenterRoomState extends State<CommunityCenterRoom> {
       ],
     ),
   );
-}
-
-
-/// A transparent, resolution-independent exit arrow.
-class _ExitArrowPainter extends CustomPainter {
-  const _ExitArrowPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.save();
-    canvas.scale(size.width / 48, size.height / 48);
-    final arrow = Path()
-      ..moveTo(24, 44)
-      ..lineTo(44, 24)
-      ..lineTo(33, 24)
-      ..lineTo(33, 4)
-      ..lineTo(15, 4)
-      ..lineTo(15, 24)
-      ..lineTo(4, 24)
-      ..close();
-    canvas.drawPath(arrow, Paint()..color = const Color(0xFF3999E5));
-    canvas.drawPath(
-      arrow,
-      Paint()
-        ..color = const Color(0xFF2268A5)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.5
-        ..strokeJoin = StrokeJoin.round,
-    );
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(covariant _ExitArrowPainter oldDelegate) => false;
 }

@@ -123,7 +123,7 @@ class _SalonRoomState extends State<SalonRoom> {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: const Color(0xFFFFF3DC),
-    appBar: AppBar(title: const Text('桜の美容室')),
+    appBar: AppBar(title: const Text('桜の美容室'), leading: const BackButton(key: ValueKey('salon-return-village'))),
     body: Stack(
       fit: StackFit.expand,
       children: [
@@ -152,20 +152,6 @@ class _SalonRoomState extends State<SalonRoom> {
                       ).indexed)
                     _salonResident(context, resident, index),
                 ],
-              ),
-            ),
-          ),
-        ),
-        SafeArea(
-          child: Align(
-            alignment: Alignment.topLeft,
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: FilledButton.tonalIcon(
-                key: const ValueKey('salon-return-village'),
-                onPressed: () => Navigator.of(context).pop(),
-                icon: const Icon(Icons.arrow_back),
-                label: const Text('里山にもどる'),
               ),
             ),
           ),

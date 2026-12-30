@@ -115,7 +115,7 @@ class _BakeryRoomState extends State<BakeryRoom> {
     final staff = bakeryResidents(widget.ownedResidents);
     return Scaffold(
     backgroundColor: const Color(0xFFFFF3DC),
-    appBar: AppBar(title: const Text('洋菓子店')),
+    appBar: AppBar(title: const Text('洋菓子店'), leading: const BackButton(key: ValueKey('bakery-return-shopping'))),
     body: Stack(
       fit: StackFit.expand,
       children: [
@@ -140,20 +140,6 @@ class _BakeryRoomState extends State<BakeryRoom> {
                   for (var index = 0; index < widget.customers.length; index++)
                     _customer(index, staff.length),
                 ],
-              ),
-            ),
-          ),
-        ),
-        SafeArea(
-          child: Align(
-            alignment: Alignment.topLeft,
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: FilledButton.tonalIcon(
-                key: const ValueKey('bakery-return-shopping'),
-                onPressed: () => Navigator.of(context).pop(),
-                icon: const Icon(Icons.arrow_back),
-                label: const Text('商店街にもどる'),
               ),
             ),
           ),
