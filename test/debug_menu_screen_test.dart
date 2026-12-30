@@ -28,7 +28,7 @@ void main() {
           onAddTickets: (_) async => true,
           onAdvanceOyasumi: () async => true,
           onResetOyasumi: () async => true,
-          onResidentOwnedChanged: (_, __) async {},
+          onResidentOwnedChanged: (_, _) async {},
           salonUnlockMode: SalonUnlockDebugMode.normal,
           onSalonUnlockModeChanged: (_) {},
           busy: false,
