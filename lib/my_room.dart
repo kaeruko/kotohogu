@@ -45,7 +45,7 @@ class _MyRoomState extends State<MyRoom> {
     _camera.dispose();
     super.dispose();
   }
-  final categories = {for (final slot in RoomSlot.values) slot: GlobalKey()};
+  final categories = {for (final group in RoomCategory.values) group: GlobalKey()};
 
   void _switchStyle(RoomStyle style) {
     if (saving || style == draft.style) return;
@@ -58,14 +58,15 @@ class _MyRoomState extends State<MyRoom> {
       _resetCamera();
       ScaffoldMessenger.of(context).hideCurrentSnackBar();
     }
-    final sameCategory = selected == slot;
+    final group = RoomCategory.of(slot);
+    final sameCategory = selected != null && RoomCategory.of(selected!) == group;
     setState(() {
       selected = slot;
       selectedIndex = index;
     });
     if (sameCategory) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final tab = categories[slot]!.currentContext;
+      final tab = categories[group]!.currentContext;
       if (tab == null) return;
       Scrollable.ensureVisible(
         tab,
@@ -121,6 +122,32 @@ class _MyRoomState extends State<MyRoom> {
     setState(() {
       draft = next;
       if (selectedIndex >= draft.pieces(slot).length) selectedIndex--;
+    });
+  }
+
+  // Selecting an item in another underlying slot never replaces furniture
+  // in that slot. Select its existing copy, or add it if none is placed.
+  void _chooseGrouped(RoomSlot slot, RoomSlot target, String? item) {
+    if (slot == target) {
+      _choose(slot, item);
+      return;
+    }
+    if (saving || item == null || widget.inventory.owned(item) == 0) return;
+    final pieces = draft.pieces(target);
+    final existing = pieces.indexWhere((piece) => piece.item == item);
+    if (existing >= 0) {
+      _select(target, existing);
+      return;
+    }
+    final next = pieces.first.item == null
+        ? draft.choose(target, item)
+        : draft.duplicate(target, index: pieces.length - 1)
+            .choose(target, item, index: pieces.length);
+    if (!_canPlace(next)) return;
+    setState(() {
+      draft = next;
+      selected = target;
+      selectedIndex = next.pieces(target).length - 1;
     });
   }
 
@@ -371,11 +398,12 @@ class _MyRoomState extends State<MyRoom> {
   }
 
   Widget _editor(RoomSlot slot) {
-    final items = slot.choices;
+    final group = RoomCategory.of(slot);
+    final itemSlots = group.itemSlots(slot);
     final pieces = draft.pieces(slot);
     final current = pieces[selectedIndex].item;
     final choices = [
-      ...items.keys.where((item) => widget.inventory.owned(item) > 0),
+      ...itemSlots.keys.where((item) => widget.inventory.owned(item) > 0),
       null,
     ];
     return DecoratedBox(
@@ -424,7 +452,7 @@ class _MyRoomState extends State<MyRoom> {
               scrollDirection: Axis.horizontal,
               child: Row(
                 children: [
-                  for (final category in RoomSlot.shared)
+                  for (final category in RoomCategory.values)
                     Padding(
                       key: categories[category],
                       padding: const EdgeInsets.symmetric(horizontal: 2),
@@ -432,7 +460,7 @@ class _MyRoomState extends State<MyRoom> {
                         key: ValueKey('category-${category.name}'),
                         label: Text(category.label),
                         showCheckmark: false,
-                        selected: category == slot,
+                        selected: category == group,
                         selectedColor: gold,
                         backgroundColor: Colors.transparent,
                         labelStyle: const TextStyle(
@@ -440,7 +468,7 @@ class _MyRoomState extends State<MyRoom> {
                           fontWeight: FontWeight.bold,
                         ),
                         onSelected: (_) {
-                          if (category != selected) _select(category);
+                          if (category != group) _select(category.slots.first);
                         },
                       ),
                     ),
@@ -454,7 +482,7 @@ class _MyRoomState extends State<MyRoom> {
                   118.0,
                 );
                 return SingleChildScrollView(
-                  key: ValueKey(slot),
+                  key: ValueKey(group),
                   scrollDirection: Axis.horizontal,
                   child: Row(
                     children: [
@@ -463,13 +491,17 @@ class _MyRoomState extends State<MyRoom> {
                           width: width,
                           child: _Choice(
                             item: item,
-                            label: items[item] ?? 'はずす',
+                            label: item == null
+                                ? 'はずす'
+                                : itemSlots[item]!.choices[item]!,
                             active: slot.category == RoomSlot.floor
                                 ? (item == null || RoomSlot.isTiledFloor(item)
                                     ? item == floorStamp
                                     : item == current)
                                 : current == item,
-                            onTap: () => _choose(slot, item),
+                            onTap: () => _chooseGrouped(
+                              slot, item == null ? slot : itemSlots[item]!, item,
+                            ),
                           ),
                         ),
                     ],

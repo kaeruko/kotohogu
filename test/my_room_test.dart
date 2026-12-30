@@ -15,6 +15,65 @@ RoomInventory _testInventory() => RoomInventory({
 });
 
 void main() {
+  test('ten display groups cover all shared slots without changing the catalog', () {
+    expect(RoomCategory.values, hasLength(10));
+    final slots = RoomCategory.values.expand((group) => group.slots).toList();
+    expect(slots, unorderedEquals(RoomSlot.shared));
+    expect(slots.toSet(), hasLength(slots.length));
+    for (final slot in RoomSlot.shared) {
+      final group = RoomCategory.of(slot);
+      expect(group.slots, contains(slot));
+      final items = group.itemSlots(slot);
+      expect(items.keys, unorderedEquals(
+        group.slots.expand((member) => member.choices.keys).toSet(),
+      ));
+      for (final item in slot.choices.keys) {
+        expect(items[item], slot);
+      }
+    }
+    expect(RoomCategory.of(RoomSlot.trees), RoomCategory.plants);
+    expect(RoomCategory.of(RoomSlot.shrubs), RoomCategory.plants);
+    expect(RoomCategory.of(RoomSlot.rocks), RoomCategory.plants);
+  });
+
+  testWidgets('one plants tab places trees and shrubs without replacing either',
+      (tester) async {
+    RoomLayout? saved;
+    await tester.pumpWidget(MaterialApp(
+      home: MyRoom(
+        playerName: 'アキ',
+        initial: const RoomLayout.starting(),
+        inventory: _testInventory(),
+        onSave: (value) async {
+          saved = value;
+          return true;
+        },
+      ),
+    ));
+    await tester.pumpAndSettle();
+    Future<void> tap(String key) async {
+      final finder = find.byKey(ValueKey(key));
+      await tester.ensureVisible(finder);
+      await tester.pumpAndSettle();
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+    }
+
+    await tap('edit-room');
+    expect(find.byType(ChoiceChip), findsNWidgets(10));
+    await tap('category-plants');
+    expect(find.byKey(const ValueKey('category-trees')), findsNothing);
+    expect(find.byKey(const ValueKey('category-shrubs')), findsNothing);
+    await tap('choose-woodland_sapling');
+    await tap('choose-woodland_hydrangea');
+    await tap('choose-woodland_sapling');
+    await tap('save-room');
+    expect(saved![RoomSlot.trees].item, 'woodland_sapling');
+    expect(saved![RoomSlot.shrubs].item, 'woodland_hydrangea');
+    expect(saved!.pieces(RoomSlot.trees), hasLength(1));
+    expect(tester.takeException(), isNull);
+  });
+
   test('all shared categories allow independent copies except surfaces', () {
     var layout = const RoomLayout.initial();
     for (final slot in RoomSlot.shared) {

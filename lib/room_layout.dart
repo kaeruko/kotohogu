@@ -475,6 +475,46 @@ enum RoomSlot {
   }
 }
 
+/// The ten player-facing tabs. Keep the original slots underneath so saved
+/// layouts, presets, prices and remote furniture IDs remain compatible.
+enum RoomCategory {
+  house('おうち', [RoomSlot.house]),
+  floor('床', [RoomSlot.floor]),
+  wall('壁紙', [RoomSlot.wall]),
+  bed('寝床', [RoomSlot.bed]),
+  seat('家具', [RoomSlot.seat, RoomSlot.table, RoomSlot.storage]),
+  light('照明', [RoomSlot.light]),
+  plants('植物・岩', [
+    RoomSlot.plants, RoomSlot.trees, RoomSlot.shrubs, RoomSlot.rocks,
+  ]),
+  ornament('飾り', [
+    RoomSlot.ornament, RoomSlot.plush, RoomSlot.branch,
+    RoomSlot.window, RoomSlot.wallArt,
+  ]),
+  fabric('布もの', [RoomSlot.fabric, RoomSlot.pillow, RoomSlot.rug]),
+  food('暮らし', [RoomSlot.food, RoomSlot.hobby]);
+
+  const RoomCategory(this.label, this.slots);
+  final String label;
+  final List<RoomSlot> slots;
+
+  static RoomCategory of(RoomSlot slot) =>
+      values.singleWhere((group) => group.slots.contains(slot.category));
+
+  /// A shared item (e.g. a plush toy) appears once, preferring the slot
+  /// currently being edited. All other items keep their original slot.
+  Map<String, RoomSlot> itemSlots(RoomSlot selected) {
+    if (!slots.contains(selected)) {
+      throw ArgumentError.value(selected, 'selected');
+    }
+    return {
+      for (final slot in slots.reversed)
+        for (final item in slot.choices.keys) item: slot,
+      for (final item in selected.choices.keys) item: selected,
+    };
+  }
+}
+
 typedef RoomPiece = ({String? item, double x, double y, bool flipped});
 
 class RoomLayout {

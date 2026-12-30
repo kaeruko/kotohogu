@@ -183,10 +183,10 @@ class _DaikuShopState extends State<DaikuShop> {
     final inventory = progress.roomInventory;
     final ready = !widget.controller.busy && widget.controller.failure == null;
     final catalog = RoomInventory.catalog;
-    final categories = RoomSlot.shared
-        .where((slot) => catalog.values.contains(slot));
+    final categories = RoomCategory.values.where(
+        (group) => catalog.values.any(group.slots.contains));
     final items = catalog.entries.where((entry) =>
-        (category == 'all' || entry.value.name == category) &&
+        (category == 'all' || RoomCategory.of(entry.value).name == category) &&
         (!selling || inventory.owned(entry.key) > 0)).toList();
 
     return Scaffold(
@@ -318,7 +318,7 @@ class _DaikuShopState extends State<DaikuShop> {
                       child: Row(children: [
                         for (final entry in <(String, String)>[
                           ('all', 'すべて'),
-                          for (final slot in categories) (slot.name, slot.label),
+                          for (final group in categories) (group.name, group.label),
                         ])
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 3),
