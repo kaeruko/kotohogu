@@ -404,12 +404,24 @@ class _MyRoomState extends State<MyRoom> {
                 TextButton.icon(
                   onPressed: () {
                     final next = draft.resetCurrent();
-                    if (!_canPlace(next)) return;
+                    final skipped = RoomInventory.placedCounts(next).keys
+                        .where((item) => widget.inventory.owned(item) == 0);
                     setState(() {
-                      draft = next;
+                      draft = next.withoutUnownedItems(
+                        (item) => widget.inventory.owned(item) > 0,
+                      );
                       floorStamp = null;
                       selectedIndex = 0;
                     });
+                    if (skipped.isNotEmpty) {
+                      ScaffoldMessenger.of(context)
+                        ..hideCurrentSnackBar()
+                        ..showSnackBar(const SnackBar(
+                          content: Text(
+                            '持ってない家具は外したままにしたよ。だいくさんのお店で探してみよう。',
+                          ),
+                        ));
+                    }
                   },
                   icon: const Icon(Icons.restart_alt, size: 18),
                   label: const Text('初期配置'),

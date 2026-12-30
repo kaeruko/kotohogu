@@ -429,6 +429,27 @@ class RoomLayout {
   // explicit reset of the entire shared scene.
   RoomLayout resetCurrent() => RoomLayout.preset(style);
 
+  // Drop preset pieces the player no longer owns, keeping their positions.
+  // A sold piece must not block the whole reset: the room still gets
+  // everything owned back, and the missing slots simply stay empty.
+  RoomLayout withoutUnownedItems(bool Function(String item) owns) {
+    var layout = this;
+    for (final slot in RoomSlot.shared) {
+      layout = layout._replace(slot, [
+        for (final piece in pieces(slot))
+          (
+            item: piece.item != null && owns(piece.item!)
+                ? piece.item
+                : null,
+            x: piece.x,
+            y: piece.y,
+            flipped: piece.flipped,
+          ),
+      ]);
+    }
+    return layout;
+  }
+
   // Clear every shared category, including all copies and both surfaces.
   // Keep the background and an empty entry so each category can be used again.
   RoomLayout clearAll() {
