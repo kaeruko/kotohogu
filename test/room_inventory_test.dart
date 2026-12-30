@@ -23,24 +23,24 @@ int _balance(Progress progress) =>
 void main() {
   test('furniture purchase, placement and sale leave the kotohogi balance untouched while gacha still spends it', () {
     final initial = _funded();
-    expect(initial.roomInventory.owned('teddy'), 0);
+    expect(initial.roomInventory.owned('bunny'), 0);
     expect(initial.roomInventory.allows(initial.room), isTrue);
-    expect(() => initial.withRoom(initial.room.choose(RoomSlot.plush, 'teddy')),
+    expect(() => initial.withRoom(initial.room.choose(RoomSlot.plush, 'bunny')),
         throwsStateError);
 
-    var progress = initial.buyFurniture('teddy').buyFurniture('teddy');
+    var progress = initial.buyFurniture('bunny').buyFurniture('bunny');
     expect(progress.points, initial.points);
     expect(_balance(progress), _balance(initial));
-    expect(progress.roomInventory.owned('teddy'), 2);
+    expect(progress.roomInventory.owned('bunny'), 2);
 
-    final one = progress.room.choose(RoomSlot.plush, 'teddy');
+    final one = progress.room.choose(RoomSlot.plush, 'bunny');
     final two = one.duplicate(RoomSlot.plush);
     progress = progress.withRoom(two);
     expect(() => progress.withRoom(two.duplicate(RoomSlot.plush)), throwsStateError);
-    expect(() => progress.sellFurniture('teddy'), throwsStateError);
+    expect(() => progress.sellFurniture('bunny'), throwsStateError);
 
-    progress = progress.withRoom(one).sellFurniture('teddy');
-    expect(progress.roomInventory.owned('teddy'), 1);
+    progress = progress.withRoom(one).sellFurniture('bunny');
+    expect(progress.roomInventory.owned('bunny'), 1);
     expect(_balance(progress), _balance(initial));
 
     final beforeDraw = _balance(progress);
@@ -76,7 +76,7 @@ void main() {
     expect(restored.roomInventory.owned('hammock'), 0);
   });
 
-  test('a new player owns the starting room and the original forest set', () {
+  test('a new player owns the starting room and both theme presets', () {
     final initial = Progress.empty(_today);
     expect(initial.room.toJson(), const RoomLayout.starting().toJson());
     expect(initial.roomInventory.allows(initial.room), isTrue);
@@ -103,14 +103,34 @@ void main() {
     ]) {
       expect(initial.roomInventory.owned(item), 1, reason: item);
     }
+    // The plain-background preset is owned too, so 初期配置 works fully
+    // on either background from the start.
+    for (final item in [
+      'pine_floor',
+      'flower_wall',
+      'flower_bed',
+      'bear_sofa',
+      'monstera',
+      'paw_rug',
+      'ivy_bookcase',
+      'curtain_window',
+      'bear_shelf',
+      'teddy',
+    ]) {
+      expect(initial.roomInventory.owned(item), 1, reason: item);
+    }
     final oldRoom = const RoomLayout.initial();
     expect(initial.roomInventory.allows(oldRoom), isTrue);
+    expect(
+      initial.roomInventory.allows(RoomLayout.preset(RoomStyle.sunlit)),
+      isTrue,
+    );
   });
 
   test('a save containing unowned placements fails instead of granting them', () {
     final progress = _funded();
     final raw = jsonDecode(progress.encode()) as Map<String, dynamic>;
-    raw['room'] = progress.room.choose(RoomSlot.plush, 'teddy').toJson();
+    raw['room'] = progress.room.choose(RoomSlot.plush, 'bunny').toJson();
     expect(() => Progress.decode(jsonEncode(raw)), throwsFormatException);
   });
 
@@ -122,10 +142,10 @@ void main() {
     final before = controller.progress!;
     final error = StateError('disk unavailable');
     store.saveError = error;
-    expect(await controller.buyFurniture('teddy'), isFalse);
+    expect(await controller.buyFurniture('bunny'), isFalse);
     expect(controller.progress, same(before));
     expect(controller.failure!.error, same(error));
-    expect(Progress.decode(store.raw!).roomInventory.owned('teddy'), 0);
+    expect(Progress.decode(store.raw!).roomInventory.owned('bunny'), 0);
     expect(_balance(Progress.decode(store.raw!)), _balance(before));
   });
 }

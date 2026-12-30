@@ -68,9 +68,9 @@ void main() {
     expect(find.text('ことほぎ'), findsNothing);
     expect(find.byWidgetPredicate(_isKotohodollarIcon), findsWidgets);
 
-    await tapTrade(tester, 'shop-buy-teddy', '買う');
+    await tapTrade(tester, 'shop-buy-bunny', '買う');
 
-    expect(controller.progress!.roomInventory.owned('teddy'), 1);
+    expect(controller.progress!.roomInventory.owned('bunny'), 1);
     expect((await dollars.load()).balance, 50);
     expect(find.text('50 ことほドル'), findsOneWidget);
     expect(find.text('まいど！ おうちに飾ってみてくれよな。'), findsOneWidget);
@@ -82,17 +82,17 @@ void main() {
     final (controller, dollars) = await openShop(
       tester,
       seed: (controller) async {
-        expect(await controller.buyFurniture('teddy'), isTrue);
+        expect(await controller.buyFurniture('bunny'), isTrue);
       },
     );
-    expect(controller.progress!.roomInventory.owned('teddy'), 1);
+    expect(controller.progress!.roomInventory.owned('bunny'), 1);
     expect(find.text('80 ことほドル'), findsOneWidget);
 
     await tester.tap(find.text('売る'));
     await tester.pumpAndSettle();
-    await tapTrade(tester, 'shop-sell-teddy', '売る');
+    await tapTrade(tester, 'shop-sell-bunny', '売る');
 
-    expect(controller.progress!.roomInventory.owned('teddy'), 0);
+    expect(controller.progress!.roomInventory.owned('bunny'), 0);
     expect((await dollars.load()).balance, 95);
     expect(find.text('95 ことほドル'), findsOneWidget);
     expect(find.text('また必要になったら来てくれよな。'), findsOneWidget);
@@ -104,11 +104,11 @@ void main() {
     final (controller, dollars) = await openShop(tester, fundLevel: DojoLevel.entry);
     expect((await dollars.load()).balance, 5);
     expect(find.text('5 ことほドル'), findsOneWidget);
-    final button = find.byKey(const ValueKey('shop-buy-teddy'));
+    final button = find.byKey(const ValueKey('shop-buy-bunny'));
     await tester.ensureVisible(button);
     await tester.pumpAndSettle();
     expect(tester.widget<FilledButton>(button).onPressed, isNull);
-    expect(controller.progress!.roomInventory.owned('teddy'), 0);
+    expect(controller.progress!.roomInventory.owned('bunny'), 0);
     expect(tester.takeException(), isNull);
   });
 }
