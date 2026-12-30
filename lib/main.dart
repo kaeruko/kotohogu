@@ -1398,7 +1398,6 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
                           progress: progress,
                           onMissions: () => _selectPage(1),
                           onTown: () => _selectPage(2),
-                          onRoom: controller.busy || !_roomOpened(progress) ? null : _openRoom,
                           onResident: _showDialogue,
                           night: _clubScene(progress).night,
                         ),
