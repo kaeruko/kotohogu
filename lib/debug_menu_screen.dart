@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'dev_tools.dart';
+import 'dojo_ledger.dart';
 import 'home_skin.dart';
 import 'local_content_preview.dart';
 import 'progress.dart';
@@ -25,6 +26,7 @@ class DebugMenuScreen extends StatelessWidget {
     required this.salonUnlockMode,
     required this.onSalonUnlockModeChanged,
     required this.busy,
+    this.kotohodollarStore,
     this.drawBackground = true,
   });
 
@@ -44,6 +46,7 @@ class DebugMenuScreen extends StatelessWidget {
   final SalonUnlockDebugMode salonUnlockMode;
   final ValueChanged<SalonUnlockDebugMode> onSalonUnlockModeChanged;
   final bool busy;
+  final DojoLedgerStore? kotohodollarStore;
 
   Future<void> _addTickets(BuildContext context, int amount) async {
     if (busy) return;
@@ -532,6 +535,13 @@ class DebugMenuScreen extends StatelessWidget {
                 const SizedBox(height: 20),
                 const Divider(),
                 const SizedBox(height: 8),
+                _KotohodollarDebugSection(
+                  store: kotohodollarStore ?? DojoLedgerStore.shared,
+                  busy: busy,
+                ),
+                const SizedBox(height: 20),
+                const Divider(),
+                const SizedBox(height: 8),
                 const Text(
                   'ミッション達成状態のリセット',
                   style: TextStyle(
@@ -575,4 +585,101 @@ class DebugMenuScreen extends StatelessWidget {
       ),
     ],
   );
+}
+
+/// Debug-only section for topping up the kotohodollar wallet, next to the
+/// kotohogi section. The balance lives in [DojoLedgerStore], so it is
+/// loaded asynchronously and refreshed after every successful top-up.
+class _KotohodollarDebugSection extends StatefulWidget {
+  const _KotohodollarDebugSection({required this.store, required this.busy});
+
+  final DojoLedgerStore store;
+  final bool busy;
+
+  @override
+  State<_KotohodollarDebugSection> createState() =>
+      _KotohodollarDebugSectionState();
+}
+
+class _KotohodollarDebugSectionState extends State<_KotohodollarDebugSection> {
+  late Future<DojoLedger> _balance = widget.store.load();
+  bool _adding = false;
+
+  Future<void> _add(int amount) async {
+    if (widget.busy || _adding) return;
+    setState(() => _adding = true);
+    try {
+      final ledger = await widget.store.trade(-amount);
+      if (!mounted) return;
+      setState(() {
+        _balance = Future.value(ledger);
+        _adding = false;
+      });
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('テスト用ことほドルを$amount追加しました')));
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _adding = false);
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('ことほドルの追加に失敗しました')));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final disabled = widget.busy || _adding;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'テスト用ことほドルの追加',
+          style: TextStyle(
+            color: wood,
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 8),
+        FutureBuilder<DojoLedger>(
+          future: _balance,
+          builder: (context, snapshot) {
+            final balance = snapshot.data?.balance;
+            return Text(
+              snapshot.hasError
+                  ? '所持ことほドル：読み込めませんでした'
+                  : balance == null
+                  ? '所持ことほドル：読み込み中…'
+                  : '所持ことほドル：$balance',
+              key: const ValueKey('debug-kotohodollar-balance'),
+              style: const TextStyle(color: wood),
+            );
+          },
+        ),
+        const SizedBox(height: 6),
+        const Text(
+          '動作確認用です。道場の報酬とは別に増やせます。',
+          style: TextStyle(color: wood, fontSize: 12, height: 1.6),
+        ),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 12,
+          runSpacing: 8,
+          children: [
+            OutlinedButton.icon(
+              key: const ValueKey('debug-add-kotohodollar-30'),
+              onPressed: disabled ? null : () => _add(30),
+              icon: const Icon(Icons.monetization_on_outlined),
+              label: const Text('ことほドル +30'),
+            ),
+            OutlinedButton.icon(
+              key: const ValueKey('debug-add-kotohodollar-300'),
+              onPressed: disabled ? null : () => _add(300),
+              icon: const Icon(Icons.monetization_on_outlined),
+              label: const Text('ことほドル +300'),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
 }
