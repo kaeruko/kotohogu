@@ -205,7 +205,14 @@ class _CommunityCenterRoomState extends State<CommunityCenterRoom> {
                           key: const ValueKey('community-center-return-village'),
                           behavior: HitTestBehavior.opaque,
                           onTap: () => Navigator.of(context).pop(),
-                          child: const SizedBox.expand(),
+                          child: const Align(
+                            alignment: Alignment(0, .35),
+                            child: SizedBox(
+                              width: 96,
+                              height: 96,
+                              child: CustomPaint(painter: _ExitArrowPainter()),
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -251,4 +258,38 @@ class _CommunityCenterRoomState extends State<CommunityCenterRoom> {
       ],
     ),
   );
+}
+
+
+/// A transparent, resolution-independent exit arrow.
+class _ExitArrowPainter extends CustomPainter {
+  const _ExitArrowPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 48, size.height / 48);
+    final arrow = Path()
+      ..moveTo(24, 44)
+      ..lineTo(44, 24)
+      ..lineTo(33, 24)
+      ..lineTo(33, 4)
+      ..lineTo(15, 4)
+      ..lineTo(15, 24)
+      ..lineTo(4, 24)
+      ..close();
+    canvas.drawPath(arrow, Paint()..color = const Color(0xFF3999E5));
+    canvas.drawPath(
+      arrow,
+      Paint()
+        ..color = const Color(0xFF2268A5)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5
+        ..strokeJoin = StrokeJoin.round,
+    );
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _ExitArrowPainter oldDelegate) => false;
 }
