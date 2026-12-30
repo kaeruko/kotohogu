@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import 'resident_collection.dart';
+import 'ui_nine_slice.dart';
 import 'google_drive_content_source.dart';
 import 'local_content_preview.dart';
 
@@ -144,12 +145,23 @@ void showResidentCollection(BuildContext context, ResidentCollection owned,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text(
-              '住民一覧',
-              style: TextStyle(
-                fontWeight: FontWeight.w900,
-                fontSize: 22,
-                color: Color(0xFF522A19),
+            const UiNineSlice(
+              key: ValueKey('resident-collection-title-art'),
+              assetPath: 'assets/ui/story/title_sakura.png',
+              sourceSize: Size(1424, 224),
+              sourceCenter: Rect.fromLTRB(370, 112, 1054, 128),
+              height: 56,
+              minimumCenterWidth: 120,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  '住民一覧',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w900,
+                    fontSize: 22,
+                    color: Color(0xFF522A19),
+                  ),
+                ),
               ),
             ),
             const SizedBox(height: 16),
