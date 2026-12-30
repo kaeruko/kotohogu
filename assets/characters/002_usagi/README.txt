@@ -1,5 +1,5 @@
 Kotohogu sprite package: 002_usagi
-Source: 002_usagi.webp
+Source: 002_usagi.png
 Source size: 1152x1152
 Output lossless WebP: 288x288 pixels, transparent
 Alignment: Keep (Keep = original; Center = largest foreground component center; BottomCenter = component bottom boundary at y=264)

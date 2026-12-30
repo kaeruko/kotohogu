@@ -1,0 +1,39 @@
+{
+  "units": "source_image_pixels",
+  "resize_policy": {
+    "width": "stretch",
+    "height": "uniform_scale",
+    "border_scale": "target_height / source_height",
+    "filter": "linear"
+  },
+  "frames": {
+    "title_sakura.png": {
+      "width": 1424, "height": 224,
+      "insets": { "left": 370, "top": 112, "right": 370, "bottom": 96 },
+      "cut_coordinates": { "x1": 370, "x2": 1054, "y1": 112, "y2": 128 },
+      "example_display_height": 56
+    },
+    "title_wood.png": {
+      "width": 1440, "height": 176,
+      "insets": { "left": 210, "top": 80, "right": 210, "bottom": 80 },
+      "cut_coordinates": { "x1": 210, "x2": 1230, "y1": 80, "y2": 96 },
+      "example_display_height": 44
+    },
+    "tab_selected.png": {
+      "width": 1440, "height": 216,
+      "insets": { "left": 128, "top": 96, "right": 128, "bottom": 32 },
+      "cut_coordinates": { "x1": 128, "x2": 1312, "y1": 96, "y2": 184 },
+      "example_display_height": 44
+    },
+    "tab_normal.png": {
+      "width": 1440, "height": 216,
+      "insets": { "left": 128, "top": 96, "right": 128, "bottom": 32 },
+      "cut_coordinates": { "x1": 128, "x2": 1312, "y1": 96, "y2": 184 },
+      "example_display_height": 44
+    }
+  },
+  "icons": {
+    "icon_basket.png": { "width": 352, "height": 352, "resize": "contain" },
+    "icon_coin.png": { "width": 352, "height": 352, "resize": "contain" }
+  }
+}
