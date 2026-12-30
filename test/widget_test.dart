@@ -169,7 +169,10 @@ void main() {
     tester.view.physicalSize = const Size(360, 740);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final store = MemoryStore();
+    final saved = Progress.empty(DateTime(2026, 10, 9))
+        .markDialogueSeen(Progress.roomUnlockEventId)
+        .markDialogueSeen('room_discovered');
+    final store = MemoryStore()..raw = saved.encode();
     final controller = await launch(tester, store);
     Future<void> tap(String key) async {
       final target = find.byKey(ValueKey(key));
@@ -179,7 +182,10 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    await tap('open-room');
+    // The home screen no longer has a My Room button; the menu is the way in.
+    expect(find.byKey(const ValueKey('open-room')), findsNothing);
+    await tap('footer-menu');
+    await tap('menu-room');
     await tap('edit-room');
     await tap('choose-rock_house');
     await tap('category-floor');
@@ -233,7 +239,8 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    await tap('open-room');
+    await tap('footer-menu');
+    await tap('menu-room');
     expect(find.text('だいくさんのお店がオープンしました！'), findsOneWidget);
     expect(find.text('……おれの店が開いた。家具が要るときは、声をかけな。'),
         findsOneWidget);
@@ -246,7 +253,8 @@ void main() {
         isTrue);
     await tester.pageBack();
     await tester.pumpAndSettle();
-    await tap('open-room');
+    await tap('footer-menu');
+    await tap('menu-room');
     expect(find.text('だいくさんのお店がオープンしました！'), findsNothing);
     expect(find.byKey(const ValueKey('edit-room')), findsOneWidget);
     expect(tester.takeException(), isNull);
