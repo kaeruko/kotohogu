@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'ui_nine_slice.dart';
+
 /// マイルーム開放イベントの紙芝居（コトホグルのメインのストーリーとは別物）。
 ///
 /// 昼にまちで見知らぬクマをみかけ、路地裏を通り夜のまちへ向かう3枚の絵を順に映す。
@@ -97,26 +99,22 @@ class _RoomUnlockEventState extends State<RoomUnlockEvent> {
                   Expanded(
                     child: SizedBox(
                       height: 64,
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          Image.asset('${_ui}title_frame.png',
-                              fit: BoxFit.fill, excludeFromSemantics: true),
-                          const Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 22),
-                            child: Center(
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text('ある日のこと……',
-                                    style: TextStyle(
-                                      color: _ink,
-                                      fontSize: 20,
-                                      fontWeight: FontWeight.bold,
-                                    )),
-                              ),
-                            ),
-                          ),
-                        ],
+                      child: const UiNineSlice(
+                        key: ValueKey('room-unlock-title-art'),
+                        assetPath: '${_ui}title_sakura.png',
+                        sourceSize: Size(1424, 224),
+                        sourceCenter: Rect.fromLTRB(370, 112, 1054, 128),
+                        height: 56,
+                        minimumCenterWidth: 130,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text('ある日のこと……',
+                              style: TextStyle(
+                                color: _ink,
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                              )),
+                        ),
                       ),
                     ),
                   ),

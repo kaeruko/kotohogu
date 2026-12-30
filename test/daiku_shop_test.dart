@@ -61,6 +61,76 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('shop frame and icons keep their proportions on phone and tablet',
+      (tester) async {
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(360, 800);
+    await openShop(tester);
+
+    Finder frame(String name) => find.descendant(
+      of: find.byKey(ValueKey('daiku-shop-$name-art')),
+      matching: find.byType(DecoratedBox),
+    );
+    DecorationImage artwork(String name) =>
+        (tester.widget<DecoratedBox>(frame(name)).decoration as BoxDecoration).image!;
+    Image tabIcon(String name) => tester.widget<Image>(find.descendant(
+      of: find.byKey(ValueKey('daiku-shop-$name-art')),
+      matching: find.byType(Image),
+    ));
+
+    void checkFrame(String name, String asset, Size sourceSize, Rect sourceCenter) {
+      final art = artwork(name);
+      final provider = art.image as ExactAssetImage;
+      final slice = art.centerSlice!;
+      expect(provider.assetName, 'assets/ui/daiku_shop/$asset.png');
+      expect(art.fit, BoxFit.fill);
+      expect(slice.left * provider.scale, closeTo(sourceCenter.left, 0.001));
+      expect(slice.top * provider.scale, closeTo(sourceCenter.top, 0.001));
+      expect(slice.right * provider.scale, closeTo(sourceCenter.right, 0.001));
+      expect(slice.bottom * provider.scale, closeTo(sourceCenter.bottom, 0.001));
+      final size = tester.getSize(frame(name));
+      expect(size.height * provider.scale, closeTo(sourceSize.height, 0.001));
+      expect(size.width, greaterThan(
+        (sourceSize.width - sourceCenter.width) / provider.scale,
+      ));
+    }
+
+    const tabSize = Size(1440, 216);
+    const tabCenter = Rect.fromLTRB(128, 96, 1312, 184);
+    var previousWidth = 0.0;
+    double? tabScale;
+    for (final size in [const Size(360, 800), const Size(834, 1194)]) {
+      tester.view.physicalSize = size;
+      await tester.pumpAndSettle();
+
+      checkFrame('title', 'title_wood', const Size(1440, 176),
+        const Rect.fromLTRB(210, 80, 1230, 96));
+      checkFrame('buy', 'tab_selected', tabSize, tabCenter);
+      checkFrame('sell', 'tab_normal', tabSize, tabCenter);
+      final width = tester.getSize(frame('buy')).width;
+      expect(width, greaterThan(previousWidth));
+      previousWidth = width;
+      final scale = (artwork('buy').image as ExactAssetImage).scale;
+      tabScale ??= scale;
+      expect(scale, closeTo(tabScale, 0.001));
+      for (final (name, asset) in [('buy', 'icon_basket'), ('sell', 'icon_coin')]) {
+        final icon = tabIcon(name);
+        expect((icon.image as AssetImage).assetName, 'assets/ui/daiku_shop/$asset.png');
+        expect(icon.fit, BoxFit.contain);
+        expect(icon.width, 34);
+        expect(icon.height, 34);
+      }
+      expect(tester.takeException(), isNull);
+    }
+
+    await tester.tap(find.byKey(const ValueKey('daiku-shop-sell-art')));
+    await tester.pumpAndSettle();
+    checkFrame('buy', 'tab_normal', tabSize, tabCenter);
+    checkFrame('sell', 'tab_selected', tabSize, tabCenter);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('buying furniture spends kotohodollar, not kotohogi', (tester) async {
     final (controller, dollars) = await openShop(tester);
     expect(_kotohogi(controller), 0);

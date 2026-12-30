@@ -6,6 +6,7 @@ import 'resident_collection.dart';
 import 'room_inventory.dart';
 import 'room_item_image.dart';
 import 'room_layout.dart';
+import 'ui_nine_slice.dart';
 
 const _shop = 'assets/ui/daiku_shop';
 const _ink = Color(0xFF69432B);
@@ -191,7 +192,31 @@ class _DaikuShopState extends State<DaikuShop> {
     return Scaffold(
       backgroundColor: _paper,
       appBar: AppBar(
-        title: const Text('だいくさんの家具屋'),
+        toolbarHeight: 64,
+        titleSpacing: 0,
+        centerTitle: false,
+        backgroundColor: _paper,
+        foregroundColor: _ink,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        title: const Padding(
+          padding: EdgeInsets.only(right: 8),
+          child: UiNineSlice(
+            key: ValueKey('daiku-shop-title-art'),
+            assetPath: '$_shop/title_wood.png',
+            sourceSize: Size(1440, 176),
+            sourceCenter: Rect.fromLTRB(210, 80, 1230, 96),
+            height: 52,
+            minimumCenterWidth: 150,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text('だいくさんの家具屋',
+                style: TextStyle(color: _ink, fontSize: 20,
+                  fontWeight: FontWeight.bold)),
+            ),
+          ),
+        ),
         leading: BackButton(
           onPressed: () {
             if (!widget.controller.busy) Navigator.pop(context);
@@ -250,13 +275,39 @@ class _DaikuShopState extends State<DaikuShop> {
                               selling = sale;
                               message = null;
                             }) : null,
-                            child: SizedBox(height: 52, child: _art(
-                              sale ? 'tab_sell' : 'tab_buy',
-                              Align(alignment: const Alignment(.72, .1),
-                                child: Text(sale ? '売る' : '買う',
-                                  style: TextStyle(color: _ink, fontSize: 14,
-                                    fontWeight: selling == sale ? FontWeight.w900 : FontWeight.normal))),
-                            )),
+                            child: SizedBox(
+                              height: 52,
+                              child: UiNineSlice(
+                                key: ValueKey('daiku-shop-${sale ? 'sell' : 'buy'}-art'),
+                                assetPath: selling == sale
+                                    ? '$_shop/tab_selected.png'
+                                    : '$_shop/tab_normal.png',
+                                sourceSize: const Size(1440, 216),
+                                sourceCenter: const Rect.fromLTRB(128, 96, 1312, 184),
+                                height: 52,
+                                minimumCenterWidth: 76,
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Image.asset(
+                                        sale ? '$_shop/icon_coin.png' : '$_shop/icon_basket.png',
+                                        width: 34, height: 34,
+                                        fit: BoxFit.contain,
+                                        excludeFromSemantics: true,
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Text(sale ? '売る' : '買う',
+                                        style: TextStyle(color: _ink, fontSize: 14,
+                                          fontWeight: selling == sale
+                                              ? FontWeight.w900
+                                              : FontWeight.normal)),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
                           ),
                         )),
                     ]),
