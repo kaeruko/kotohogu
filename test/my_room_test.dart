@@ -478,6 +478,24 @@ void main() {
     }
   });
 
+  test('reset keeps owned preset pieces and drops sold ones', () {
+    final preset = RoomLayout.preset(RoomStyle.forest);
+    final owned = RoomInventory({'tree_house': 1, 'moss': 1});
+    final kept = preset.withoutUnownedItems((item) => owned.owned(item) > 0);
+    expect(kept[RoomSlot.house].item, 'tree_house');
+    expect(kept[RoomSlot.floor].item, 'moss');
+    expect(kept[RoomSlot.house].x, preset[RoomSlot.house].x);
+    expect(kept[RoomSlot.house].y, preset[RoomSlot.house].y);
+    expect(kept[RoomSlot.bed].item, isNull);
+    expect(kept[RoomSlot.light].item, isNull);
+    expect(kept[RoomSlot.seat].item, isNull);
+    expect(kept[RoomSlot.plants].item, isNull);
+    expect(kept[RoomSlot.ornament].item, isNull);
+    expect(kept[RoomSlot.branch].item, isNull);
+    expect(kept[RoomSlot.rocks].item, isNull);
+    expect(owned.allows(kept), isTrue);
+  });
+
   test('all new floor choices round-trip without changing the presets', () {
     for (final item in RoomSlot.floor.choices.keys.where(RoomSlot.isTiledFloor)) {
       final layout = const RoomLayout.initial().choose(RoomSlot.floor, item);
@@ -1052,5 +1070,40 @@ void main() {
     await tester.pumpAndSettle();
     expect(house, findsNothing);
     expect(find.byKey(const ValueKey('edit-room')), findsOneWidget);
+  });
+
+  testWidgets('reset restores owned pieces when preset pieces were sold', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final initial = const RoomLayout.initial().choose(RoomSlot.house, null);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MyRoom(
+          playerName: 'アキ',
+          initial: initial,
+          inventory: RoomInventory({'tree_house': 1, 'moss': 1}),
+          onSave: (_) async => true,
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('edit-room')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('初期配置'));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('大木の家'), findsWidgets);
+    expect(find.bySemanticsLabel('ハンモック'), findsNothing);
+    expect(
+      find.text('家具が足りないよ。だいくさんのお店で探してみよう。'),
+      findsNothing,
+    );
+    expect(
+      find.text('持ってない家具は外したままにしたよ。だいくさんのお店で探してみよう。'),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
   });
 }
