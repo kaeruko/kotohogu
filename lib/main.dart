@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'celebration.dart';
 import 'celebration_updates.dart';
 import 'dialogue_engine.dart';
+import 'dojo_ledger.dart';
 import 'marche.dart';
 import 'town_rules.dart';
 import 'oyasumi_club.dart';
@@ -67,6 +68,7 @@ class FutureLiftApp extends StatelessWidget {
     this.enableTutorial = true,
     this.remoteContentLoader,
     this.townRandom,
+    this.dojoLedgerStore,
     this.initialPage = 0,
     this.navigatorKey,
   }) : assert(initialPage >= 0 && initialPage <= 3);
@@ -79,6 +81,9 @@ class FutureLiftApp extends StatelessWidget {
   final ProgressController controller;
   /// Optional random stream for reproducible outings in tests.
   final math.Random? townRandom;
+  /// Optional wallet for the Kotohoguma welcome gift in tests. Production
+  /// uses the shared store.
+  final DojoLedgerStore? dojoLedgerStore;
   final bool enableTutorial;
   /// Production entrypoint resolves the URL from Google Drive.
   /// Null keeps deterministic legacy widget tests network-independent.
@@ -118,6 +123,7 @@ class FutureLiftApp extends StatelessWidget {
       enableTutorial: enableTutorial,
       remoteContentLoader: remoteContentLoader,
       townRandom: townRandom,
+      dojoLedgerStore: dojoLedgerStore,
       initialPage: initialPage,
     ),
   );
@@ -131,6 +137,7 @@ class FutureLiftHome extends StatefulWidget {
     this.enableTutorial = true,
     this.remoteContentLoader,
     this.townRandom,
+    this.dojoLedgerStore,
     this.initialPage = 0,
   }) : assert(initialPage >= 0 && initialPage <= 3);
   /// Used by the separate App Store screenshot entrypoint only.
@@ -138,6 +145,9 @@ class FutureLiftHome extends StatefulWidget {
   final int initialPage;
   final ProgressController controller;
   final math.Random? townRandom;
+  /// Optional wallet for the Kotohoguma welcome gift in tests. Production
+  /// uses the shared store.
+  final DojoLedgerStore? dojoLedgerStore;
   final DialogueCatalog? dialogueCatalog;
   final bool enableTutorial;
   final Future<HostedTownContent> Function()? remoteContentLoader;
@@ -268,6 +278,13 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
 
   static const _roomDiscoveredId = 'room_discovered';
 
+  /// Kotohoguma's one-time welcome gift on the first room discovery.
+  static const _kotohogumaWelcomeGiftId = 'kotohoguma_welcome_gift';
+  static const _kotohogumaWelcomeGiftAmount = 200;
+
+  DojoLedgerStore get _ledgerStore =>
+      widget.dojoLedgerStore ?? DojoLedgerStore.shared;
+
   bool _roomRumorActive(Progress progress) =>
       progress.roomUnlockEventSeen &&
       !progress.seenDialogues.contains(_roomDiscoveredId);
@@ -327,6 +344,9 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
         ),
       );
       if (confirmed != true || !mounted) return;
+      if (!progress.seenDialogues.contains(_kotohogumaWelcomeGiftId)) {
+        if (!await _grantKotohogumaWelcomeGift(progress) || !mounted) return;
+      }
       if (!await controller.recordDialogueSeen(_roomDiscoveredId) || !mounted) return;
       await showDialog<void>(context: context, builder: (context) => AlertDialog(
         title: const Text('マイルームが開放されました！'),
@@ -337,6 +357,64 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
     } finally {
       _roomDiscoveryOpen = false;
     }
+  }
+
+  /// Kotohoguma's welcome gift: 200 kotohodollar, once. The wallet is
+  /// credited before the gift is marked seen, so a failed credit leaves the
+  /// gift unmarked and it can be tried again; the gift is settled before the
+  /// room itself is marked discovered, so it is never lost when the
+  /// discovery flow is skipped afterwards.
+  Future<bool> _grantKotohogumaWelcomeGift(Progress progress) async {
+    try {
+      await _ledgerStore.trade(-_kotohogumaWelcomeGiftAmount);
+    } catch (error) {
+      if (!mounted) return false;
+      await showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('コトホグマからのプレゼント'),
+          content: const Text('ことほドルをわたすのに失敗しちゃった。もう一度おうちに入ってみてね。'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('とじる'),
+            ),
+          ],
+        ),
+      );
+      return false;
+    }
+    if (!await controller.recordDialogueSeen(_kotohogumaWelcomeGiftId) ||
+        !mounted) {
+      return false;
+    }
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('コトホグマ'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Image.asset(
+              'assets/characters/061_kotohoguma/idle_front_01.webp',
+              height: 120,
+              errorBuilder: (_, _, _) => const SizedBox.shrink(),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'やあ、${progress.playerName}さん。ぼくはコトホグマ。見たらしあわせになれる、幸運のクマだよ。新しいおうちができたお祝いに、ことほドルを$_kotohogumaWelcomeGiftAmountあげるね。好きな家具を買って、すてきなおうちにしてね。',
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('ありがとう'),
+          ),
+        ],
+      ),
+    );
+    return true;
   }
 
   Future<void> _openRoom() async {
