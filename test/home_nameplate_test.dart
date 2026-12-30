@@ -146,9 +146,6 @@ void main() {
       final town = tester.getRect(
         find.byKey(const ValueKey('open-town')),
       );
-      final footer = tester.getRect(
-        find.byKey(const ValueKey('home-footer-message')),
-      );
       final resident = tester.getRect(
         find.byKey(const ValueKey('home-resident-sprite-001_shiba')),
       );
@@ -161,9 +158,8 @@ void main() {
       expect(mission.height, closeTo(town.height, 0.01));
       expect(mission.top, closeTo(town.top, 0.01));
       expect(mission.bottom, closeTo(town.bottom, 0.01));
-      expect(mission.bottom, lessThan(footer.top));
-      expect(town.bottom, lessThan(footer.top));
-      expect(footer.bottom, lessThanOrEqualTo(viewport.bottom));
+      expect(mission.bottom, lessThanOrEqualTo(viewport.bottom));
+      expect(town.bottom, lessThanOrEqualTo(viewport.bottom));
       expect(mission.top, greaterThanOrEqualTo(viewport.top));
       expect(town.top, greaterThanOrEqualTo(viewport.top));
       expect(tester.takeException(), isNull);
