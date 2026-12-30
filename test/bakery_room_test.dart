@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui' as ui;
 import 'dart:math' as math;
 import 'package:future_lift/progress.dart';
@@ -64,6 +65,80 @@ void main() {
     }
     expect(tapped, customers);
     expect(locations.length, 3);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('patissier steps in place and pauses for dialogue',
+      (tester) async {
+    tester.view.physicalSize = const Size(430, 930);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final gate = Completer<void>();
+    var conversations = 0;
+    await tester.pumpWidget(MaterialApp(
+      home: BakeryRoom(
+        ownedResidents: const [TownResident.c047_patisie],
+        customers: const [TownResident.c054_tanuki],
+        onResident: (_) {
+          conversations++;
+          return gate.future;
+        },
+      ),
+    ));
+    final patissier = find.byKey(const ValueKey('bakery-patissier'));
+    final sprite = find.byKey(const ValueKey('bakery-sprite-047_patisie'));
+    String asset() =>
+        (tester.widget<Image>(sprite).image as AssetImage).assetName;
+    final position = tester.getRect(patissier);
+
+    expect(asset(), TownResident.c047_patisie.idleAsset);
+    await tester.pump(const Duration(milliseconds: 800));
+    expect(asset(),
+        TownResident.c047_patisie.walkAsset(WalkDirection.front, 0));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(asset(),
+        TownResident.c047_patisie.walkAsset(WalkDirection.front, 1));
+    expect(tester.getRect(patissier), position);
+
+    await tester.tap(patissier);
+    await tester.pump();
+    expect(conversations, 1);
+    expect(asset(), TownResident.c047_patisie.idleAsset);
+    await tester.pump(const Duration(seconds: 3));
+    expect(asset(), TownResident.c047_patisie.idleAsset);
+    await tester.tap(patissier);
+    await tester.pump();
+    expect(conversations, 1, reason: 'Do not start overlapping conversations');
+
+    gate.complete();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(asset(),
+        TownResident.c047_patisie.walkAsset(WalkDirection.front, 2));
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('reduced motion keeps bakery residents idle', (tester) async {
+    tester.view.physicalSize = const Size(430, 930);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(
+      home: MediaQuery(
+        data: const MediaQueryData(disableAnimations: true),
+        child: const BakeryRoom(
+          ownedResidents: [TownResident.c047_patisie],
+          customers: [TownResident.c054_tanuki],
+        ),
+      ),
+    ));
+    final sprite = find.byKey(const ValueKey('bakery-sprite-047_patisie'));
+    String asset() =>
+        (tester.widget<Image>(sprite).image as AssetImage).assetName;
+    expect(asset(), TownResident.c047_patisie.idleAsset);
+    await tester.pump(const Duration(seconds: 10));
+    expect(asset(), TownResident.c047_patisie.idleAsset);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });

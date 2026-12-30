@@ -1,4 +1,6 @@
 import 'facility_layout.dart';
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'resident_collection.dart';
@@ -19,7 +21,46 @@ class BakeryRoom extends StatefulWidget {
 }
 
 class _BakeryRoomState extends State<BakeryRoom> {
+  // Same stepping rhythm as the salon: a short idle pause, then the
+  // front walk frames in place, offset per resident so they don't march
+  // in sync. No clapping here; the bakery staff just keep stepping.
+  static const _frameDuration = Duration(milliseconds: 200);
+  static const _cycleFrames = 32;
+  Timer? _ticker;
+  int _ticks = 0;
   bool _talking = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final enabled = TickerMode.valuesOf(context).enabled &&
+        !MediaQuery.disableAnimationsOf(context);
+    if (enabled && _ticker == null) {
+      _ticker = Timer.periodic(_frameDuration, (_) {
+        if (mounted && !_talking) setState(() => _ticks++);
+      });
+    } else if (!enabled) {
+      _ticker?.cancel();
+      _ticker = null;
+    }
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    super.dispose();
+  }
+
+  String _spriteAsset(BuildContext context, TownResident resident, int index) {
+    if (_talking ||
+        MediaQuery.disableAnimationsOf(context) ||
+        !TickerMode.valuesOf(context).enabled) {
+      return resident.idleAsset;
+    }
+    final frame = (_ticks + index * 5) % _cycleFrames;
+    if (frame < 4) return resident.idleAsset;
+    return resident.walkAsset(WalkDirection.front, (frame - 4) % 4);
+  }
 
   Future<void> _talk(TownResident resident) async {
     if (_talking || widget.onResident == null) return;
@@ -36,13 +77,16 @@ class _BakeryRoomState extends State<BakeryRoom> {
   static const _customerSlots = [
     (285.0, 360.0), (285.0, 565.0), (375.0, 995.0),
   ];
-  Widget _customer(int index) {
+  Widget _customer(int index, int staffCount) {
     final resident = widget.customers[index];
     final (x, y) = _customerSlots[index];
-    return _resident(resident, placement: FacilityPlacement(resident.id, x, y, 170));
+    return _resident(resident,
+        index: staffCount + index,
+        placement: FacilityPlacement(resident.id, x, y, 170));
   }
 
-  Widget _resident(TownResident resident, {FacilityPlacement? placement}) {
+  Widget _resident(TownResident resident,
+      {required int index, FacilityPlacement? placement}) {
     final station = placement ?? facilityPlacement('bakery', resident.id);
     return Positioned(
       left: station.x, top: station.y,
@@ -56,8 +100,10 @@ class _BakeryRoomState extends State<BakeryRoom> {
             key: ValueKey(resident == TownResident.c047_patisie
                 ? 'bakery-patissier' : 'bakery-resident-${resident.id}'),
             onTap: _talking || widget.onResident == null ? null : () => _talk(resident),
-            child: Image.asset(resident.idleAsset,
-              fit: BoxFit.contain, excludeFromSemantics: true),
+            child: Image.asset(_spriteAsset(context, resident, index),
+              key: ValueKey('bakery-sprite-${resident.id}'),
+              fit: BoxFit.contain, gaplessPlayback: true,
+              excludeFromSemantics: true),
           ),
         ),
       ),
@@ -65,7 +111,9 @@ class _BakeryRoomState extends State<BakeryRoom> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) {
+    final staff = bakeryResidents(widget.ownedResidents);
+    return Scaffold(
     backgroundColor: const Color(0xFFFFF3DC),
     body: Stack(
       fit: StackFit.expand,
@@ -86,10 +134,10 @@ class _BakeryRoomState extends State<BakeryRoom> {
                       excludeFromSemantics: true,
                     ),
                   ),
-                  for (final resident in bakeryResidents(widget.ownedResidents))
-                    _resident(resident),
+                  for (final (index, resident) in staff.indexed)
+                    _resident(resident, index: index),
                   for (var index = 0; index < widget.customers.length; index++)
-                    _customer(index),
+                    _customer(index, staff.length),
                 ],
               ),
             ),
@@ -111,5 +159,6 @@ class _BakeryRoomState extends State<BakeryRoom> {
         ),
       ],
     ),
-  );
+    );
+  }
 }
