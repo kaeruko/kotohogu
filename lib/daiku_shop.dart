@@ -330,16 +330,19 @@ class _DaikuShopState extends State<DaikuShop> {
                               color: _ink, fontWeight: FontWeight.bold)),
                           Text(selling ? '売れる数 $available / $owned' : '所持 $owned',
                             style: const TextStyle(color: _ink, fontSize: 12)),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Image.asset('assets/ui/kotohodollar.webp',
-                                width: 18, height: 18, fit: BoxFit.contain,
-                                excludeFromSemantics: true),
-                              const SizedBox(width: 4),
-                              Text('$price ことほドル',
-                                style: const TextStyle(color: _ink)),
-                            ],
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Image.asset('assets/ui/kotohodollar.webp',
+                                  width: 18, height: 18, fit: BoxFit.contain,
+                                  excludeFromSemantics: true),
+                                const SizedBox(width: 4),
+                                Text('$price ことほドル',
+                                  style: const TextStyle(color: _ink)),
+                              ],
+                            ),
                           ),
                           SizedBox(width: double.infinity, child: FilledButton(
                             key: ValueKey('shop-${selling ? 'sell' : 'buy'}-$item'),
