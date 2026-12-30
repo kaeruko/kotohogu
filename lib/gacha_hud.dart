@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'dojo_ledger.dart';
 import 'home_skin.dart';
 import 'progress.dart' show defaultPlayerName;
 import 'resident_collection.dart';
@@ -13,10 +14,12 @@ class GachaHud extends StatelessWidget {
     super.key,
     required this.points,
     this.displayName = defaultPlayerName,
+    this.walletStore,
   });
 
   final int points;
   final String displayName;
+  final DojoLedgerStore? walletStore;
 
   // Share available HUD width so currency values remain legible on phones.
   static const double nameplateShare = .38;
@@ -24,6 +27,7 @@ class GachaHud extends StatelessWidget {
   static const double horizontalGap = 6;
   /// Slightly smaller currency frame; the player nameplate keeps its size.
   static const double kotohogiBarScale = .88;
+  static const double currencyGap = 3;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -52,12 +56,75 @@ class GachaHud extends StatelessWidget {
                 alignment: Alignment.topRight,
                 child: FractionallySizedBox(
                   widthFactor: kotohogiBarScale,
-                  child: KotohogiBar(points: points),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      KotohogiBar(points: points, compact: true),
+                      const SizedBox(height: currencyGap),
+                      _KotohodollarHud(store: walletStore ?? DojoLedgerStore.shared),
+                    ],
+                  ),
                 ),
               ),
             ),
           ],
         ),
+      );
+    },
+  );
+}
+
+/// Listen only to durable wallet changes, not unrelated HUD rebuilds.
+class _KotohodollarHud extends StatefulWidget {
+  const _KotohodollarHud({required this.store});
+  final DojoLedgerStore store;
+
+  @override
+  State<_KotohodollarHud> createState() => _KotohodollarHudState();
+}
+
+class _KotohodollarHudState extends State<_KotohodollarHud> {
+  late Future<DojoLedger> _ledger;
+
+  @override
+  void initState() {
+    super.initState();
+    _ledger = widget.store.load();
+    widget.store.addListener(_refresh);
+  }
+
+  @override
+  void didUpdateWidget(covariant _KotohodollarHud oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.store != widget.store) {
+      oldWidget.store.removeListener(_refresh);
+      _ledger = widget.store.load();
+      widget.store.addListener(_refresh);
+    }
+  }
+
+  void _refresh() => setState(() => _ledger = widget.store.load());
+
+  @override
+  void dispose() {
+    widget.store.removeListener(_refresh);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<DojoLedger>(
+    future: _ledger,
+    builder: (context, snapshot) {
+      final loading = snapshot.connectionState != ConnectionState.done;
+      final error = loading ? null : snapshot.error;
+      return CompactCurrencyBar(
+        label: 'ことほドル',
+        amount: loading ? '…' : error != null ? '読込エラー' : '${snapshot.requireData.balance}',
+        iconAsset: 'assets/ui/kotohodollar.webp',
+        artKey: const ValueKey('kotohodollar-bar-art'),
+        amountKey: const ValueKey('total-kotohodollar'),
+        error: error == null ? null : '$error\n${snapshot.stackTrace}',
       );
     },
   );
@@ -145,8 +212,10 @@ class PinnedGachaHud extends StatelessWidget {
     required this.contentBuilder,
     this.displayName = defaultPlayerName,
     this.contentBehindHud = false,
+    this.walletStore,
   });
 
+  final DojoLedgerStore? walletStore;
   final int points;
   final String displayName;
   final Widget Function(BuildContext, double) contentBuilder;
@@ -172,8 +241,8 @@ class PinnedGachaHud extends StatelessWidget {
     final rightWidth =
         (width - GachaHud.horizontalGap) * GachaHud.balanceShare;
     final leftHeight = leftWidth * 209 / 788;
-    final rightHeight =
-        rightWidth * GachaHud.kotohogiBarScale * 314 / 982;
+    final rightHeight = 2 * CompactCurrencyBar.heightForWidth(
+        rightWidth * GachaHud.kotohogiBarScale) + GachaHud.currencyGap;
     return top + math.max(leftHeight, rightHeight) + bottomGap;
   }
 
@@ -210,6 +279,7 @@ class PinnedGachaHud extends StatelessWidget {
                   child: GachaHud(
                     points: points,
                     displayName: displayName,
+                    walletStore: walletStore,
                   ),
                 ),
               ),

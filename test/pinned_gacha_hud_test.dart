@@ -5,7 +5,7 @@ import 'package:future_lift/home_skin.dart';
 
 void main() {
   for (final width in <double>[320, 402, 570]) {
-    testWidgets('pinned HUD has a single compact currency bar at $width px',
+    testWidgets('pinned HUD has a two compact currency bars at $width px',
         (tester) async {
       tester.view.physicalSize = Size(width, 720);
       tester.view.devicePixelRatio = 1;
@@ -41,6 +41,7 @@ void main() {
       final bar = find.byType(KotohogiBar);
       expect(name, findsOneWidget);
       expect(bar, findsOneWidget);
+      expect(find.byKey(const ValueKey('kotohodollar-bar-art')), findsOneWidget);
       expect(find.byKey(const ValueKey('total-points')), findsOneWidget);
       expect(find.textContaining('ガチャ券'), findsNothing);
       final contentWidth = width - PinnedGachaHud.edge * 2 -
@@ -52,7 +53,7 @@ void main() {
           closeTo(contentWidth * GachaHud.nameplateShare, .02));
       expect(tester.getRect(name).right, lessThan(tester.getRect(bar).left));
       expect(tester.getSize(bar).height,
-          closeTo(tester.getSize(bar).width * 314 / 982, .02));
+          closeTo(CompactCurrencyBar.heightForWidth(tester.getSize(bar).width), .02));
       await tester.pumpWidget(const SizedBox());
     });
 

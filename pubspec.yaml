@@ -80,6 +80,7 @@ flutter:
     - assets/ui/village_signs/
     - assets/ui/shopping_signs/
     - assets/ui/kotohodollar.webp
+    - assets/ui/currency/
     - assets/ui/story/title_frame.png
     - assets/ui/story/button_back.png
     - assets/ui/story/button_prev.png

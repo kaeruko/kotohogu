@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import 'progress.dart';
@@ -84,13 +86,23 @@ class HomeGreeting extends StatelessWidget {
 
 /// Shrine-style HUD showing the live earned kotohogi amount.
 class KotohogiBar extends StatelessWidget {
-  const KotohogiBar({super.key, required this.points});
+  const KotohogiBar({super.key, required this.points, this.compact = false});
+
+  final bool compact;
 
   /// The underlying persistent points field is intentionally unchanged.
   final int points;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
+  Widget build(BuildContext context) => compact
+      ? CompactCurrencyBar(
+          label: 'ことほぎ',
+          amount: '$points',
+          iconAsset: 'assets/ui/currency/kotohogi_charm.png',
+          artKey: const ValueKey('kotohogi-bar-art'),
+          amountKey: const ValueKey('total-points'),
+        )
+      : LayoutBuilder(
     builder: (context, constraints) {
       final width = constraints.maxWidth;
       // A layout transition may briefly measure the HUD at zero width.
@@ -158,6 +170,95 @@ class KotohogiBar extends StatelessWidget {
           ),
         ),
       );
+    },
+  );
+}
+
+/// Shared frame for both pinned currency rows.
+class CompactCurrencyBar extends StatelessWidget {
+  const CompactCurrencyBar({
+    super.key,
+    required this.label,
+    required this.amount,
+    required this.iconAsset,
+    required this.artKey,
+    required this.amountKey,
+    this.error,
+  });
+
+  final String label;
+  final String amount;
+  final String iconAsset;
+  final Key artKey;
+  final Key amountKey;
+  final String? error;
+
+  static double heightForWidth(double width) => math.min(38.0, width * .235);
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final width = constraints.maxWidth;
+      if (!width.isFinite || width <= 0) return const SizedBox.shrink();
+      final height = heightForWidth(width);
+      final row = Semantics(
+        label: '$label ${error ?? amount}',
+        liveRegion: true,
+        child: ExcludeSemantics(
+          child: SizedBox(
+            width: width,
+            height: height,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Image.asset(
+                  'assets/ui/currency/bar_compact.png',
+                  key: artKey,
+                  fit: BoxFit.fill,
+                  excludeFromSemantics: true,
+                ),
+                Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: width * .075, vertical: height * .16,
+                  ),
+                  child: Row(
+                    children: [
+                      Image.asset(iconAsset, width: height * .68,
+                        height: height * .68, fit: BoxFit.contain,
+                        excludeFromSemantics: true),
+                      SizedBox(width: width * .025),
+                      Expanded(
+                        flex: 5,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(label, maxLines: 1, softWrap: false,
+                            style: const TextStyle(color: Color(0xFFFFEFCD),
+                              fontSize: 13, fontWeight: FontWeight.w700)),
+                        ),
+                      ),
+                      SizedBox(width: width * .025),
+                      Expanded(
+                        flex: 6,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerRight,
+                          child: Text(amount, key: amountKey,
+                            maxLines: 1, softWrap: false,
+                            style: TextStyle(color: const Color(0xFFFFF0C9),
+                              fontSize: height * .62,
+                              fontWeight: FontWeight.w900)),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      return error == null ? row : Tooltip(message: error!, child: row);
     },
   );
 }

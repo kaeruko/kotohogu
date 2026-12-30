@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'dojo_puzzle.dart';
@@ -99,7 +100,7 @@ class DojoLedger {
   }
 }
 
-class DojoLedgerStore {
+class DojoLedgerStore extends ChangeNotifier {
   DojoLedgerStore({required this.read, required this.write});
 
   factory DojoLedgerStore.preferences() {
@@ -151,9 +152,11 @@ class DojoLedgerStore {
     try {
       final next = (await load())._complete(mode, level, seconds);
       await write(storageKey, next.encode());
+      notifyListeners();
       return next;
     } catch (error, stack) {
       _failure = AsyncError(error, stack);
+      notifyListeners();
       rethrow;
     } finally {
       _writing = false;
@@ -170,9 +173,11 @@ class DojoLedgerStore {
     try {
       final next = (await load()).trade(amount);
       await write(storageKey, next.encode());
+      notifyListeners();
       return next;
     } catch (error, stack) {
       _failure = AsyncError(error, stack);
+      notifyListeners();
       rethrow;
     } finally {
       _writing = false;
