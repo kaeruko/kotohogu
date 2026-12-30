@@ -209,6 +209,8 @@ flutter:
     - assets/characters/057_kamo_taisou/walk_right_02.webp
     - assets/characters/057_kamo_taisou/walk_right_03.webp
     - assets/characters/057_kamo_taisou/walk_right_04.webp
+    # Kotohoguma's portrait for the room-discovery welcome gift.
+    - assets/characters/061_kotohoguma/idle_front_01.webp
     # Seated animation variants; not separate gacha residents.
     - assets/characters/006_kuma_sitting/idle_front_01.webp
     - assets/characters/006_kuma_sitting/clap_front_01.webp
