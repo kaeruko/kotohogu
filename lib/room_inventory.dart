@@ -17,16 +17,23 @@ class RoomInventory {
 
   final Map<String, int> counts;
 
-  /// Initial ownership matches the starting room plus the original forest
-  /// set, so rooms furnished before the starting room changed still load.
+  /// Initial ownership matches the starting room plus both theme presets,
+  /// so 初期配置 always has everything it needs from the start, on either
+  /// background. Rooms furnished before the starting room changed still load.
   factory RoomInventory.initial() {
-    final counts = placedCounts(const RoomLayout.initial());
-    for (final entry in placedCounts(const RoomLayout.starting()).entries) {
-      counts.update(
-        entry.key,
-        (owned) => owned > entry.value ? owned : entry.value,
-        ifAbsent: () => entry.value,
-      );
+    final counts = <String, int>{};
+    for (final layout in [
+      const RoomLayout.initial(),
+      const RoomLayout.starting(),
+      RoomLayout.preset(RoomStyle.sunlit),
+    ]) {
+      for (final entry in placedCounts(layout).entries) {
+        counts.update(
+          entry.key,
+          (owned) => owned > entry.value ? owned : entry.value,
+          ifAbsent: () => entry.value,
+        );
+      }
     }
     return RoomInventory(counts);
   }
