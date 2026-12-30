@@ -428,11 +428,13 @@ enum RoomSlot {
     if (isTiledFloor(item)) return 'floors';
     if (isNightWallpaper(item)) return 'wallpapers';
     for (final slot in shared) {
-      if (slot.roseItems.containsKey(item)) return 'rose_cottage';
+      if (slot.roseItems.containsKey(item)) return 'furniture/rose_cottage';
     }
     for (final slot in values) {
       if (slot.items.containsKey(item)) {
-        return slot.style == RoomStyle.sunlit ? 'sunlit' : 'night_forest';
+        return slot.style == RoomStyle.sunlit
+            ? 'furniture/sunlit'
+            : 'furniture/night_forest';
       }
     }
     throw ArgumentError.value(item, 'item', 'Unknown room asset');

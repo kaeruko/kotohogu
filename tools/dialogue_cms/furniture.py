@@ -27,9 +27,11 @@ SHARED_SLOTS = {
 }
 
 # Bundled room art, whose file stems are the shipped furniture ids. A
-# remote id must not shadow one of these.
-BUNDLED_FOLDERS = ("floors", "wallpapers", "sunlit", "night_forest",
-                    "rose_cottage")
+# remote id must not shadow one of these. Category folders hold theme
+# subdirectories (furniture/night_forest and the like), so the scan below
+# is recursive.
+BUNDLED_FOLDERS = ("floors", "wallpapers", "furniture", "nature", "items",
+                    "patterns")
 FIELDS = {"id", "label", "slot", "price", "file", "tiled"}
 _FILE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*\.webp\Z")
 
@@ -45,7 +47,7 @@ def bundled_item_ids(room_root=None):
         directory = root / folder
         if not directory.is_dir():
             continue
-        for path in directory.iterdir():
+        for path in directory.rglob("*"):
             if path.is_file() and path.suffix in {".png", ".webp"}:
                 ids.add(path.stem)
     return ids

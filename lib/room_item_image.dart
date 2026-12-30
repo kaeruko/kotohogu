@@ -18,7 +18,7 @@ ImageProvider roomItemImageProvider(String item) {
   if (RoomSlot.isBundledItem(item)) {
     return AssetImage(RoomSlot.assetPath(item));
   }
-  return const AssetImage('assets/room/night_forest/clearing.png');
+  return const AssetImage('assets/room/furniture/night_forest/clearing.png');
 }
 
 /// Fallback for a small furniture image (choice chip, placement, shop)
