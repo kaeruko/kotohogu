@@ -265,6 +265,23 @@ class _TownAreaNavigatorState extends State<TownAreaNavigator> {
                   ),
                 );
               },
+              onEnterNightCafe: nightCafeOpen ? () {
+                  final schedule = cafeSchedule;
+                  if (!schedule.includes(clock())) {
+                    setState(() {});
+                    return;
+                  }
+                  Navigator.of(context).push<void>(MaterialPageRoute<void>(
+                    settings: const RouteSettings(name: '/shopping/night-cafe'),
+                    builder: (_) => NightCafeRoom(
+                      schedule: schedule, clock: clock,
+                      ownedResidents: widget.residents,
+                      lifetimePoints: widget.lifetimePoints,
+                      onResident: widget.onNightCafeResident,
+                    ),
+                  ));
+                } : null,
+              onEnterFurnitureShop: widget.onEnterFurnitureShop,
               fillViewport: true,
             )
           else
@@ -286,64 +303,6 @@ class _TownAreaNavigatorState extends State<TownAreaNavigator> {
                 nightAt: widget.oyasumi?.nightAt,
               ),
               onResident: widget.onResident,
-            ),
-          if (nightCafeOpen)
-            Positioned(
-              bottom: math.max(86, constraints.maxHeight * .10),
-              left: 12,
-              child: Semantics(
-                button: true,
-                label: '夜カフェへ',
-                child: GestureDetector(
-                  key: const ValueKey('shopping-night-cafe-entrance'),
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () {
-                  final schedule = cafeSchedule;
-                  if (!schedule.includes(clock())) {
-                    setState(() {});
-                    return;
-                  }
-                  Navigator.of(context).push<void>(MaterialPageRoute<void>(
-                    settings: const RouteSettings(name: '/shopping/night-cafe'),
-                    builder: (_) => NightCafeRoom(
-                      schedule: schedule, clock: clock,
-                      ownedResidents: widget.residents,
-                      lifetimePoints: widget.lifetimePoints,
-                      onResident: widget.onNightCafeResident,
-                    ),
-                  ));
-                },
-                  child: Image.asset(
-                    'assets/ui/shopping_signs/night_cafe_sign.png',
-                    width: math.min(132.0, constraints.maxWidth * .38),
-                    height: 64,
-                    fit: BoxFit.contain,
-                    excludeFromSemantics: true,
-                  ),
-                ),
-              ),
-            ),
-          if (area == TownArea.shopping && accessible &&
-              widget.onEnterFurnitureShop != null)
-            Positioned(
-              bottom: math.max(86, constraints.maxHeight * .10),
-              right: 12,
-              child: Semantics(
-                button: true,
-                label: 'だいくさんの家具屋',
-                child: GestureDetector(
-                  key: const ValueKey('shopping-daiku-shop-entrance'),
-                  behavior: HitTestBehavior.opaque,
-                  onTap: widget.onEnterFurnitureShop,
-                  child: Image.asset(
-                    'assets/ui/shopping_signs/furniture_shop_sign.png',
-                    width: math.min(132.0, constraints.maxWidth * .38),
-                    height: 64,
-                    fit: BoxFit.contain,
-                    excludeFromSemantics: true,
-                  ),
-                ),
-              ),
             ),
           if (showNavigation)
             Positioned(

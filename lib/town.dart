@@ -73,6 +73,8 @@ class TownScene extends StatefulWidget {
     this.onRemoteVisitor,
     this.onEnterSalon,
     this.onEnterBakery,
+    this.onEnterNightCafe,
+    this.onEnterFurnitureShop,
     this.showBakeryEntranceMarker = false,
     this.showSalonEntranceMarker = false,
     this.marcheOpen = false,
@@ -102,6 +104,8 @@ class TownScene extends StatefulWidget {
   final Future<void> Function(RemoteResident)? onRemoteVisitor;
   final VoidCallback? onEnterSalon;
   final VoidCallback? onEnterBakery;
+  final VoidCallback? onEnterNightCafe;
+  final VoidCallback? onEnterFurnitureShop;
   final bool showBakeryEntranceMarker;
   /// Show the salon entrance sign only when entry is currently permitted.
   final bool showSalonEntranceMarker;
@@ -531,6 +535,72 @@ class _TownSceneState extends State<TownScene> {
                 onTap: widget.onEnterSalon,
                 child: Image.asset(
                   'assets/ui/village_signs/salon_sign.png',
+                  fit: BoxFit.contain,
+                  excludeFromSemantics: true,
+                ),
+              ),
+            ),
+          ),
+        if (widget.area == TownArea.shopping && widget.onEnterNightCafe != null)
+          Positioned(
+            left: width * 70 / 768,
+            top: height * 645 / 1376,
+            width: width * 175 / 768,
+            height: height * 130 / 1376,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: widget.onEnterNightCafe,
+              child: const SizedBox.expand(),
+            ),
+          ),
+        if (widget.area == TownArea.shopping && widget.onEnterNightCafe != null)
+          Positioned(
+            left: width * 70 / 768,
+            top: height * 555 / 1376,
+            width: width * 180 / 768,
+            height: height * 90 / 1376,
+            child: Semantics(
+              button: true,
+              label: '夜カフェへ',
+              child: GestureDetector(
+                key: const ValueKey('shopping-night-cafe-entrance'),
+                behavior: HitTestBehavior.opaque,
+                onTap: widget.onEnterNightCafe,
+                child: Image.asset(
+                  'assets/ui/shopping_signs/night_cafe_sign.png',
+                  fit: BoxFit.contain,
+                  excludeFromSemantics: true,
+                ),
+              ),
+            ),
+          ),
+        if (widget.area == TownArea.shopping && widget.onEnterFurnitureShop != null)
+          Positioned(
+            left: width * 660 / 768,
+            top: height * 635 / 1376,
+            width: width * 108 / 768,
+            height: height * 155 / 1376,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: widget.onEnterFurnitureShop,
+              child: const SizedBox.expand(),
+            ),
+          ),
+        if (widget.area == TownArea.shopping && widget.onEnterFurnitureShop != null)
+          Positioned(
+            left: width * 615 / 768,
+            top: height * 545 / 1376,
+            width: width * 150 / 768,
+            height: height * 90 / 1376,
+            child: Semantics(
+              button: true,
+              label: 'だいくさんの家具屋',
+              child: GestureDetector(
+                key: const ValueKey('shopping-daiku-shop-entrance'),
+                behavior: HitTestBehavior.opaque,
+                onTap: widget.onEnterFurnitureShop,
+                child: Image.asset(
+                  'assets/ui/shopping_signs/furniture_shop_sign.png',
                   fit: BoxFit.contain,
                   excludeFromSemantics: true,
                 ),
