@@ -312,24 +312,6 @@ class _TownAreaNavigatorState extends State<TownAreaNavigator> {
             ),
           if (area == TownArea.shopping && accessible)
             Positioned(
-              top: math.max(92.0,
-                  PinnedGachaHud.reservedHeightForWidth(constraints.maxWidth) + 12) + 52,
-              right: 12,
-              child: FilledButton.tonal(
-                key: const ValueKey('shopping-herbal-pharmacy-entrance'),
-                onPressed: () => Navigator.of(context).push<void>(
-                  MaterialPageRoute<void>(
-                    settings: const RouteSettings(name: '/shopping/herbal-pharmacy'),
-                    builder: (_) => HerbalPharmacyRoom(
-                      onResident: widget.onHerbalPharmacyResident,
-                    ),
-                  ),
-                ),
-                child: const Text('めりぃの羊天堂'),
-              ),
-            ),
-          if (area == TownArea.shopping && accessible)
-            Positioned(
               right: 14,
               bottom: 76,
               child: ShopGuide(
@@ -337,6 +319,14 @@ class _TownAreaNavigatorState extends State<TownAreaNavigator> {
                 bakeryUnlocked: isBakeryUnlocked(widget.residents),
                 furniture: widget.onEnterFurnitureShop,
                 cafe: enterCafe,
+                pharmacy: () => Navigator.of(context).push<void>(
+                  MaterialPageRoute<void>(
+                    settings: const RouteSettings(name: '/shopping/herbal-pharmacy'),
+                    builder: (_) => HerbalPharmacyRoom(
+                      onResident: widget.onHerbalPharmacyResident,
+                    ),
+                  ),
+                ),
               ),
             ),
           if (showNavigation)
