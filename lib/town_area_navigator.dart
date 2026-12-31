@@ -135,33 +135,33 @@ class _TownAreaNavigatorState extends State<TownAreaNavigator> {
     final areaCounter = unlockedIndex < 0
         ? '未開放'
         : '${unlockedIndex + 1} / ${unlockedAreas.length}';
-    final enterBakery = () async {
-                if (!isBakeryUnlocked(widget.residents)) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text(
-                      'パティシエをガチャでお迎えすると、洋菓子店に入れるよ')),
-                  );
-                  return;
-                }
-                final visit = _visit;
-                final owned = List<TownResident>.unmodifiable(widget.residents);
-                final customers = visit.enterBakery(owned, unavailable: [
-                  ...cafeGuests,
-                  if (widget.timedEvents?.nailistOyasumiAfterWork ?? false)
-                    TownResident.c050_nailist,
-                ]);
-                try {
-                  await Navigator.of(context).push<void>(MaterialPageRoute<void>(
-                    settings: const RouteSettings(name: '/shopping/bakery'),
-                    builder: (_) => BakeryRoom(onResident: widget.onBakeryResident,
-                      ownedResidents: owned, customers: customers),
-                  ));
-                } finally {
-                  visit.leaveBakery();
-                }
-              };
+    Future<void> enterBakery() async {
+      if (!isBakeryUnlocked(widget.residents)) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text(
+            'パティシエをガチャでお迎えすると、洋菓子店に入れるよ')),
+        );
+        return;
+      }
+      final visit = _visit;
+      final owned = List<TownResident>.unmodifiable(widget.residents);
+      final customers = visit.enterBakery(owned, unavailable: [
+        ...cafeGuests,
+        if (widget.timedEvents?.nailistOyasumiAfterWork ?? false)
+          TownResident.c050_nailist,
+      ]);
+      try {
+        await Navigator.of(context).push<void>(MaterialPageRoute<void>(
+          settings: const RouteSettings(name: '/shopping/bakery'),
+          builder: (_) => BakeryRoom(onResident: widget.onBakeryResident,
+            ownedResidents: owned, customers: customers),
+        ));
+      } finally {
+        visit.leaveBakery();
+      }
+    }
     final VoidCallback? enterCafe = nightCafeOpen ? () {
-                  final schedule = cafeSchedule!;
+                  final schedule = cafeSchedule;
                   if (!schedule.includes(clock())) {
                     setState(() {});
                     return;
