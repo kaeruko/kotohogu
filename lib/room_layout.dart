@@ -70,17 +70,24 @@ const _waterFloorTiles = <String, String>{
   'water_waves_01': 'さざ波の水面',
 };
 
-// Island pattern tiles, cut from the kotohogu_island_assets set. Files are
-// 256x256 webp in assets/room/patterns/island/ like the other tiles.
+// Square felt island floor tiles in assets/room/patterns/island/.
 const _islandFloorTiles = <String, String>{
-  'tile_leaves': '葉っぱのタイル',
-  'tile_morning_glory': 'アサガオのタイル',
-  'tile_ocean': '海のタイル',
-  'tile_patchwork': 'パッチワークのタイル',
-  'tile_rainbow': '虹のタイル',
-  'tile_stars': '星のタイル',
-  'tile_stripe': 'ストライプのタイル',
-  'tile_wood': '木のタイル',
+  'island_felt_autumn_leaves': '島の落ち葉',
+  'island_felt_blue_waves': '島の波',
+  'island_felt_clover': '島のクローバー',
+  'island_felt_cobblestone': '丸石の道',
+  'island_felt_meadow': '島の花畑',
+  'island_felt_wood_planks': '島の木の床',
+  'island_felt_yellow_checker': '黄色のチェック',
+  'island_felt_yellow_sand': '黄色い広場',
+};
+
+const _islandWallpapers = <String, String>{
+  'island_felt_smiling_tulips': 'にっこりチューリップの壁紙',
+  'island_felt_starry_island': '島の星空',
+  'island_felt_sunny_cabin': '島のおうちの壁',
+  'island_felt_tree_interior': '物知りの木の中',
+  'island_felt_volcano_tulips': '火山とチューリップ',
 };
 
 const _indoorFloorTiles = <String, String>{
@@ -158,25 +165,74 @@ const _woodlandSizes = <String, ({double width, double height})>{
   'woodland_wooden_perch': (width: .23, height: .18),
 };
 
-// Island parts whose own picture ratio differs from their slot's, so they
-// would stretch under BoxFit.fill. Dimensions are fractions of scene width
-// before the common furniture scale is applied, like _woodlandSizes above.
-// The drawn box keeps the picture's own ratio (width / height).
+// Felt island decoration footprints, in fractions of scene width.
 const _islandSizes = <String, ({double width, double height})>{
-  'island_tree_house': (width: .35, height: .40),
-  'palm_hammock': (width: .38, height: .29),
-  'island_tea_table': (width: .27, height: .19),
-  'treasure_chest': (width: .30, height: .33),
-  'morning_glories': (width: .23, height: .14),
-  'mini_volcano': (width: .17, height: .16),
-  'hot_spring': (width: .19, height: .16),
-  'stepping_stones': (width: .19, height: .16),
-  'mailbox': (width: .17, height: .21),
-  'bucket': (width: .14, height: .20),
-  'watering_can': (width: .20, height: .14),
-  'accordion': (width: .20, height: .14),
-  'guitar': (width: .16, height: .20),
-  'flower_rug': (width: .43, height: .28),
+  'island_felt_bear_cushion': (width: .17, height: .16),
+  'island_felt_blue_hammock': (width: .39, height: .24),
+  'island_felt_cat_cushion': (width: .17, height: .15),
+  'island_felt_cloud_bookshelf': (width: .29, height: .32),
+  'island_felt_cloud_rug': (width: .40, height: .24),
+  'island_felt_color_drawers': (width: .24, height: .29),
+  'island_felt_director_chair': (width: .17, height: .24),
+  'island_felt_flower_bed': (width: .38, height: .28),
+  'island_felt_flower_table': (width: .28, height: .20),
+  'island_felt_log_table': (width: .26, height: .15),
+  'island_felt_mushroom_stool': (width: .17, height: .20),
+  'island_felt_patchwork_cushion': (width: .17, height: .16),
+  'island_felt_puppet_stage': (width: .48, height: .36),
+  'island_felt_rabbit_cushion': (width: .17, height: .20),
+  'island_felt_round_house': (width: .45, height: .35),
+  'island_felt_star_lamp': (width: .17, height: .24),
+  'island_felt_striped_parasol': (width: .23, height: .30),
+  'island_felt_striped_stool': (width: .17, height: .19),
+  'island_felt_stump_stage': (width: .39, height: .28),
+  'island_felt_stump_stool': (width: .16, height: .13),
+  'island_felt_windmill': (width: .29, height: .38),
+  'island_felt_yellow_bench': (width: .25, height: .16),
+  'island_felt_balloons': (width: .15, height: .23),
+  'island_felt_block_tower': (width: .17, height: .17),
+  'island_felt_blue_bird': (width: .12, height: .12),
+  'island_felt_book_stack': (width: .17, height: .13),
+  'island_felt_chalkboard': (width: .21, height: .20),
+  'island_felt_cloud_tv': (width: .20, height: .18),
+  'island_felt_flag_garland': (width: .34, height: .13),
+  'island_felt_flower_garland': (width: .34, height: .12),
+  'island_felt_gift_box': (width: .15, height: .16),
+  'island_felt_gumball_machine': (width: .14, height: .21),
+  'island_felt_hot_air_balloon': (width: .17, height: .27),
+  'island_felt_mole': (width: .13, height: .12),
+  'island_felt_moon_mobile': (width: .21, height: .27),
+  'island_felt_pinwheel': (width: .14, height: .22),
+  'island_felt_rainbow_cloud': (width: .29, height: .19),
+  'island_felt_red_radio': (width: .17, height: .13),
+  'island_felt_retro_tv': (width: .19, height: .20),
+  'island_felt_round_window': (width: .29, height: .29),
+  'island_felt_sun_tapestry': (width: .22, height: .25),
+  'island_felt_telescope': (width: .19, height: .22),
+  'island_felt_toy_basket': (width: .23, height: .20),
+  'island_felt_toy_drum': (width: .18, height: .16),
+  'island_felt_toy_tambourine': (width: .17, height: .14),
+  'island_felt_toy_telescope': (width: .18, height: .19),
+  'island_felt_toy_train': (width: .30, height: .13),
+  'island_felt_white_rabbit': (width: .13, height: .17),
+  'island_felt_wood_sign': (width: .22, height: .19),
+  'island_felt_xylophone': (width: .22, height: .14),
+  'island_felt_yellow_butterfly': (width: .13, height: .12),
+  'island_felt_blue_felt_flower': (width: .12, height: .20),
+  'island_felt_flower_box': (width: .25, height: .14),
+  'island_felt_flower_pot_leaves': (width: .16, height: .19),
+  'island_felt_grassy_stump': (width: .18, height: .15),
+  'island_felt_green_shrub': (width: .20, height: .13),
+  'island_felt_pink_flower_pot': (width: .17, height: .21),
+  'island_felt_red_felt_flower': (width: .12, height: .20),
+  'island_felt_red_mushrooms': (width: .14, height: .15),
+  'island_felt_rounded_rocks': (width: .18, height: .12),
+  'island_felt_smiling_azalea': (width: .21, height: .15),
+  'island_felt_smiling_daisies': (width: .17, height: .15),
+  'island_felt_smiling_tulip': (width: .12, height: .19),
+  'island_felt_storybook_tree': (width: .44, height: .40),
+  'island_felt_tulip_pair': (width: .17, height: .18),
+  'island_felt_yellow_felt_flower': (width: .12, height: .20),
 };
 
 enum RoomStyle {
@@ -196,7 +252,10 @@ enum RoomSlot {
   house('おうち', .45, .39, .79, .40, {
     'tree_house': '大木の家',
     'rock_house': '岩の家',
-    'island_tree_house': '島のツリーハウス',
+    'island_felt_puppet_stage': '人形劇の舞台',
+    'island_felt_round_house': '丸い島のおうち',
+    'island_felt_stump_stage': '切り株のステージ',
+    'island_felt_windmill': '風車のおうち',
   }),
   floor('床', .5, .75, 1, .5, {
     'moss': '苔のじゅうたん',
@@ -210,12 +269,14 @@ enum RoomSlot {
     'brick_wall': '白れんが',
     'leaf_wall': '若葉柄',
     ..._nightWallpapers,
+    ..._islandWallpapers,
   }, style: RoomStyle.sunlit),
   bed('寝床', .31, .72, .48, .29, {
     'hammock': 'ハンモック',
     'log_bed': '丸太の寝床',
     'nest_bed': '巣のベッド',
-    'palm_hammock': 'ヤシのハンモック',
+    'island_felt_blue_hammock': '青いハンモック',
+    'island_felt_flower_bed': 'お花のベッド',
   }),
   light('照明', .84, .59, .18, .28, {
     'standing_lamp': '森の街灯',
@@ -223,13 +284,18 @@ enum RoomSlot {
     'woodland_firefly_jar': '蛍のびん',
     'woodland_post_lantern': '森の灯籠',
     'woodland_rock_lantern': '岩の灯籠',
+    'island_felt_star_lamp': '星のランプ',
   }),
   seat('椅子', .71, .79, .29, .2, {
     'stump': '切り株',
     'leaf_seat': '葉の座布団',
     'check_cushion': 'クッション',
     'woodland_tree_stump': '森の切り株',
-    'bench': '島のベンチ',
+    'island_felt_director_chair': 'しましまの椅子',
+    'island_felt_mushroom_stool': 'きのこの椅子',
+    'island_felt_striped_stool': 'しましまスツール',
+    'island_felt_stump_stool': '切り株の椅子',
+    'island_felt_yellow_bench': '黄色いベンチ',
   }),
   plants('草花', .13, .56, .23, .2, {
     'mushrooms': '光るきのこ',
@@ -244,8 +310,15 @@ enum RoomSlot {
     'woodland_moss_tuft': '苔の茂み',
     'woodland_ivy': 'つたの葉',
     'woodland_glowing_mushrooms': '青く光るきのこ',
-    'morning_glories': 'アサガオ',
-    'island_mushrooms': '島のきのこ',
+    'island_felt_blue_felt_flower': '青いフェルトの花',
+    'island_felt_flower_pot_leaves': '葉っぱの鉢植え',
+    'island_felt_pink_flower_pot': '桃色のお花の鉢',
+    'island_felt_red_felt_flower': '赤いフェルトの花',
+    'island_felt_red_mushrooms': '赤いきのこ',
+    'island_felt_smiling_daisies': 'にっこり白い花',
+    'island_felt_smiling_tulip': 'にっこりチューリップ',
+    'island_felt_tulip_pair': '仲良しチューリップ',
+    'island_felt_yellow_felt_flower': '黄色いフェルトの花',
   }),
   trees('樹木', .25, .46, .28, .35, {
     'woodland_twisted_tree': '曲がり木',
@@ -254,8 +327,7 @@ enum RoomSlot {
     'woodland_sapling': '若木',
     'woodland_conifer': '針葉樹',
     'woodland_lantern_tree': '灯りの木',
-    'wise_tree': '物知りの木',
-    'palm_tree': 'ヤシの木',
+    'island_felt_storybook_tree': '物知りの木',
   }, preset: false),
   shrubs('低木', .25, .65, .22, .15, {
     'woodland_hydrangea': 'あじさい',
@@ -264,6 +336,9 @@ enum RoomSlot {
     'woodland_flowering_shrub': '白い花の茂み',
     'woodland_bamboo': '竹の茂み',
     'woodland_hedge': '生け垣',
+    'island_felt_flower_box': 'にぎやかな花壇',
+    'island_felt_green_shrub': '緑の茂み',
+    'island_felt_smiling_azalea': 'にっこりツツジ',
   }, preset: false),
   ornament('小物', .46, .88, .17, .16, {
     'owl_statue': 'ふくろう',
@@ -272,10 +347,17 @@ enum RoomSlot {
     'woodland_hollow_log': 'うろのある倒木',
     'woodland_owl_rock': '岩のフクロウ',
     'woodland_wooden_perch': '木の止まり木',
-    'island_sign': 'コトホグ島の看板',
-    'mailbox': 'ポスト',
-    'pirate_boat': '海賊船',
-    'starfish': 'ヒトデ',
+    'island_felt_striped_parasol': 'しましまパラソル',
+    'island_felt_balloons': '風船の束',
+    'island_felt_blue_bird': '青い小鳥',
+    'island_felt_cloud_tv': '雲のテレビ',
+    'island_felt_gift_box': 'プレゼント',
+    'island_felt_gumball_machine': 'ガムボールマシン',
+    'island_felt_mole': 'もぐらの置物',
+    'island_felt_pinwheel': 'かざぐるま',
+    'island_felt_retro_tv': 'レトロテレビ',
+    'island_felt_wood_sign': '木の看板',
+    'island_felt_yellow_butterfly': '黄色いちょうちょ',
   }),
   branch('枝飾り', .22, .115, .35, .22, {
     'hanging_lights': '枝の灯り',
@@ -287,11 +369,8 @@ enum RoomSlot {
     'woodland_mossy_boulders': '森の苔岩',
     'woodland_petal_rock': '花びらの岩',
     'woodland_flower_rock': '花の咲く岩',
-    'flower_rocks': '花の岩',
-    'mini_volcano': '小さな火山',
-    'rainbow_volcano': '虹の火山',
-    'hot_spring': '温泉',
-    'stepping_stones': '飛び石',
+    'island_felt_grassy_stump': '草の生えた切り株',
+    'island_felt_rounded_rocks': '丸い岩',
   }),
   indoorFloor('床', .5, .74, 1, .52, {
     'pine_floor': '木の床',
@@ -309,26 +388,34 @@ enum RoomSlot {
   }, style: RoomStyle.sunlit),
   table('テーブル', .405, .69, .27, .26, {
     'tea_table': 'お茶のテーブル',
-    'island_tea_table': '島のお茶テーブル',
+    'island_felt_flower_table': 'お花のテーブル',
+    'island_felt_log_table': '丸太のテーブル',
   }, style: RoomStyle.sunlit),
   rug('ラグ', .49, .82, .55, .28, {
     'paw_rug': '肉球ラグ',
     'leaf_rug': '木の葉ラグ',
-    'flower_rug': '花のラグ',
-    'rainbow_rug': '虹のラグ',
+    'island_felt_cloud_rug': '雲のラグ',
   }, style: RoomStyle.sunlit),
   storage('収納', .79, .421, .3, .39, {
     'ivy_bookcase': 'つたの本棚',
     'flower_chest': '花のたんす',
-    'treasure_chest': '宝箱',
+    'island_felt_cloud_bookshelf': '雲の本棚',
+    'island_felt_color_drawers': 'カラフルなたんす',
+    'island_felt_toy_basket': 'おもちゃかご',
   }, style: RoomStyle.sunlit),
   window('窓', .39, .195, .33, .31, {
     'curtain_window': 'カーテンの窓',
+    'island_felt_round_window': '丸い窓',
   }, style: RoomStyle.sunlit),
   wallArt('壁飾り', .795, .135, .33, .215, {
     'bear_shelf': 'くまの飾り棚',
     'meadow_picture': '花畑の絵',
-    'rainbow_sun': '虹と太陽',
+    'island_felt_flag_garland': '三角旗のガーランド',
+    'island_felt_flower_garland': '花のガーランド',
+    'island_felt_hot_air_balloon': '気球の飾り',
+    'island_felt_moon_mobile': '月のモビール',
+    'island_felt_rainbow_cloud': '虹と雲',
+    'island_felt_sun_tapestry': '太陽のタペストリー',
   }, style: RoomStyle.sunlit),
   lamp('照明', .1, .376, .15, .30, {
     'cream_lamp': '木のランプ',
@@ -340,19 +427,29 @@ enum RoomSlot {
     'teddy': 'くま',
     'bunny': 'うさぎ',
     'penguin': 'ペンギン',
+    'island_felt_white_rabbit': '白いうさぎの置物',
   }, style: RoomStyle.sunlit),
   pillow('クッション', .285, .87, .215, .18, {
     'flower_pillow': 'お花',
     'bear_pillow': 'くまの顔',
     'pink_pillow': '桃色チェック',
+    'island_felt_bear_cushion': 'くまのクッション',
+    'island_felt_cat_cushion': 'ねこのクッション',
+    'island_felt_patchwork_cushion': 'パッチワークのクッション',
+    'island_felt_rabbit_cushion': 'うさぎのクッション',
   }, style: RoomStyle.sunlit),
   food('食べ物・食器', .55, .72, .20, .18, {}, preset: false),
   hobby('趣味・本', .60, .75, .20, .20, {
-    'accordion': 'アコーディオン',
-    'guitar': 'ギター',
-    'tambourine': 'タンバリン',
-    'bucket': 'バケツ',
-    'watering_can': 'じょうろ',
+    'island_felt_block_tower': '積み木',
+    'island_felt_book_stack': '絵本の束',
+    'island_felt_chalkboard': '黒板',
+    'island_felt_red_radio': '赤いラジオ',
+    'island_felt_telescope': '望遠鏡',
+    'island_felt_toy_drum': 'おもちゃの太鼓',
+    'island_felt_toy_tambourine': 'タンバリン',
+    'island_felt_toy_telescope': 'おもちゃの望遠鏡',
+    'island_felt_toy_train': 'おもちゃの汽車',
+    'island_felt_xylophone': '木琴',
   }, preset: false),
   fabric('布・衣類', .45, .75, .28, .24, {}, preset: false);
 
@@ -488,55 +585,135 @@ enum RoomSlot {
 
   static bool isNightWallpaper(String? item) =>
       _nightWallpapers.containsKey(item) ||
+      _islandWallpapers.containsKey(item) ||
       (item != null &&
           RemoteFurnitureCatalog.current?.item(item)?.slot == RoomSlot.wall);
 
-  // Island parts live in the category/theme folders, not in the style
-  // folders, so they are resolved by id before the style fallback below.
-  // The sets follow the files, not the slots: rainbow_sun lives in
-  // nature/island/ and stepping_stones in items/island/.
+  // Folder membership follows the source assets, not their placement slots.
   static const _islandFurniture = <String>{
-    'island_tree_house',
-    'palm_hammock',
-    'bench',
-    'island_tea_table',
-    'treasure_chest',
-    'flower_rug',
-    'rainbow_rug',
-    'accordion',
-    'guitar',
-    'tambourine',
+    'island_felt_bear_cushion',
+    'island_felt_blue_hammock',
+    'island_felt_cat_cushion',
+    'island_felt_cloud_bookshelf',
+    'island_felt_cloud_rug',
+    'island_felt_color_drawers',
+    'island_felt_director_chair',
+    'island_felt_flower_bed',
+    'island_felt_flower_table',
+    'island_felt_log_table',
+    'island_felt_mushroom_stool',
+    'island_felt_patchwork_cushion',
+    'island_felt_puppet_stage',
+    'island_felt_rabbit_cushion',
+    'island_felt_round_house',
+    'island_felt_star_lamp',
+    'island_felt_striped_parasol',
+    'island_felt_striped_stool',
+    'island_felt_stump_stage',
+    'island_felt_stump_stool',
+    'island_felt_windmill',
+    'island_felt_yellow_bench',
   };
   static const _islandNature = <String>{
-    'wise_tree',
-    'palm_tree',
-    'morning_glories',
-    'island_mushrooms',
-    'flower_rocks',
-    'mini_volcano',
-    'rainbow_volcano',
-    'hot_spring',
-    'rainbow_sun',
+    'island_felt_blue_felt_flower',
+    'island_felt_flower_box',
+    'island_felt_flower_pot_leaves',
+    'island_felt_grassy_stump',
+    'island_felt_green_shrub',
+    'island_felt_pink_flower_pot',
+    'island_felt_red_felt_flower',
+    'island_felt_red_mushrooms',
+    'island_felt_rounded_rocks',
+    'island_felt_smiling_azalea',
+    'island_felt_smiling_daisies',
+    'island_felt_smiling_tulip',
+    'island_felt_storybook_tree',
+    'island_felt_tulip_pair',
+    'island_felt_yellow_felt_flower',
   };
   static const _islandItems = <String>{
-    'island_sign',
-    'mailbox',
-    'pirate_boat',
-    'starfish',
-    'stepping_stones',
-    'bucket',
-    'watering_can',
+    'island_felt_balloons',
+    'island_felt_block_tower',
+    'island_felt_blue_bird',
+    'island_felt_book_stack',
+    'island_felt_chalkboard',
+    'island_felt_cloud_tv',
+    'island_felt_flag_garland',
+    'island_felt_flower_garland',
+    'island_felt_gift_box',
+    'island_felt_gumball_machine',
+    'island_felt_hot_air_balloon',
+    'island_felt_mole',
+    'island_felt_moon_mobile',
+    'island_felt_pinwheel',
+    'island_felt_rainbow_cloud',
+    'island_felt_red_radio',
+    'island_felt_retro_tv',
+    'island_felt_round_window',
+    'island_felt_sun_tapestry',
+    'island_felt_telescope',
+    'island_felt_toy_basket',
+    'island_felt_toy_drum',
+    'island_felt_toy_tambourine',
+    'island_felt_toy_telescope',
+    'island_felt_toy_train',
+    'island_felt_white_rabbit',
+    'island_felt_wood_sign',
+    'island_felt_xylophone',
+    'island_felt_yellow_butterfly',
   };
   static const _islandPatterns = <String>{
-    'tile_leaves',
-    'tile_morning_glory',
-    'tile_ocean',
-    'tile_patchwork',
-    'tile_rainbow',
-    'tile_stars',
-    'tile_stripe',
-    'tile_wood',
+    'island_felt_autumn_leaves',
+    'island_felt_blue_waves',
+    'island_felt_clover',
+    'island_felt_cobblestone',
+    'island_felt_meadow',
+    'island_felt_wood_planks',
+    'island_felt_yellow_checker',
+    'island_felt_yellow_sand',
   };
+
+  // Explicit migration for the retired island set. Only these exact IDs
+  // are remapped; unknown or corrupt IDs still fail normal validation.
+  static const retiredIslandItems = <String, String>{
+    'island_tree_house': 'island_felt_round_house',
+    'palm_hammock': 'island_felt_blue_hammock',
+    'bench': 'island_felt_yellow_bench',
+    'island_tea_table': 'island_felt_flower_table',
+    'treasure_chest': 'island_felt_toy_basket',
+    'morning_glories': 'island_felt_tulip_pair',
+    'island_mushrooms': 'island_felt_red_mushrooms',
+    'wise_tree': 'island_felt_storybook_tree',
+    'palm_tree': 'woodland_deciduous_tree',
+    'flower_rocks': 'woodland_flower_rock',
+    'mini_volcano': 'island_felt_rounded_rocks',
+    'rainbow_volcano': 'woodland_mossy_boulders',
+    'hot_spring': 'woodland_petal_rock',
+    'stepping_stones': 'island_felt_grassy_stump',
+    'island_sign': 'island_felt_wood_sign',
+    'mailbox': 'island_felt_gift_box',
+    'pirate_boat': 'island_felt_pinwheel',
+    'starfish': 'island_felt_yellow_butterfly',
+    'rainbow_sun': 'island_felt_rainbow_cloud',
+    'flower_rug': 'island_felt_cloud_rug',
+    'rainbow_rug': 'leaf_rug',
+    'accordion': 'island_felt_xylophone',
+    'guitar': 'island_felt_toy_drum',
+    'tambourine': 'island_felt_toy_tambourine',
+    'bucket': 'island_felt_block_tower',
+    'watering_can': 'island_felt_toy_telescope',
+    'tile_leaves': 'island_felt_clover',
+    'tile_morning_glory': 'island_felt_meadow',
+    'tile_ocean': 'island_felt_blue_waves',
+    'tile_patchwork': 'island_felt_yellow_checker',
+    'tile_rainbow': 'island_felt_yellow_sand',
+    'tile_stars': 'island_felt_autumn_leaves',
+    'tile_stripe': 'island_felt_cobblestone',
+    'tile_wood': 'island_felt_wood_planks',
+  };
+
+  static String migrateRetiredIslandItem(String item) =>
+      retiredIslandItems[item] ?? item;
 
   static String assetPath(String item) {
     final extension =
@@ -1089,7 +1266,9 @@ class RoomLayout {
             (value['flipped'] != null && value['flipped'] is! bool)) {
           throw FormatException('Invalid placement: ${slot.name}');
         }
-        final item = value['item'];
+        final rawItem = value['item'];
+        final item = rawItem is String
+            ? RoomSlot.migrateRetiredIslandItem(rawItem) : rawItem;
         if (item == null && extra.isNotEmpty) {
           throw FormatException('Empty placement: ${slot.name}');
         }
@@ -1139,7 +1318,7 @@ class RoomLayout {
         final imported = [
           for (final value in [first, ...extra])
             if (value['item'] != null)
-              _position(target, value['item'] as String,
+              _position(target, RoomSlot.migrateRetiredIslandItem(value['item'] as String),
                   (value['x'] as num).toDouble(), (value['y'] as num).toDouble()),
         ];
         if (imported.isNotEmpty) {
@@ -1159,7 +1338,9 @@ class RoomLayout {
       final cells = <int, String>{};
       for (final cell in rawCells.entries) {
         final index = int.tryParse(cell.key.toString());
-        final item = cell.value;
+        final rawItem = cell.value;
+        final item = rawItem is String
+            ? RoomSlot.migrateRetiredIslandItem(rawItem) : rawItem;
         // A bundled non-tile in a cell is corrupt. An unknown id may be a
         // remote tile from a release that has not loaded yet; it is checked
         // against the published catalog once it arrives.

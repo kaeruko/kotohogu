@@ -119,7 +119,8 @@ class RoomInventory {
       if (key is! String || value is! int || value <= 0) {
         throw FormatException('Invalid inventory entry: ${entry.key}');
       }
-      counts[key] = value;
+      final item = RoomSlot.migrateRetiredIslandItem(key);
+      counts.update(item, (count) => count + value, ifAbsent: () => value);
     }
     return RoomInventory(counts);
   }

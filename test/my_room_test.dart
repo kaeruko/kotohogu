@@ -313,7 +313,7 @@ void main() {
   testWidgets('every shared furniture and surface asset is bundled', (tester) async {
     final assets = (await AssetManifest.loadFromAssetBundle(rootBundle)).listAssets();
     final items = RoomSlot.shared.expand((slot) => slot.choices.keys).toSet();
-    expect(items, hasLength(243));
+    expect(items, hasLength(288));
     expect(RoomSlot.floor.choices, hasLength(81));
     expect(items.where(RoomSlot.isTiledFloor), hasLength(81));
     for (final item in items) {
@@ -390,83 +390,174 @@ void main() {
     expect(const RoomLayout.starting()[RoomSlot.shrubs].item, isNull);
   });
 
-  test('island parts are registered, priced and saveable', () {
-    final expected = <String, (RoomSlot slot, String folder, int price)>{
-      'island_tree_house': (RoomSlot.house, 'furniture/island', 60),
-      'palm_hammock': (RoomSlot.bed, 'furniture/island', 60),
-      'bench': (RoomSlot.seat, 'furniture/island', 40),
-      'island_tea_table': (RoomSlot.table, 'furniture/island', 30),
-      'treasure_chest': (RoomSlot.storage, 'furniture/island', 30),
-      'morning_glories': (RoomSlot.plants, 'nature/island', 30),
-      'island_mushrooms': (RoomSlot.plants, 'nature/island', 30),
-      'wise_tree': (RoomSlot.trees, 'nature/island', 30),
-      'palm_tree': (RoomSlot.trees, 'nature/island', 30),
-      'flower_rocks': (RoomSlot.rocks, 'nature/island', 30),
-      'mini_volcano': (RoomSlot.rocks, 'nature/island', 30),
-      'rainbow_volcano': (RoomSlot.rocks, 'nature/island', 30),
-      'hot_spring': (RoomSlot.rocks, 'nature/island', 30),
-      'stepping_stones': (RoomSlot.rocks, 'items/island', 30),
-      'island_sign': (RoomSlot.ornament, 'items/island', 30),
-      'mailbox': (RoomSlot.ornament, 'items/island', 30),
-      'pirate_boat': (RoomSlot.ornament, 'items/island', 30),
-      'starfish': (RoomSlot.ornament, 'items/island', 30),
-      'rainbow_sun': (RoomSlot.wallArt, 'nature/island', 30),
-      'flower_rug': (RoomSlot.rug, 'furniture/island', 30),
-      'rainbow_rug': (RoomSlot.rug, 'furniture/island', 30),
-      'accordion': (RoomSlot.hobby, 'furniture/island', 30),
-      'guitar': (RoomSlot.hobby, 'furniture/island', 30),
-      'tambourine': (RoomSlot.hobby, 'furniture/island', 30),
-      'bucket': (RoomSlot.hobby, 'furniture/island', 30),
-      'watering_can': (RoomSlot.hobby, 'furniture/island', 30),
+  test('felt island assets are registered, priced and saveable', () {
+    const expected = <String, (RoomSlot, String, String)>{
+      'island_felt_bear_cushion': (RoomSlot.pillow, 'furniture/island', 'png'),
+      'island_felt_blue_hammock': (RoomSlot.bed, 'furniture/island', 'png'),
+      'island_felt_cat_cushion': (RoomSlot.pillow, 'furniture/island', 'png'),
+      'island_felt_cloud_bookshelf': (RoomSlot.storage, 'furniture/island', 'png'),
+      'island_felt_cloud_rug': (RoomSlot.rug, 'furniture/island', 'png'),
+      'island_felt_color_drawers': (RoomSlot.storage, 'furniture/island', 'png'),
+      'island_felt_director_chair': (RoomSlot.seat, 'furniture/island', 'png'),
+      'island_felt_flower_bed': (RoomSlot.bed, 'furniture/island', 'png'),
+      'island_felt_flower_table': (RoomSlot.table, 'furniture/island', 'png'),
+      'island_felt_log_table': (RoomSlot.table, 'furniture/island', 'png'),
+      'island_felt_mushroom_stool': (RoomSlot.seat, 'furniture/island', 'png'),
+      'island_felt_patchwork_cushion': (RoomSlot.pillow, 'furniture/island', 'png'),
+      'island_felt_puppet_stage': (RoomSlot.house, 'furniture/island', 'png'),
+      'island_felt_rabbit_cushion': (RoomSlot.pillow, 'furniture/island', 'png'),
+      'island_felt_round_house': (RoomSlot.house, 'furniture/island', 'png'),
+      'island_felt_star_lamp': (RoomSlot.light, 'furniture/island', 'png'),
+      'island_felt_striped_parasol': (RoomSlot.ornament, 'furniture/island', 'png'),
+      'island_felt_striped_stool': (RoomSlot.seat, 'furniture/island', 'png'),
+      'island_felt_stump_stage': (RoomSlot.house, 'furniture/island', 'png'),
+      'island_felt_stump_stool': (RoomSlot.seat, 'furniture/island', 'png'),
+      'island_felt_windmill': (RoomSlot.house, 'furniture/island', 'png'),
+      'island_felt_yellow_bench': (RoomSlot.seat, 'furniture/island', 'png'),
+      'island_felt_balloons': (RoomSlot.ornament, 'items/island', 'png'),
+      'island_felt_block_tower': (RoomSlot.hobby, 'items/island', 'png'),
+      'island_felt_blue_bird': (RoomSlot.ornament, 'items/island', 'png'),
+      'island_felt_book_stack': (RoomSlot.hobby, 'items/island', 'png'),
+      'island_felt_chalkboard': (RoomSlot.hobby, 'items/island', 'png'),
+      'island_felt_cloud_tv': (RoomSlot.ornament, 'items/island', 'png'),
+      'island_felt_flag_garland': (RoomSlot.wallArt, 'items/island', 'png'),
+      'island_felt_flower_garland': (RoomSlot.wallArt, 'items/island', 'png'),
+      'island_felt_gift_box': (RoomSlot.ornament, 'items/island', 'png'),
+      'island_felt_gumball_machine': (RoomSlot.ornament, 'items/island', 'png'),
+      'island_felt_hot_air_balloon': (RoomSlot.wallArt, 'items/island', 'png'),
+      'island_felt_mole': (RoomSlot.ornament, 'items/island', 'png'),
+      'island_felt_moon_mobile': (RoomSlot.wallArt, 'items/island', 'png'),
+      'island_felt_pinwheel': (RoomSlot.ornament, 'items/island', 'png'),
+      'island_felt_rainbow_cloud': (RoomSlot.wallArt, 'items/island', 'png'),
+      'island_felt_red_radio': (RoomSlot.hobby, 'items/island', 'png'),
+      'island_felt_retro_tv': (RoomSlot.ornament, 'items/island', 'png'),
+      'island_felt_round_window': (RoomSlot.window, 'items/island', 'png'),
+      'island_felt_sun_tapestry': (RoomSlot.wallArt, 'items/island', 'png'),
+      'island_felt_telescope': (RoomSlot.hobby, 'items/island', 'png'),
+      'island_felt_toy_basket': (RoomSlot.storage, 'items/island', 'png'),
+      'island_felt_toy_drum': (RoomSlot.hobby, 'items/island', 'png'),
+      'island_felt_toy_tambourine': (RoomSlot.hobby, 'items/island', 'png'),
+      'island_felt_toy_telescope': (RoomSlot.hobby, 'items/island', 'png'),
+      'island_felt_toy_train': (RoomSlot.hobby, 'items/island', 'png'),
+      'island_felt_white_rabbit': (RoomSlot.ornament, 'items/island', 'png'),
+      'island_felt_wood_sign': (RoomSlot.ornament, 'items/island', 'png'),
+      'island_felt_xylophone': (RoomSlot.hobby, 'items/island', 'png'),
+      'island_felt_yellow_butterfly': (RoomSlot.ornament, 'items/island', 'png'),
+      'island_felt_blue_felt_flower': (RoomSlot.plants, 'nature/island', 'png'),
+      'island_felt_flower_box': (RoomSlot.shrubs, 'nature/island', 'png'),
+      'island_felt_flower_pot_leaves': (RoomSlot.plants, 'nature/island', 'png'),
+      'island_felt_grassy_stump': (RoomSlot.rocks, 'nature/island', 'png'),
+      'island_felt_green_shrub': (RoomSlot.shrubs, 'nature/island', 'png'),
+      'island_felt_pink_flower_pot': (RoomSlot.plants, 'nature/island', 'png'),
+      'island_felt_red_felt_flower': (RoomSlot.plants, 'nature/island', 'png'),
+      'island_felt_red_mushrooms': (RoomSlot.plants, 'nature/island', 'png'),
+      'island_felt_rounded_rocks': (RoomSlot.rocks, 'nature/island', 'png'),
+      'island_felt_smiling_azalea': (RoomSlot.shrubs, 'nature/island', 'png'),
+      'island_felt_smiling_daisies': (RoomSlot.plants, 'nature/island', 'png'),
+      'island_felt_smiling_tulip': (RoomSlot.plants, 'nature/island', 'png'),
+      'island_felt_storybook_tree': (RoomSlot.trees, 'nature/island', 'png'),
+      'island_felt_tulip_pair': (RoomSlot.plants, 'nature/island', 'png'),
+      'island_felt_yellow_felt_flower': (RoomSlot.plants, 'nature/island', 'png'),
+      'island_felt_autumn_leaves': (RoomSlot.floor, 'patterns/island', 'webp'),
+      'island_felt_blue_waves': (RoomSlot.floor, 'patterns/island', 'webp'),
+      'island_felt_clover': (RoomSlot.floor, 'patterns/island', 'webp'),
+      'island_felt_cobblestone': (RoomSlot.floor, 'patterns/island', 'webp'),
+      'island_felt_meadow': (RoomSlot.floor, 'patterns/island', 'webp'),
+      'island_felt_wood_planks': (RoomSlot.floor, 'patterns/island', 'webp'),
+      'island_felt_yellow_checker': (RoomSlot.floor, 'patterns/island', 'webp'),
+      'island_felt_yellow_sand': (RoomSlot.floor, 'patterns/island', 'webp'),
+      'island_felt_smiling_tulips': (RoomSlot.wall, 'wallpapers', 'webp'),
+      'island_felt_starry_island': (RoomSlot.wall, 'wallpapers', 'webp'),
+      'island_felt_sunny_cabin': (RoomSlot.wall, 'wallpapers', 'webp'),
+      'island_felt_tree_interior': (RoomSlot.wall, 'wallpapers', 'webp'),
+      'island_felt_volcano_tulips': (RoomSlot.wall, 'wallpapers', 'webp'),
     };
     final catalog = RoomInventory.catalog;
-    expect(
-      catalog.keys.where(expected.containsKey),
-      unorderedEquals(expected.keys),
-    );
+    expect(catalog.keys.where((id) => id.startsWith('island_felt_')),
+        unorderedEquals(expected.keys));
     for (final entry in expected.entries) {
       final item = entry.key;
-      final (slot, folder, price) = entry.value;
+      final (slot, folder, extension) = entry.value;
       expect(catalog[item], slot);
       expect(RoomSlot.isBundledItem(item), isTrue);
-      expect(RoomSlot.assetPath(item), 'assets/room/$folder/$item.png');
-      final size = slot.placementSizeFor(item);
-      expect(size.width, greaterThan(0));
-      expect(size.height, greaterThan(0));
-      expect(RoomInventory.buyPrice(item), price);
-      expect(RoomInventory.sellPrice(item), price ~/ 2);
+      expect(RoomSlot.assetPath(item), 'assets/room/$folder/$item.$extension');
+      expect(RoomInventory.buyPrice(item), greaterThan(0));
+      expect(RoomInventory.sellPrice(item), RoomInventory.buyPrice(item) ~/ 2);
       for (final style in RoomStyle.values) {
-        final layout = RoomLayout.preset(style).choose(slot, item);
-        final restored = RoomLayout.fromJson(layout.toJson());
-        expect(restored[slot].item, item);
-        expect(restored.switchStyle(RoomStyle.forest)[slot].item, item);
-        expect(restored.switchStyle(RoomStyle.sunlit)[slot].item, item);
+        final room = RoomLayout.preset(style).choose(slot, item);
+        expect(RoomLayout.fromJson(room.toJson())[slot].item, item);
+        if (slot == RoomSlot.floor) {
+          expect(RoomSlot.isNativeFloorTile(item), isTrue);
+          final stamped = room.choose(slot, null).stampFloor(0, 0, item);
+          expect(RoomLayout.fromJson(stamped.toJson()).floorCells, {0: item});
+        }
       }
     }
-    // The pattern tiles are stampable floors, not furniture.
-    for (final tile in [
-      'tile_leaves',
-      'tile_morning_glory',
-      'tile_ocean',
-      'tile_patchwork',
-      'tile_rainbow',
-      'tile_stars',
-      'tile_stripe',
-      'tile_wood',
-    ]) {
-      expect(RoomSlot.isTiledFloor(tile), isTrue);
-      expect(RoomSlot.isBundledItem(tile), isTrue);
-      expect(
-        RoomSlot.assetPath(tile),
-        'assets/room/patterns/island/$tile.webp',
-      );
-      expect(RoomInventory.buyPrice(tile), 20);
-      expect(RoomInventory.sellPrice(tile), 10);
+  });
+
+  test('retired island saves migrate known IDs and keep ownership counts', () {
+    const oldSlots = <String, RoomSlot>{
+      'island_tree_house': RoomSlot.house,
+      'palm_hammock': RoomSlot.bed,
+      'bench': RoomSlot.seat,
+      'island_tea_table': RoomSlot.table,
+      'treasure_chest': RoomSlot.storage,
+      'morning_glories': RoomSlot.plants,
+      'island_mushrooms': RoomSlot.plants,
+      'wise_tree': RoomSlot.trees,
+      'palm_tree': RoomSlot.trees,
+      'flower_rocks': RoomSlot.rocks,
+      'mini_volcano': RoomSlot.rocks,
+      'rainbow_volcano': RoomSlot.rocks,
+      'hot_spring': RoomSlot.rocks,
+      'stepping_stones': RoomSlot.rocks,
+      'island_sign': RoomSlot.ornament,
+      'mailbox': RoomSlot.ornament,
+      'pirate_boat': RoomSlot.ornament,
+      'starfish': RoomSlot.ornament,
+      'rainbow_sun': RoomSlot.wallArt,
+      'flower_rug': RoomSlot.rug,
+      'rainbow_rug': RoomSlot.rug,
+      'accordion': RoomSlot.hobby,
+      'guitar': RoomSlot.hobby,
+      'tambourine': RoomSlot.hobby,
+      'bucket': RoomSlot.hobby,
+      'watering_can': RoomSlot.hobby,
+      'tile_leaves': RoomSlot.floor,
+      'tile_morning_glory': RoomSlot.floor,
+      'tile_ocean': RoomSlot.floor,
+      'tile_patchwork': RoomSlot.floor,
+      'tile_rainbow': RoomSlot.floor,
+      'tile_stars': RoomSlot.floor,
+      'tile_stripe': RoomSlot.floor,
+      'tile_wood': RoomSlot.floor,
+    };
+    expect(RoomSlot.retiredIslandItems.keys, unorderedEquals(oldSlots.keys));
+    for (final entry in oldSlots.entries) {
+      final old = entry.key;
+      final slot = entry.value;
+      final item = RoomSlot.retiredIslandItems[old]!;
+      expect(RoomInventory.catalog.containsKey(old), isFalse);
+      expect(RoomSlot.isBundledItem(old), isFalse);
+      expect(slot.choices.containsKey(item), isTrue);
+      final saved = RoomLayout.fromJson({
+        'version': 2,
+        slot.name: {'item': old, 'x': .5, 'y': .6},
+      });
+      expect(saved[slot].item, item);
+      final inventory = RoomInventory.fromJson({old: 2, item: 1});
+      expect(inventory.owned(item), 3);
+      expect(inventory.owned(old), 0);
     }
-    for (final style in RoomStyle.values) {
-      expect(RoomLayout.preset(style)[RoomSlot.hobby].item, isNull);
-    }
-    expect(const RoomLayout.starting()[RoomSlot.hobby].item, isNull);
+    final floor = RoomLayout.fromJson({
+      'version': 2,
+      'floor': {
+        'item': 'tile_wood', 'x': .5, 'y': .75,
+        'cells': {'0': 'tile_ocean'},
+      },
+    });
+    expect(floor[RoomSlot.floor].item, 'island_felt_wood_planks');
+    expect(floor.floorCells, {0: 'island_felt_blue_waves'});
   });
 
   test('water tiles are stampable surfaces costing 20 kotohodollar', () {

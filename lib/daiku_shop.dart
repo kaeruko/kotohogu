@@ -27,6 +27,7 @@ const _themeLabels = <String, String>{
 /// Floors, wallpapers and remote items have no theme.
 String? _themeOf(String item) {
   if (!RoomSlot.isBundledItem(item)) return null;
+  if (item.startsWith('island_felt_')) return 'island';
   final theme = RoomSlot.assetFolder(item).split('/').last;
   return _themeLabels.containsKey(theme) ? theme : null;
 }
