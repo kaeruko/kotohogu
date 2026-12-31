@@ -131,6 +131,14 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('shop list shows a vertical scrollbar on the right', (tester) async {
+    await openShop(tester);
+    final scrollbar = tester.widget<Scrollbar>(find.byType(Scrollbar));
+    expect(scrollbar.thumbVisibility, isTrue);
+    expect(scrollbar.controller, isNotNull);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('buying furniture spends kotohodollar, not kotohogi', (tester) async {
     final (controller, dollars) = await openShop(tester);
     expect(_kotohogi(controller), 0);
