@@ -315,7 +315,7 @@ void main() {
     final items = RoomSlot.shared.expand((slot) => slot.choices.keys).toSet();
     expect(items, hasLength(243));
     expect(RoomSlot.floor.choices, hasLength(81));
-    expect(items.where(RoomSlot.isTiledFloor), hasLength(74));
+    expect(items.where(RoomSlot.isTiledFloor), hasLength(81));
     for (final item in items) {
       expect(assets, contains(RoomSlot.assetPath(item)));
     }
@@ -496,11 +496,15 @@ void main() {
     expect(owned.allows(kept), isTrue);
   });
 
-  test('all new floor choices round-trip without changing the presets', () {
-    for (final item in RoomSlot.floor.choices.keys.where(RoomSlot.isTiledFloor)) {
+  test('all floor choices are stampable and round-trip without changing presets', () {
+    for (final item in RoomSlot.floor.choices.keys) {
+      expect(RoomSlot.isTiledFloor(item), isTrue);
+      final stamped = const RoomLayout.initial()
+          .choose(RoomSlot.floor, null)
+          .stampFloor(0, 0, item);
+      expect(RoomLayout.fromJson(stamped.toJson()).floorCells, {0: item});
       final layout = const RoomLayout.initial().choose(RoomSlot.floor, item);
       expect(RoomLayout.fromJson(layout.toJson())[RoomSlot.floor].item, item);
-      expect(RoomSlot.assetPath(item), 'assets/room/floors/$item.webp');
       expect(layout.resetCurrent()[RoomSlot.floor].item, 'moss');
     }
     expect(RoomLayout.preset(RoomStyle.sunlit)[RoomSlot.floor].item, 'pine_floor');
@@ -837,6 +841,7 @@ void main() {
       await tap(key('choose-brick_wall'));
       await tap(key('category-floor'));
       await tap(key('choose-tatami'));
+      await tap(key('set-floor-base'));
       await tap(key('category-seat'));
       await tap(key('choose-rose_sofa'));
       await tap(find.text('背景：夜の森'));
@@ -947,8 +952,9 @@ void main() {
     expect(stamped.resetCurrent().floorCells, isEmpty);
     expect(stamped.clearAll().floorCells, isEmpty);
     // Only tiled floors can be stamped, and only inside the grid.
-    expect(() => base.stampFloor(0, 0, 'pine_floor'), throwsArgumentError);
-    expect(() => base.stampFloor(0, 0, 'moss'), throwsArgumentError);
+    expect(base.stampFloor(0, 0, 'pine_floor').floorCells, {0: 'pine_floor'});
+    expect(base.stampFloor(0, 0, 'moss'), same(base));
+    expect(() => base.stampFloor(0, 0, 'tree_house'), throwsArgumentError);
     expect(() => base.stampFloor(8, 0, 'wood_floor_01'), throwsArgumentError);
     expect(() => base.stampFloor(0, 4, 'wood_floor_01'), throwsArgumentError);
     // Saves written before stamping load with no stamped cells.
@@ -962,7 +968,7 @@ void main() {
     // Broken cell data is rejected instead of half-loaded.
     for (final cells in [
       {'99': 'wood_floor_01'},
-      {'0': 'pine_floor'},
+      {'0': 'tree_house'},
       {'x': 'wood_floor_01'},
       'nope',
     ]) {

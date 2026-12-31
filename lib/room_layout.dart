@@ -473,6 +473,14 @@ enum RoomSlot {
       item == 'moss' || item == 'fallen_leaves' || item == 'stone_path';
 
   static bool isTiledFloor(String? item) =>
+      floor.items.containsKey(item) ||
+      indoorFloor.items.containsKey(item) ||
+      (item != null &&
+          RemoteFurnitureCatalog.current?.item(item)?.slot == floor);
+
+  // The older PNG swatches keep their original IDs and asset paths, but
+  // are now stampable just like the native square WebP textures.
+  static bool isNativeFloorTile(String? item) =>
       _outdoorFloorTiles.containsKey(item) ||
       _indoorFloorTiles.containsKey(item) ||
       (item != null &&
@@ -532,7 +540,7 @@ enum RoomSlot {
 
   static String assetPath(String item) {
     final extension =
-        isTiledFloor(item) || isNightWallpaper(item) ? 'webp' : 'png';
+        isNativeFloorTile(item) || isNightWallpaper(item) ? 'webp' : 'png';
     return 'assets/room/${assetFolder(item)}/$item.$extension';
   }
 
@@ -541,7 +549,7 @@ enum RoomSlot {
     if (_islandNature.contains(item)) return 'nature/island';
     if (_islandItems.contains(item)) return 'items/island';
     if (_islandPatterns.contains(item)) return 'patterns/island';
-    if (isTiledFloor(item)) return 'floors';
+    if (isNativeFloorTile(item)) return 'floors';
     if (isNightWallpaper(item)) return 'wallpapers';
     for (final slot in shared) {
       if (slot.roseItems.containsKey(item)) return 'furniture/rose_cottage';

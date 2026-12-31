@@ -106,14 +106,7 @@ class _MyRoomState extends State<MyRoom> {
     if (saving) return;
     if (item != null && widget.inventory.owned(item) == 0) return;
     if (slot.category == RoomSlot.floor) {
-      if (item != null && !RoomSlot.isTiledFloor(item)) {
-        // Whole-floor pictures still replace the base pattern as before.
-        final next = draft.choose(slot, item, index: selectedIndex);
-        if (!_canPlace(next)) return;
-        setState(() => draft = next);
-        return;
-      }
-      // Tiled patterns become the stamp; tap the floor to paste them.
+      // Every floor pattern becomes the stamp; tap the floor to paste it.
       setState(() => floorStamp = item);
       return;
     }
@@ -507,9 +500,7 @@ class _MyRoomState extends State<MyRoom> {
                                 ? 'はずす'
                                 : itemSlots[item]!.choices[item]!,
                             active: slot.category == RoomSlot.floor
-                                ? (item == null || RoomSlot.isTiledFloor(item)
-                                    ? item == floorStamp
-                                    : item == current)
+                                ? item == floorStamp
                                 : current == item,
                             onTap: () => _chooseGrouped(
                               slot, item == null ? slot : itemSlots[item]!, item,
@@ -738,8 +729,8 @@ class _TiledFloor extends StatelessWidget {
   );
 }
 
-// The original forest swatches are RGBA samples with transparent borders.
-// Zoom into their opaque centers, then mirror adjoining square tiles.
+// Older floor images are rendered as square cells too. Forest swatches
+// have transparent margins, so crop their centers and mirror adjacent cells.
 class _LegacyForestFloor extends StatelessWidget {
   const _LegacyForestFloor({required this.item});
 
@@ -764,27 +755,45 @@ class _LegacyForestFloor extends StatelessWidget {
                 top: row * tileSize,
                 width: tileSize,
                 height: tileSize,
-                child: ClipRect(
-                  child: Transform.flip(
-                    flipX: column.isOdd,
-                    flipY: row.isOdd,
-                    child: Transform.scale(
-                      scale: 1.4,
-                      child: Image(
-                        image: roomItemImageProvider(item),
-                        fit: BoxFit.cover,
-                        gaplessPlayback: true,
-                        excludeFromSemantics: true,
-                        errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                      ),
-                    ),
-                  ),
-                ),
+                child: _SquareFloorCell(item: item, row: row, column: column),
               ),
         ],
       );
     },
   );
+}
+
+class _SquareFloorCell extends StatelessWidget {
+  const _SquareFloorCell({
+    required this.item,
+    required this.row,
+    required this.column,
+  });
+
+  final String item;
+  final int row;
+  final int column;
+
+  @override
+  Widget build(BuildContext context) {
+    final forestSwatch = RoomSlot.isLegacyForestFloor(item);
+    return ClipRect(
+      child: Transform.flip(
+        flipX: forestSwatch && column.isOdd,
+        flipY: forestSwatch && row.isOdd,
+        child: Transform.scale(
+          scale: forestSwatch ? 1.4 : 1.0,
+          child: Image(
+            image: roomItemImageProvider(item),
+            fit: BoxFit.cover,
+            gaplessPlayback: true,
+            excludeFromSemantics: true,
+            errorBuilder: (_, _, _) => const SizedBox.shrink(),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _Surface extends StatelessWidget {
@@ -810,10 +819,10 @@ class _Surface extends StatelessWidget {
       ),
       child: Semantics(
         label: slot.choices[item],
-        child: RoomSlot.isTiledFloor(item)
-            ? _TiledFloor(item: item)
-            : RoomSlot.isLegacyForestFloor(item)
-                ? _LegacyForestFloor(item: item)
+        child: slot == RoomSlot.floor
+            ? (RoomSlot.isNativeFloorTile(item)
+                ? _TiledFloor(item: item)
+                : _LegacyForestFloor(item: item))
                 : Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -861,12 +870,10 @@ class _FloorCellOverlay extends StatelessWidget {
             top: (cell.key ~/ RoomLayout.floorColumns) * tileSize,
             width: tileSize,
             height: tileSize,
-            child: Image(
-              image: roomItemImageProvider(cell.value),
-              fit: BoxFit.fill,
-              gaplessPlayback: true,
-              excludeFromSemantics: true,
-              errorBuilder: (_, _, _) => const SizedBox.shrink(),
+            child: _SquareFloorCell(
+              item: cell.value,
+              row: cell.key ~/ RoomLayout.floorColumns,
+              column: cell.key % RoomLayout.floorColumns,
             ),
           ),
       ],
@@ -958,7 +965,7 @@ class _RoomScene extends StatelessWidget {
                     tileSize: tileSize,
                   );
                   final base = naturalFloor && wall == null
-                      ? (RoomSlot.isTiledFloor(floor)
+                      ? (RoomSlot.isNativeFloorTile(floor)
                           ? _TiledFloor(
                               key: const ValueKey('room-floor'),
                               item: floor,
