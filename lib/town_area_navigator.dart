@@ -14,6 +14,7 @@ import 'herbal_pharmacy_room.dart';
 import 'community_center_room.dart';
 import 'night_cafe_room.dart';
 import 'town.dart';
+import 'shop_guide.dart';
 import 'town_areas.dart';
 
 /// Swipe or use arrows to move between independent town neighborhoods.
@@ -134,6 +135,47 @@ class _TownAreaNavigatorState extends State<TownAreaNavigator> {
     final areaCounter = unlockedIndex < 0
         ? '未開放'
         : '${unlockedIndex + 1} / ${unlockedAreas.length}';
+    final enterBakery = () async {
+                if (!isBakeryUnlocked(widget.residents)) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text(
+                      'パティシエをガチャでお迎えすると、洋菓子店に入れるよ')),
+                  );
+                  return;
+                }
+                final visit = _visit;
+                final owned = List<TownResident>.unmodifiable(widget.residents);
+                final customers = visit.enterBakery(owned, unavailable: [
+                  ...cafeGuests,
+                  if (widget.timedEvents?.nailistOyasumiAfterWork ?? false)
+                    TownResident.c050_nailist,
+                ]);
+                try {
+                  await Navigator.of(context).push<void>(MaterialPageRoute<void>(
+                    settings: const RouteSettings(name: '/shopping/bakery'),
+                    builder: (_) => BakeryRoom(onResident: widget.onBakeryResident,
+                      ownedResidents: owned, customers: customers),
+                  ));
+                } finally {
+                  visit.leaveBakery();
+                }
+              };
+    final VoidCallback? enterCafe = nightCafeOpen ? () {
+                  final schedule = cafeSchedule!;
+                  if (!schedule.includes(clock())) {
+                    setState(() {});
+                    return;
+                  }
+                  Navigator.of(context).push<void>(MaterialPageRoute<void>(
+                    settings: const RouteSettings(name: '/shopping/night-cafe'),
+                    builder: (_) => NightCafeRoom(
+                      schedule: schedule, clock: clock,
+                      ownedResidents: widget.residents,
+                      lifetimePoints: widget.lifetimePoints,
+                      onResident: widget.onNightCafeResident,
+                    ),
+                  ));
+                } : null;
     return LayoutBuilder(
       builder: (context, constraints) => Listener(
       behavior: HitTestBehavior.translucent,
@@ -202,31 +244,7 @@ class _TownAreaNavigatorState extends State<TownAreaNavigator> {
                     )
                   : null,
               showBakeryEntranceMarker: isBakeryUnlocked(widget.residents),
-              onEnterBakery: () async {
-                if (!isBakeryUnlocked(widget.residents)) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text(
-                      'パティシエをガチャでお迎えすると、洋菓子店に入れるよ')),
-                  );
-                  return;
-                }
-                final visit = _visit;
-                final owned = List<TownResident>.unmodifiable(widget.residents);
-                final customers = visit.enterBakery(owned, unavailable: [
-                  ...cafeGuests,
-                  if (widget.timedEvents?.nailistOyasumiAfterWork ?? false)
-                    TownResident.c050_nailist,
-                ]);
-                try {
-                  await Navigator.of(context).push<void>(MaterialPageRoute<void>(
-                    settings: const RouteSettings(name: '/shopping/bakery'),
-                    builder: (_) => BakeryRoom(onResident: widget.onBakeryResident,
-                      ownedResidents: owned, customers: customers),
-                  ));
-                } finally {
-                  visit.leaveBakery();
-                }
-              },
+              onEnterBakery: enterBakery,
               showSalonEntranceMarker: isSalonAccessible(
                 widget.residents,
                 debugMode: widget.salonUnlockMode,
@@ -268,22 +286,7 @@ class _TownAreaNavigatorState extends State<TownAreaNavigator> {
                   ),
                 );
               },
-              onEnterNightCafe: nightCafeOpen ? () {
-                  final schedule = cafeSchedule;
-                  if (!schedule.includes(clock())) {
-                    setState(() {});
-                    return;
-                  }
-                  Navigator.of(context).push<void>(MaterialPageRoute<void>(
-                    settings: const RouteSettings(name: '/shopping/night-cafe'),
-                    builder: (_) => NightCafeRoom(
-                      schedule: schedule, clock: clock,
-                      ownedResidents: widget.residents,
-                      lifetimePoints: widget.lifetimePoints,
-                      onResident: widget.onNightCafeResident,
-                    ),
-                  ));
-                } : null,
+              onEnterNightCafe: enterCafe,
               onEnterFurnitureShop: widget.onEnterFurnitureShop,
               fillViewport: true,
             )
@@ -323,6 +326,17 @@ class _TownAreaNavigatorState extends State<TownAreaNavigator> {
                   ),
                 ),
                 child: const Text('めりぃの羊天堂'),
+              ),
+            ),
+          if (area == TownArea.shopping && accessible)
+            Positioned(
+              right: 14,
+              bottom: 76,
+              child: ShopGuide(
+                bakery: enterBakery,
+                bakeryUnlocked: isBakeryUnlocked(widget.residents),
+                furniture: widget.onEnterFurnitureShop,
+                cafe: enterCafe,
               ),
             ),
           if (showNavigation)
