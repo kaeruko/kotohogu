@@ -12,6 +12,25 @@ const _shop = 'assets/ui/daiku_shop';
 const _ink = Color(0xFF69432B);
 const _paper = Color(0xFFFFF4DF);
 
+/// Display names for furniture themes, in bottom-sheet order.
+/// `rose_cottage` is the grandma's rose room: the mockup calls it
+/// めがほめとおばあちゃん. `sunlit` is the ひだまりの部屋 from
+/// assets/room/README.md, `night_forest` is 夜の森.
+const _themeLabels = <String, String>{
+  'sunlit': 'ひだまり',
+  'night_forest': '夜の森',
+  'rose_cottage': 'めがほめとおばあちゃん',
+  'island': '島',
+};
+
+/// The theme an item belongs to, from the asset folder it lives in.
+/// Floors, wallpapers and remote items have no theme.
+String? _themeOf(String item) {
+  if (!RoomSlot.isBundledItem(item)) return null;
+  final theme = RoomSlot.assetFolder(item).split('/').last;
+  return _themeLabels.containsKey(theme) ? theme : null;
+}
+
 class DaikuShop extends StatefulWidget {
   const DaikuShop({super.key, required this.controller, this.store});
 
@@ -28,6 +47,7 @@ class DaikuShop extends StatefulWidget {
 class _DaikuShopState extends State<DaikuShop> {
   bool selling = false;
   String category = 'all';
+  String theme = 'all';
   String? message;
   late final _store = widget.store ?? DojoLedgerStore.shared;
   late Future<DojoLedger> _ledger;
@@ -49,6 +69,32 @@ class _DaikuShopState extends State<DaikuShop> {
   int _available(Progress progress, String item) =>
       progress.roomInventory.owned(item) -
       (RoomInventory.placedCounts(progress.room)[item] ?? 0);
+
+  Future<void> _pickTheme(BuildContext context, List<String> themes) async {
+    final picked = await showModalBottomSheet<String>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final id in themes)
+              ListTile(
+                key: ValueKey('daiku-shop-theme-$id'),
+                title: Text(id == 'all' ? 'すべて' : _themeLabels[id]!),
+                trailing: theme == id
+                    ? const Icon(Icons.check, color: _ink)
+                    : null,
+                onTap: () => Navigator.pop(context, id),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (!mounted || picked == null) return;
+    setState(() {
+      theme = picked;
+    });
+  }
 
   Future<void> _trade(String item, String label) async {
     final controller = widget.controller;
@@ -185,8 +231,14 @@ class _DaikuShopState extends State<DaikuShop> {
     final catalog = RoomInventory.catalog;
     final categories = RoomCategory.values.where(
         (group) => catalog.values.any(group.slots.contains));
+    final themes = [
+      'all',
+      for (final id in _themeLabels.keys)
+        if (catalog.keys.any((item) => _themeOf(item) == id)) id,
+    ];
     final items = catalog.entries.where((entry) =>
         (category == 'all' || RoomCategory.of(entry.value).name == category) &&
+        (theme == 'all' || _themeOf(entry.key) == theme) &&
         (!selling || inventory.owned(entry.key) > 0)).toList();
 
     return Scaffold(
@@ -331,6 +383,32 @@ class _DaikuShopState extends State<DaikuShop> {
                             ),
                           ),
                       ]),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: InkWell(
+                        key: const ValueKey('daiku-shop-theme-selector'),
+                        onTap: ready ? () => _pickTheme(context, themes) : null,
+                        borderRadius: BorderRadius.circular(12),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 10),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFFFBF2),
+                            border: Border.all(
+                                color: const Color(0xFFD9C7A7)),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Row(children: [
+                            Expanded(child: Text(
+                              theme == 'all' ? 'すべて' : _themeLabels[theme]!,
+                              style: const TextStyle(color: _ink,
+                                  fontWeight: FontWeight.bold),
+                            )),
+                            const Icon(Icons.expand_more, color: _ink),
+                          ]),
+                        ),
+                      ),
                     ),
                     if (selling) const Padding(
                       padding: EdgeInsets.all(4),

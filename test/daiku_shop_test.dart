@@ -131,6 +131,51 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('theme filter narrows the shop to one theme', (tester) async {
+    await openShop(tester);
+    expect(find.text('テーマ'), findsNothing);
+    expect(find.byKey(const ValueKey('shop-buy-rose_blanket')), findsOneWidget);
+
+    Future<void> pickTheme(String id) async {
+      await tester.tap(find.byKey(const ValueKey('daiku-shop-theme-selector')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(ValueKey('daiku-shop-theme-$id')));
+      await tester.pumpAndSettle();
+    }
+
+    await pickTheme('rose_cottage');
+    expect(find.byKey(const ValueKey('shop-buy-rose_blanket')), findsOneWidget);
+    expect(find.byKey(const ValueKey('shop-buy-bunny')), findsNothing);
+
+    // Back to すべて shows the other themes again.
+    await pickTheme('all');
+    for (var i = 0;
+        i < 20 &&
+            find.byKey(const ValueKey('shop-buy-bunny')).evaluate().isEmpty;
+        i++) {
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -500));
+      await tester.pumpAndSettle();
+    }
+    expect(find.byKey(const ValueKey('shop-buy-bunny')), findsOneWidget);
+
+    // Scroll back to the top so the theme selector is visible again.
+    for (var i = 0; i < 20; i++) {
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, 1000));
+      await tester.pumpAndSettle();
+    }
+
+    // The category filter still applies on top of the theme filter.
+    await pickTheme('rose_cottage');
+    final fabric = find.widgetWithText(ChoiceChip, '布もの');
+    await tester.ensureVisible(fabric);
+    await tester.pumpAndSettle();
+    await tester.tap(fabric);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('shop-buy-rose_blanket')), findsOneWidget);
+    expect(find.byKey(const ValueKey('shop-buy-bunny')), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('buying furniture spends kotohodollar, not kotohogi', (tester) async {
     final (controller, dollars) = await openShop(tester);
     expect(_kotohogi(controller), 0);
