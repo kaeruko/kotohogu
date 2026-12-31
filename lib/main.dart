@@ -1809,17 +1809,6 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
               ? _openFurnitureShop
               : null,
         ),
-        if (widget.remoteContentLoader != null)
-          Positioned(
-            right: 14,
-            bottom: 18,
-            child: FloatingActionButton.small(
-              key: const ValueKey('town-remote-reload'),
-              tooltip: 'Google Driveの配信先と住民を再読み込み',
-              onPressed: _reloadLocalResidents,
-              child: const Icon(Icons.sync),
-            ),
-          ),
       ],
     );
   }
