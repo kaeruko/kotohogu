@@ -89,6 +89,12 @@ class _HerbalPharmacyRoomState extends State<HerbalPharmacyRoom> {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: const Color(0xFFFFF3DC),
+    appBar: AppBar(
+      title: const Text('めりぃの羊天堂'),
+      leading: const BackButton(
+        key: ValueKey('herbal-pharmacy-return-shopping'),
+      ),
+    ),
     body: Stack(
       fit: StackFit.expand,
       children: [
@@ -111,20 +117,6 @@ class _HerbalPharmacyRoomState extends State<HerbalPharmacyRoom> {
                   for (final (index, resident) in herbalPharmacyResidents().indexed)
                     _resident(resident, index),
                 ],
-              ),
-            ),
-          ),
-        ),
-        SafeArea(
-          child: Align(
-            alignment: Alignment.topLeft,
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: FilledButton.tonalIcon(
-                key: const ValueKey('herbal-pharmacy-return-shopping'),
-                onPressed: () => Navigator.of(context).pop(),
-                icon: const Icon(Icons.arrow_back),
-                label: const Text('商店街に戻る'),
               ),
             ),
           ),
