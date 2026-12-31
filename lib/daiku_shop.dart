@@ -32,11 +32,18 @@ class _DaikuShopState extends State<DaikuShop> {
   late final _store = widget.store ?? DojoLedgerStore.shared;
   late Future<DojoLedger> _ledger;
   Object? _ledgerError;
+  final _scrollController = ScrollController();
 
   @override
   void initState() {
     super.initState();
     _ledger = _store.load();
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
   }
 
   Widget _art(String name, Widget child) => DecoratedBox(
@@ -226,8 +233,12 @@ class _DaikuShopState extends State<DaikuShop> {
       body: SafeArea(
         child: Column(
           children: [
-            Expanded(child: CustomScrollView(
-              slivers: [
+            Expanded(child: Scrollbar(
+              controller: _scrollController,
+              thumbVisibility: true,
+              child: CustomScrollView(
+                controller: _scrollController,
+                slivers: [
                 SliverToBoxAdapter(child: Padding(
                   padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
                   child: Column(children: [
@@ -409,6 +420,7 @@ class _DaikuShopState extends State<DaikuShop> {
                   ),
                 ),
               ],
+            ),
             )),
           ],
         ),
