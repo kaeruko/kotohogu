@@ -14,9 +14,10 @@ class ShopGuide extends StatefulWidget {
     required this.bakeryUnlocked,
     required this.furniture,
     required this.cafe,
+    this.pharmacy,
   });
 
-  final VoidCallback? bakery, furniture, cafe;
+  final VoidCallback? bakery, furniture, cafe, pharmacy;
   final bool bakeryUnlocked;
 
   @override
@@ -28,15 +29,8 @@ class _ShopGuideState extends State<ShopGuide> {
     _Shop.bakery => widget.bakery,
     _Shop.furniture => widget.furniture,
     _Shop.cafe => widget.cafe,
-    _Shop.pharmacy => _visitPharmacy,
+    _Shop.pharmacy => widget.pharmacy,
   };
-
-  Future<void> _visitPharmacy() async {
-    await Navigator.of(context).push<void>(MaterialPageRoute<void>(
-      settings: const RouteSettings(name: '/shopping/herbal-pharmacy'),
-      builder: (_) => const _PharmacyRoom(),
-    ));
-  }
 
   Future<void> _open() async {
     final available = _Shop.values.where((s) => _entry(s) != null).toSet();
@@ -242,50 +236,3 @@ class _ShopGuideState extends State<ShopGuide> {
   );
 }
 
-class _PharmacyRoom extends StatelessWidget {
-  const _PharmacyRoom();
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    backgroundColor: _ink,
-    body: Stack(
-      fit: StackFit.expand,
-      children: [
-        Image.asset(
-          'assets/kotohogu/herbal_pharmacy_background.png',
-          fit: BoxFit.cover,
-          semanticLabel: '羊天堂の店内',
-        ),
-        SafeArea(
-          child: Align(
-            alignment: Alignment.topLeft,
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Material(
-                color: const Color(0xfffff2ce),
-                shape: const StadiumBorder(side: BorderSide(color: _ink, width: 2)),
-                child: InkWell(
-                  customBorder: const StadiumBorder(),
-                  onTap: () => Navigator.of(context).pop(),
-                  child: const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.arrow_back, color: _ink),
-                        SizedBox(width: 6),
-                        Text('商店街に戻る', style: TextStyle(
-                          color: _ink, fontWeight: FontWeight.bold,
-                        )),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
-}
