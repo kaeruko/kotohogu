@@ -873,7 +873,7 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
     );
   }
 
-  Future<void> _showDialogue(TownResident resident, {bool inSalon = false, bool inBakery = false, bool inCommunityCenter = false, bool inNightCafe = false}) async {
+  Future<void> _showDialogue(TownResident resident, {bool inSalon = false, bool inBakery = false, bool inCommunityCenter = false, bool inNightCafe = false, bool inHerbalPharmacy = false}) async {
     if (controller.busy || controller.failure != null ||
         controller.progress == null) {
       return;
@@ -885,7 +885,7 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
     }
     if (resident == TownResident.c030_pig_nurse && _page == 2 &&
         _townArea == TownArea.hospital && !inSalon && !inBakery &&
-        !inCommunityCenter && !inNightCafe) {
+        !inCommunityCenter && !inNightCafe && !inHerbalPharmacy) {
       final catalog = await _dialoguesFuture;
       if (!mounted || controller.busy || controller.failure != null ||
           controller.progress == null) {
@@ -906,7 +906,7 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
     }
     final scene = _clubScene(controller.progress!);
     final clubGroup = scene.group(resident,
-      inPlaza: !inSalon && !inBakery && !inCommunityCenter && !inNightCafe && _page == 2 && _townArea == TownArea.plaza);
+      inPlaza: !inSalon && !inBakery && !inCommunityCenter && !inNightCafe && !inHerbalPharmacy && _page == 2 && _townArea == TownArea.plaza);
     if (clubGroup != null) {
       await _showClubDialogue(scene, resident, clubGroup);
       return;
@@ -917,12 +917,15 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
       controller.progress!, visit: _townVisit,
       oyasumi: _clubScene(controller.progress!),
       timedEvents: _timedEvents(controller.progress!));
-    final site = inNightCafe ? 'night_cafe' :
+    final site = inHerbalPharmacy ? 'herbal_pharmacy' :
+        inNightCafe ? 'night_cafe' :
         inCommunityCenter ? 'community_center' :
         inBakery ? 'bakery' : inSalon ? 'salon' :
         _page == 2 ? 'town' : 'roster';
     final visibleIds = rules.conversationPeers(
-      inNightCafe
+      inHerbalPharmacy
+          ? ConversationSite.herbalPharmacy
+          : inNightCafe
           ? ConversationSite.nightCafe
           : inCommunityCenter
           ? ConversationSite.communityCenter
@@ -933,7 +936,7 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
           : _page == 2
               ? ConversationSite.town
               : ConversationSite.roster,
-      area: !inSalon && !inBakery && !inCommunityCenter && !inNightCafe && _page == 2 ? _townArea : null,
+      area: !inSalon && !inBakery && !inCommunityCenter && !inNightCafe && !inHerbalPharmacy && _page == 2 ? _townArea : null,
       previewSalonUnowned: inSalon && developerToolsAvailable &&
           _salonUnlockMode == SalonUnlockDebugMode.forceOpen,
     );
@@ -946,7 +949,7 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
         dialogueProgress = dialogueProgress.markDialogueSeen(seenId);
       }
     }
-    final familyOuting = !inSalon && !inBakery && !inCommunityCenter && !inNightCafe &&
+    final familyOuting = !inSalon && !inBakery && !inCommunityCenter && !inNightCafe && !inHerbalPharmacy &&
         _page == 2 && _townArea == TownArea.shopping &&
         _townVisit.isFamilyOuting(
           controller.progress!.residents.owned, controller.progress!.points,
@@ -1784,6 +1787,8 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
           onResident: _showDialogue,
           onBakeryResident: (resident) =>
               _showDialogue(resident, inBakery: true),
+          onHerbalPharmacyResident: (resident) =>
+              _showDialogue(resident, inHerbalPharmacy: true),
           onSalonResident: (resident) =>
               _showDialogue(resident, inSalon: true),
           onCommunityCenterResident: (resident) =>

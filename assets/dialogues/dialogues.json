@@ -9707,6 +9707,70 @@
           "dialogueId": "043_senior_cat_015"
         }
       ]
+    },
+    {
+      "id": "059_megapome_001",
+      "residentId": "059_megapome",
+      "text": "こんにちはもふ！ めがぽめは、おばあちゃんのおみせのおてつだいをしてるもふ！",
+      "priority": 0,
+      "once": false,
+      "logic": "all",
+      "conditions": []
+    },
+    {
+      "id": "059_megapome_002",
+      "residentId": "059_megapome",
+      "text": "おばあちゃん、めがぽめがごちそうするもふ！ 320えんためたもふ！",
+      "priority": 20,
+      "once": false,
+      "logic": "all",
+      "conditions": [
+        {
+          "type": "site",
+          "siteId": "herbal_pharmacy"
+        },
+        {
+          "type": "townTogether",
+          "otherResidentId": "007_hitsuji"
+        }
+      ],
+      "reply": {
+        "residentId": "007_hitsuji",
+        "text": "まあ、うれしいわ。じゃあ、プリンを半分こしましょうね。"
+      },
+      "closing": "はんぶんこもふ〜♡"
+    },
+    {
+      "id": "059_megapome_003",
+      "residentId": "059_megapome",
+      "text": "めがぽめ、おばあちゃんとずっといっしょにいたいもふ。",
+      "priority": 0,
+      "once": false,
+      "logic": "all",
+      "conditions": []
+    },
+    {
+      "id": "007_hitsuji_012",
+      "residentId": "007_hitsuji",
+      "text": "羊天堂へようこそ。めがちゃんと二人でお店を開いているのよ。",
+      "priority": 20,
+      "once": false,
+      "logic": "all",
+      "conditions": [
+        {
+          "type": "site",
+          "siteId": "herbal_pharmacy"
+        },
+        {
+          "type": "townTogether",
+          "otherResidentId": "059_megapome"
+        }
+      ],
+      "reply": {
+        "residentId": "059_megapome",
+        "text": "めがぽめもおてつだいするもふ！"
+      },
+      "closing": "ふふふ。いつもありがとうね。"
     }
   ]
 }

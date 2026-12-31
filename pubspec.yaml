@@ -995,6 +995,25 @@ flutter:
     - assets/characters/057_kamo/walk_right_02.webp
     - assets/characters/057_kamo/walk_right_03.webp
     - assets/characters/057_kamo/walk_right_04.webp
+    - assets/characters/059_megapome/idle_front_01.webp
+    - assets/characters/059_megapome/clap_front_01.webp
+    - assets/characters/059_megapome/clap_front_02.webp
+    - assets/characters/059_megapome/walk_front_01.webp
+    - assets/characters/059_megapome/walk_front_02.webp
+    - assets/characters/059_megapome/walk_front_03.webp
+    - assets/characters/059_megapome/walk_front_04.webp
+    - assets/characters/059_megapome/walk_back_01.webp
+    - assets/characters/059_megapome/walk_back_02.webp
+    - assets/characters/059_megapome/walk_back_03.webp
+    - assets/characters/059_megapome/walk_back_04.webp
+    - assets/characters/059_megapome/walk_left_01.webp
+    - assets/characters/059_megapome/walk_left_02.webp
+    - assets/characters/059_megapome/walk_left_03.webp
+    - assets/characters/059_megapome/walk_left_04.webp
+    - assets/characters/059_megapome/walk_right_01.webp
+    - assets/characters/059_megapome/walk_right_02.webp
+    - assets/characters/059_megapome/walk_right_03.webp
+    - assets/characters/059_megapome/walk_right_04.webp
     # END CMS CHARACTER ASSETS
     - assets/clap/
     - assets/celebration/

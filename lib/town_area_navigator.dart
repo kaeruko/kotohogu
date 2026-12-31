@@ -10,6 +10,7 @@ import 'timed_events.dart';
 import 'local_content_preview.dart';
 import 'salon_room.dart';
 import 'bakery_room.dart';
+import 'herbal_pharmacy_room.dart';
 import 'community_center_room.dart';
 import 'night_cafe_room.dart';
 import 'town.dart';
@@ -37,6 +38,7 @@ class TownAreaNavigator extends StatefulWidget {
     this.timedEvents,
     this.onSalonResident,
     this.onBakeryResident,
+    this.onHerbalPharmacyResident,
     this.onCommunityCenterResident,
     this.onNightCafeResident,
     this.marcheOpen = false,
@@ -67,6 +69,7 @@ class TownAreaNavigator extends StatefulWidget {
   final TownTimedEvents? timedEvents;
   final Future<void> Function(TownResident)? onSalonResident;
   final Future<void> Function(TownResident)? onBakeryResident;
+  final Future<void> Function(TownResident)? onHerbalPharmacyResident;
   final Future<void> Function(TownResident)? onCommunityCenterResident;
   final Future<void> Function(TownResident)? onNightCafeResident;
   final bool marcheOpen;
@@ -303,6 +306,24 @@ class _TownAreaNavigatorState extends State<TownAreaNavigator> {
                 nightAt: widget.oyasumi?.nightAt,
               ),
               onResident: widget.onResident,
+            ),
+          if (area == TownArea.shopping && accessible)
+            Positioned(
+              top: math.max(92.0,
+                  PinnedGachaHud.reservedHeightForWidth(constraints.maxWidth) + 12) + 52,
+              right: 12,
+              child: FilledButton.tonal(
+                key: const ValueKey('shopping-herbal-pharmacy-entrance'),
+                onPressed: () => Navigator.of(context).push<void>(
+                  MaterialPageRoute<void>(
+                    settings: const RouteSettings(name: '/shopping/herbal-pharmacy'),
+                    builder: (_) => HerbalPharmacyRoom(
+                      onResident: widget.onHerbalPharmacyResident,
+                    ),
+                  ),
+                ),
+                child: const Text('めりぃの羊天堂'),
+              ),
             ),
           if (showNavigation)
             Positioned(

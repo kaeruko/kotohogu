@@ -8,7 +8,7 @@ import facilities
 class FacilityScaleTests(unittest.TestCase):
     def test_shared_size_is_single_source_of_truth(self):
         doc = facilities.load()
-        salon, bakery, center, hospital = doc["facilities"]
+        salon, bakery, center, hospital, pharmacy = doc["facilities"]
         self.assertEqual(salon["spriteSize"], 230)
         self.assertEqual(bakery["spriteSize"], 235)
         self.assertEqual(center["spriteSize"], 150)
@@ -28,7 +28,11 @@ class FacilityScaleTests(unittest.TestCase):
                          ["004_neko", "024_nurse", "007_hitsuji", "043_senior_cat", "055_traveler", "030_pig_nurse"])
         self.assertLess(hospital["placements"][0]["x"] + hospital["spriteSize"],
                         hospital["placements"][1]["x"])
-        for room in (salon, bakery, center, hospital):
+        self.assertEqual(pharmacy["background"], "assets/kotohogu/herbal_pharmacy_background.png")
+        self.assertEqual((pharmacy["width"], pharmacy["height"]), (941, 1671))
+        self.assertEqual([p["residentId"] for p in pharmacy["placements"]],
+                         ["007_hitsuji", "059_megapome"])
+        for room in (salon, bakery, center, hospital, pharmacy):
             self.assertTrue(all("size" not in p for p in room["placements"]))
             size = room["spriteSize"]
             for placement in room["placements"]:
@@ -44,11 +48,11 @@ class FacilityScaleTests(unittest.TestCase):
 
     def test_clinic_staff_membership_is_not_silently_ignored(self):
         doc = copy.deepcopy(facilities.load())
-        doc["facilities"][-1]["placements"].pop(1)
+        doc["facilities"][3]["placements"].pop(1)
         with self.assertRaisesRegex(ValueError, "診療所の配置"):
             facilities.validate(doc)
         doc = copy.deepcopy(facilities.load())
-        doc["facilities"][-1]["placements"].append(
+        doc["facilities"][3]["placements"].append(
             {"residentId": "001_shiba", "x": 340, "y": 800})
         with self.assertRaisesRegex(ValueError, "診療所の配置"):
             facilities.validate(doc)

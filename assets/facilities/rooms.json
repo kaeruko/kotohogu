@@ -119,6 +119,27 @@
           "y": 520
         }
       ]
+    },
+    {
+      "id": "herbal_pharmacy",
+      "label": "めりぃの羊天堂",
+      "background": "assets/kotohogu/herbal_pharmacy_background.png",
+      "width": 941,
+      "height": 1671,
+      "owner": "007_hitsuji",
+      "spriteSize": 135,
+      "placements": [
+        {
+          "residentId": "007_hitsuji",
+          "x": 365,
+          "y": 555
+        },
+        {
+          "residentId": "059_megapome",
+          "x": 515,
+          "y": 675
+        }
+      ]
     }
   ]
 }

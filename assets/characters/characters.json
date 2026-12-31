@@ -237,9 +237,9 @@
       "key": "c007_hitsuji",
       "id": "007_hitsuji",
       "label": "めりぃ",
-      "profile": "",
+      "profile": "ことほぎ商店街で羊天堂を営む、中医学を長年学んできたおばあちゃん。薬草や季節の養生に詳しく、新しいことを知るのが大好き。最近は物忘れも増えてきた。めがぽめと一緒に暮らし、二人でお茶を飲む時間を楽しみにしている。",
       "artFolder": "007_hitsuji",
-      "nextDialogueNumber": 12,
+      "nextDialogueNumber": 13,
       "inGacha": true,
       "walkInTown": true,
       "homeAreaId": "plaza"
@@ -430,6 +430,17 @@
       "inGacha": true,
       "walkInTown": true,
       "homeAreaId": "park"
+    },
+    {
+      "key": "c059_megapome",
+      "id": "059_megapome",
+      "label": "めがぽめ",
+      "profile": "丸眼鏡と茶色のベストが目印の小さなポメラニアン。めりぃおばあちゃんが大好きで、羊天堂のお手伝いをしている。おばあちゃんを守りたくて、お金や健康のことを一生懸命勉強中。心配性で真面目。語尾に「もふ」がつく。",
+      "artFolder": "059_megapome",
+      "nextDialogueNumber": 4,
+      "inGacha": true,
+      "walkInTown": false,
+      "homeAreaId": "shopping"
     }
   ]
 }

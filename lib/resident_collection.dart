@@ -73,6 +73,12 @@ List<TownResident> salonResidents(Iterable<TownResident> owned,
 List<TownResident> bakeryResidents(Iterable<TownResident> owned) =>
     facilityResidents('bakery', owned);
 
+/// The pharmacy's two hosts are present for every visit, even before gacha.
+List<TownResident> herbalPharmacyResidents() => List.unmodifiable([
+  for (final placement in facilityPlacements('herbal_pharmacy'))
+    TownResident.fromId(placement.residentId),
+]);
+
 /// A public community centre: its instructors are present once the building
 /// opens, even when they have not yet been obtained from the gacha.
 const communityCenterUnlockPoints = 240;
@@ -131,7 +137,7 @@ enum TownResident {
   // ignore: constant_identifier_names
   c042_senior_dog("042_senior_dog", "ごんすけ", "042_senior_dog", true, true, "", "park", archived: false),
   // ignore: constant_identifier_names
-  c007_hitsuji("007_hitsuji", "めりぃ", "007_hitsuji", true, true, "", "plaza", archived: false),
+  c007_hitsuji("007_hitsuji", "めりぃ", "007_hitsuji", true, true, "ことほぎ商店街で羊天堂を営む、中医学を長年学んできたおばあちゃん。薬草や季節の養生に詳しく、新しいことを知るのが大好き。最近は物忘れも増えてきた。めがぽめと一緒に暮らし、二人でお茶を飲む時間を楽しみにしている。", "plaza", archived: false),
   // ignore: constant_identifier_names
   c047_patisie("047_patisie", "パティシエ", "047_patisie", true, true, "ことほぎ商店街に新しく小さなケーキ屋さんを開いたパティシエ。お菓子作りが大好きで、自分の店を持つのが長年の夢だった。およめさんの夫で、小さな子どもの父親。味や仕上がりにこだわる一方で、仕入れ、値付け、売れ残りや家計のことまで考えなくてはならず、毎日試行錯誤している。妻がときどき店を手伝ってくれることに感謝しているが、家事も大事な仕事と考えている。忙しくても子どもと過ごす時間を大切にしたい、穏やかで働き者の人。", "plaza", archived: false),
   // ignore: constant_identifier_names
@@ -165,7 +171,9 @@ enum TownResident {
   // ignore: constant_identifier_names
   c030_pig_nurse("030_pig_nurse", "しんじんさん", "030_pig_nurse", true, false, "びょういんで働くぶたの新人看護師さん。検査の痛みや準備の大変さに寄り添い、結果にかかわらず自分の体を大切にするために行動したことをねぎらう。検査結果を聞き出すことはせず、頑張った人に拍手を送る。", "shopping", archived: false),
   // ignore: constant_identifier_names
-  c057_kamo("057_kamo", "かもにいさん", "057_kamo", true, true, "水泳インストラクターで、ことほぎ公民館の体操教室も担当する、すらっとしたカモのお兄さん。昔は健康診断で脂肪肝を指摘されたが、食事を見直して少しずつ運動を続け、今は検査でも改善を確認できている。泳ぐことが大好きで、初心者にも相手のペースで優しく教える。恋愛にはちょっと鈍感で、とんこの乙女心にはまだ気づいていない。", "park", archived: false)
+  c057_kamo("057_kamo", "かもにいさん", "057_kamo", true, true, "水泳インストラクターで、ことほぎ公民館の体操教室も担当する、すらっとしたカモのお兄さん。昔は健康診断で脂肪肝を指摘されたが、食事を見直して少しずつ運動を続け、今は検査でも改善を確認できている。泳ぐことが大好きで、初心者にも相手のペースで優しく教える。恋愛にはちょっと鈍感で、とんこの乙女心にはまだ気づいていない。", "park", archived: false),
+  // ignore: constant_identifier_names
+  c059_megapome("059_megapome", "めがぽめ", "059_megapome", true, false, "丸眼鏡と茶色のベストが目印の小さなポメラニアン。めりぃおばあちゃんが大好きで、羊天堂のお手伝いをしている。おばあちゃんを守りたくて、お金や健康のことを一生懸命勉強中。心配性で真面目。語尾に「もふ」がつく。", "shopping", archived: false)
   // END CMS RESIDENTS
   ;
 

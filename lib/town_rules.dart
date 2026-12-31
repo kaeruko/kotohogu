@@ -42,7 +42,7 @@ import 'town_areas.dart';
 
 /// Where a conversation was started. This determines which residents may
 /// satisfy a `townTogether` dialogue condition.
-enum ConversationSite { town, salon, bakery, communityCenter, nightCafe, roster }
+enum ConversationSite { town, salon, bakery, communityCenter, nightCafe, roster, herbalPharmacy }
 
 /// One view of the saved game state shared by town rendering and dialogue.
 ///
@@ -138,6 +138,8 @@ class TownRules {
             !familyOuting || resident != familyOutingMother);
       case ConversationSite.nightCafe:
         participants = cafeGuests;
+      case ConversationSite.herbalPharmacy:
+        participants = herbalPharmacyResidents();
       case ConversationSite.roster:
         participants = visibleTownResidents(
           progress.residents.owned,

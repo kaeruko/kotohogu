@@ -12,6 +12,7 @@ FIXED={
  'bakery':dict(label='洋菓子店',background='assets/kotohogu/bakery_background.png',width=941,height=1672,owner='047_patisie'),
  'community_center':dict(label='ことほぎ公民館',background='assets/kotohogu/community_center_background.png',width=941,height=1672,owner='031_kimono_fox'),
  'hospital':dict(label='びょういん',background='assets/kotohogu/hospital_background.png',width=941,height=1672,owner='004_neko'),
+ 'herbal_pharmacy':dict(label='めりぃの羊天堂',background='assets/kotohogu/herbal_pharmacy_background.png',width=941,height=1671,owner='007_hitsuji'),
 }
 
 def validate(doc):
@@ -19,7 +20,7 @@ def validate(doc):
         raise ValueError('施設データの形式が不正です')
     rooms=doc['facilities']
     if not isinstance(rooms,list) or len(rooms)!=len(FIXED) or [r.get('id') if isinstance(r,dict) else None for r in rooms]!=list(FIXED):
-        raise ValueError('美容室・洋菓子店・公民館・びょういんのID・順序は固定です')
+        raise ValueError('美容室・洋菓子店・公民館・びょういん・羊天堂のID・順序は固定です')
     active={r['id']:r for r in load_catalog()['characters'] if not r.get('archived')}
     for room in rooms:
         expected=FIXED[room['id']]
@@ -47,6 +48,8 @@ def validate(doc):
         # town outing preview. The new nurse is always present once open.
         if room['id']=='hospital' and [p['residentId'] for p in rows] != ['004_neko','024_nurse','007_hitsuji','043_senior_cat','055_traveler','030_pig_nurse']:
             raise ValueError('診療所の配置はスタッフ3人と患者さん3人に固定されています')
+        if room['id']=='herbal_pharmacy' and [p['residentId'] for p in rows] != ['007_hitsuji','059_megapome']:
+            raise ValueError('羊天堂の配置はめりぃとめがぽめに固定されています')
     return doc
 
 def load():
