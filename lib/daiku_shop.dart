@@ -13,14 +13,14 @@ const _ink = Color(0xFF69432B);
 const _paper = Color(0xFFFFF4DF);
 
 /// Display names for furniture themes, in bottom-sheet order.
-/// `rose_cottage` is the grandma's rose room: the mockup calls it
-/// めがほめとおばあちゃん. `sunlit` is the ひだまりの部屋 from
+/// `rose_cottage` is the grandma's rose room, renamed めがぽめハウス
+/// at the user's request. `sunlit` is the ひだまりの部屋 from
 /// assets/room/README.md, `night_forest` is 夜の森.
 const _themeLabels = <String, String>{
   'sunlit': 'ひだまり',
   'night_forest': '夜の森',
-  'rose_cottage': 'めがほめとおばあちゃん',
-  'island': '島',
+  'rose_cottage': 'めがぽめハウス',
+  'island': 'ことほぎ島',
 };
 
 /// The theme an item belongs to, from the asset folder it lives in.
