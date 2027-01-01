@@ -136,11 +136,11 @@ class _TownAreaNavigatorState extends State<TownAreaNavigator> {
   }
 
   Widget _facilityExit(BoxConstraints constraints, TownArea area) {
-    // Project the illustrated doormat through the same centered BoxFit.cover
-    // transform as TownScene, keeping the touch target on screen if cropped.
+    // Project the illustrated doormat through the same centered BoxFit.contain
+    // transform as the facility's TownScene.
     final sourceWidth = area.sourceWidth!.toDouble();
     final sourceHeight = area.sourceHeight!.toDouble();
-    final scale = math.max(constraints.maxWidth / sourceWidth,
+    final scale = math.min(constraints.maxWidth / sourceWidth,
         constraints.maxHeight / sourceHeight);
     final exitY = area == TownArea.hospital ? 1415.0 : 1505.0;
     final centerY = (constraints.maxHeight - sourceHeight * scale) / 2

@@ -829,6 +829,49 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('indoor maps fit their full artwork and keep exits aligned',
+      (tester) async {
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final background = find.byKey(const ValueKey('town-background'));
+    final exit = find.byKey(const ValueKey('town-facility-exit'));
+    for (final size in [const Size(430, 930), const Size(768, 1024)]) {
+      tester.view.physicalSize = size;
+      for (final area in [TownArea.library, TownArea.hospital]) {
+        await tester.pumpWidget(MaterialApp(
+          home: Scaffold(body: TownAreaNavigator(
+            area: area,
+            lifetimePoints: 390,
+            residents: const [TownResident.cat, TownResident.c054_tanuki],
+            onAreaChanged: (_) {},
+          )),
+        ));
+        final viewport = tester.getRect(find.byType(TownAreaNavigator));
+        final canvas = tester.getRect(background);
+        expect(canvas.left, greaterThanOrEqualTo(viewport.left - .01));
+        expect(canvas.right, lessThanOrEqualTo(viewport.right + .01));
+        expect(canvas.top, greaterThanOrEqualTo(viewport.top - .01));
+        expect(canvas.bottom, lessThanOrEqualTo(viewport.bottom + .01));
+        expect(canvas.center.dx, closeTo(viewport.center.dx, .01));
+        expect(canvas.center.dy, closeTo(viewport.center.dy, .01));
+        expect(canvas.width / canvas.height, closeTo(941 / 1672, .001));
+        expect(
+          (canvas.width - viewport.width).abs() < .01 ||
+              (canvas.height - viewport.height).abs() < .01,
+          isTrue,
+        );
+        final exitY = area == TownArea.hospital ? 1415.0 : 1505.0;
+        final button = tester.getCenter(exit);
+        expect(button.dx, closeTo(canvas.center.dx, .01));
+        expect(button.dy,
+            closeTo(canvas.top + canvas.height * exitY / 1672, 2));
+        expect(canvas.contains(button), isTrue);
+        expect(tester.takeException(), isNull);
+      }
+    }
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('shopping guide visits unlocked library and hospital directly',
       (tester) async {
     tester.view.physicalSize = const Size(430, 930);

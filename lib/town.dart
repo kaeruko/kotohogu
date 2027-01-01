@@ -232,11 +232,12 @@ class _TownSceneState extends State<TownScene> {
           sourceWidth <= 0 || sourceHeight <= 0) {
         throw StateError('No source image dimensions for ${widget.area.id}');
       }
-      // Canvas dimensions match this area's actual image. The background and
-      // walking sprites scale/crop together at any device aspect ratio.
+      // Background and residents share the original artwork coordinates.
+      // Indoor facilities show the whole room, like the community center;
+      // outdoor neighborhoods retain their full-bleed, cropped presentation.
       return ClipRect(
         child: FittedBox(
-          fit: BoxFit.cover,
+          fit: widget.area.guideOnly ? BoxFit.contain : BoxFit.cover,
           child: SizedBox(
             width: sourceWidth.toDouble(),
             height: sourceHeight.toDouble(),
