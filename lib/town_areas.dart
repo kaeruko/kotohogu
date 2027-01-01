@@ -31,6 +31,10 @@ enum TownArea {
   final int? sourceWidth;
   final int? sourceHeight;
 
+  /// Indoor destinations are reached from the destination guide, not
+  /// through the ordinary town carousel.
+  bool get guideOnly => this == library || this == hospital;
+
   /// Normal outdoor cast limit; the clinic keeps its dedicated placement.
   int? get residentLimit => switch (this) {
     TownArea.plaza => 6,

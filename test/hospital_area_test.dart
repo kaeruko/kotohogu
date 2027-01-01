@@ -236,7 +236,7 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('newly acquired teacher opens hospital across locked areas', (tester) async {
+  testWidgets('newly acquired teacher opens the hospital guide before shopping unlocks', (tester) async {
     tester.view.physicalSize = const Size(430, 930);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -252,10 +252,18 @@ void main() {
       }),
     )));
     expect(find.byKey(const ValueKey('town-area-next')), findsNothing);
+    expect(find.byKey(const ValueKey('town-shop-guide')), findsNothing);
     change(() => owned = [TownResident.cat]);
     await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('town-area-next')));
+    expect(find.byKey(const ValueKey('town-area-next')), findsNothing);
+    await tester.drag(find.byType(TownAreaNavigator), const Offset(-170, 0));
     await tester.pump();
+    expect(area, TownArea.plaza);
+    await tester.tap(find.byKey(const ValueKey('town-shop-guide')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('guide-bakery')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('guide-hospital')));
+    await tester.pumpAndSettle();
     expect(area, TownArea.hospital);
     expect(find.byKey(const ValueKey('town-area-navigation-row')), findsNothing);
     final background = tester.widget<Image>(find.byKey(const ValueKey('town-background')));

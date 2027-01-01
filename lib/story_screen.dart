@@ -108,7 +108,9 @@ class StoryScreen extends StatelessWidget {
             OutlinedButton.icon(
               onPressed: () => onVisitDestination(lastDestination),
               icon: const Icon(Icons.place_outlined),
-              label: Text('${lastDestination.label}へ行く'),
+              label: Text(lastDestination.guideOnly
+                  ? '行き先ガイドへ（${lastDestination.label}）'
+                  : '${lastDestination.label}へ行く'),
             ),
           const Padding(
             padding: EdgeInsets.only(top: 4),

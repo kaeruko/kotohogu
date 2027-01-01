@@ -17,10 +17,12 @@ class ShopGuide extends StatefulWidget {
     this.pharmacy,
     this.library,
     this.hospital,
+    this.facilitiesOnly = false,
   });
 
   final VoidCallback? bakery, furniture, cafe, pharmacy, library, hospital;
   final bool bakeryUnlocked;
+  final bool facilitiesOnly;
 
   @override
   State<ShopGuide> createState() => _ShopGuideState();
@@ -37,7 +39,9 @@ class _ShopGuideState extends State<ShopGuide> {
   };
 
   Future<void> _open() async {
-    final available = _Shop.values.where((s) => _entry(s) != null).toSet();
+    final entries = widget.facilitiesOnly
+        ? const [_Shop.library, _Shop.hospital] : _Shop.values;
+    final available = entries.where((s) => _entry(s) != null).toSet();
     final unlocked = widget.bakeryUnlocked;
     final choice = await showDialog<_Shop>(
       context: context,
@@ -56,7 +60,7 @@ class _ShopGuideState extends State<ShopGuide> {
                 child: ListView(
                   children: [
                     const CloseButton(),
-                    for (final shop in _Shop.values)
+                    for (final shop in entries)
                       ListTile(
                         key: ValueKey('guide-${shop.name}'),
                         title: Text(_name(shop)),
@@ -101,7 +105,7 @@ class _ShopGuideState extends State<ShopGuide> {
                     children: [
                       const Center(child: Text('どこへ行きますか？',
                         style: TextStyle(color: _ink, fontWeight: FontWeight.bold))),
-                      for (final shop in _Shop.values)
+                      for (final shop in entries)
                         _row(dialog, shop, width - 36, available.contains(shop), unlocked),
                     ],
                   ),

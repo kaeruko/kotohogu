@@ -893,40 +893,37 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('new library can be reached after 390 kotohogi', (tester) async {
+  testWidgets('unlocked indoor destinations are excluded from arrows and swipes',
+      (tester) async {
     tester.view.physicalSize = const Size(430, 930);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     var area = TownArea.village;
-    var points = 389;
-    Widget scene() => MaterialApp(
-      home: Scaffold(body: TownAreaNavigator(
-        area: area,
-        lifetimePoints: points,
-        residents: const [TownResident.c054_tanuki],
-        onAreaChanged: (next) => area = next,
-      )),
-    );
-    await tester.pumpWidget(scene());
-    expect(find.byKey(const ValueKey('town-area-next')), findsNothing);
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(body: StatefulBuilder(builder: (context, setState) {
+        return TownAreaNavigator(
+          area: area,
+          lifetimePoints: 390,
+          residents: const [TownResident.cat, TownResident.c054_tanuki],
+          onAreaChanged: (next) => setState(() => area = next),
+        );
+      })),
+    ));
+    final next = find.byKey(const ValueKey('town-area-next'));
+    final previous = find.byKey(const ValueKey('town-area-previous'));
+    expect(next, findsNothing);
     expect(find.text('4 / 4'), findsOneWidget);
-    points = 390;
-    await tester.pumpWidget(scene());
-    expect(find.byKey(const ValueKey('town-area-next')), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('town-area-next')));
-    await tester.pump();
-    expect(area, TownArea.library);
-    await tester.pumpWidget(scene());
-    await tester.pump();
-    expect(find.text('ことほぎ図書館'), findsNothing);
-    expect(find.byKey(const ValueKey('town-area-navigation-row')), findsNothing);
-    expect(find.byKey(const ValueKey('town-facility-exit')), findsOneWidget);
-    expect(find.byKey(const ValueKey('town-background')), findsOneWidget);
-    expect(find.byKey(const ValueKey('resident-sprite-0')), findsOneWidget);
-    expect(find.byKey(const ValueKey('town-area-next')), findsNothing);
-    await tester.tap(find.byKey(const ValueKey('town-facility-exit')));
+    await tester.drag(find.byType(TownAreaNavigator), const Offset(-170, 0));
     await tester.pump();
     expect(area, TownArea.village);
+    await tester.tap(previous);
+    await tester.pump();
+    expect(area, TownArea.shopping);
+    expect(find.text('3 / 4'), findsOneWidget);
+    await tester.tap(next);
+    await tester.pump();
+    expect(area, TownArea.village);
+    expect(next, findsNothing);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });

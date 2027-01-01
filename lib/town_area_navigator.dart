@@ -91,9 +91,6 @@ class _TownAreaNavigatorState extends State<TownAreaNavigator> {
   Offset? _swipeStart;
   TownArea? _facilityReturnArea;
 
-  bool _isFacility(TownArea area) =>
-      area == TownArea.library || area == TownArea.hospital;
-
   /// Only unlocked neighborhoods are navigable in normal play. Debug town
   /// previews and the salon facility test may temporarily explore all areas.
   bool _canVisit(TownArea area) =>
@@ -103,10 +100,11 @@ class _TownAreaNavigatorState extends State<TownAreaNavigator> {
           widget.salonUnlockMode != SalonUnlockDebugMode.normal);
 
   TownArea? _destination(int direction) {
-    if (_isFacility(widget.area)) return null;
+    if (widget.area.guideOnly) return null;
     for (var index = widget.area.index + direction;
         index >= 0 && index < TownArea.values.length; index += direction) {
-      if (_canVisit(TownArea.values[index])) return TownArea.values[index];
+      final candidate = TownArea.values[index];
+      if (!candidate.guideOnly && _canVisit(candidate)) return candidate;
     }
     return null;
   }
@@ -118,7 +116,7 @@ class _TownAreaNavigatorState extends State<TownAreaNavigator> {
 
   void _navigateTo(TownArea area) {
     if (!_canVisit(area)) return;
-    if (_isFacility(area) && !_isFacility(widget.area)) {
+    if (area.guideOnly && !widget.area.guideOnly) {
       _facilityReturnArea = widget.area;
     }
     widget.onAreaChanged(area);
@@ -182,7 +180,12 @@ class _TownAreaNavigatorState extends State<TownAreaNavigator> {
     final canGoPrevious = _destination(-1) != null;
     final canGoNext = _destination(1) != null;
     final showNavigation = canGoPrevious || canGoNext;
-    final unlockedAreas = unlockedTownAreas(widget.lifetimePoints, owned: widget.residents);
+    final unlockedAreas = unlockedTownAreas(widget.lifetimePoints, owned: widget.residents)
+        .where((area) => !area.guideOnly).toList();
+    // The clinic can open before the shopping street. Keep its guide
+    // accessible from the plaza without exposing unopened shops.
+    final earlyClinicGuide = area == TownArea.plaza &&
+        !_canVisit(TownArea.shopping) && _canVisit(TownArea.hospital);
     final unlockedIndex = unlockedAreas.indexOf(area);
     // Locked areas reached by debug navigation are deliberately not counted.
     final areaCounter = unlockedIndex < 0
@@ -235,7 +238,7 @@ class _TownAreaNavigatorState extends State<TownAreaNavigator> {
       // A passive pointer listener keeps taps and semantics with the resident
       // buttons and avoids an extra competing horizontal drag recognizer.
       onPointerDown: (event) {
-        if (_isFacility(widget.area) || _activePointer != null) return;
+        if (widget.area.guideOnly || _activePointer != null) return;
         _activePointer = event.pointer;
         _swipeStart = event.position;
       },
@@ -363,20 +366,21 @@ class _TownAreaNavigatorState extends State<TownAreaNavigator> {
               ),
               onResident: widget.onResident,
             ),
-          if (area == TownArea.shopping && accessible)
+          if (accessible && (area == TownArea.shopping || earlyClinicGuide))
             Positioned(
               right: 14,
               bottom: 76,
               child: ShopGuide(
-                bakery: enterBakery,
+                facilitiesOnly: earlyClinicGuide,
+                bakery: earlyClinicGuide ? null : enterBakery,
                 bakeryUnlocked: isBakeryUnlocked(widget.residents),
-                furniture: widget.onEnterFurnitureShop,
+                furniture: earlyClinicGuide ? null : widget.onEnterFurnitureShop,
                 cafe: enterCafe,
                 library: _canVisit(TownArea.library)
                     ? () => _visitGuideArea(TownArea.library) : null,
                 hospital: _canVisit(TownArea.hospital)
                     ? () => _visitGuideArea(TownArea.hospital) : null,
-                pharmacy: () => Navigator.of(context).push<void>(
+                pharmacy: earlyClinicGuide ? null : () => Navigator.of(context).push<void>(
                   MaterialPageRoute<void>(
                     settings: const RouteSettings(name: '/shopping/herbal-pharmacy'),
                     builder: (_) => HerbalPharmacyRoom(
@@ -386,7 +390,7 @@ class _TownAreaNavigatorState extends State<TownAreaNavigator> {
                 ),
               ),
             ),
-          if (_isFacility(area))
+          if (area.guideOnly)
             _facilityExit(constraints, area),
           if (showNavigation)
             Positioned(

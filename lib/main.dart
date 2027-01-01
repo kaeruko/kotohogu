@@ -511,7 +511,7 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
               return;
             }
             Navigator.of(storyContext).pop();
-            _selectPage(2, townArea: area);
+            _selectPage(2, townArea: area.guideOnly ? TownArea.shopping : area);
           },
         ),
       ));
@@ -705,7 +705,8 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
     final points = controller.progress!.points;
     if (!_townArea.isUnlocked(points, owned: controller.progress!.residents.owned)) {
       _townArea = TownArea.values.lastWhere(
-        (area) => area.isUnlocked(points, owned: controller.progress!.residents.owned),
+        (area) => !area.guideOnly &&
+            area.isUnlocked(points, owned: controller.progress!.residents.owned),
       );
     }
   }
