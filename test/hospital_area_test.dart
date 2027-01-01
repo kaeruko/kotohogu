@@ -158,6 +158,54 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('clinic residents step in place without moving their anchors',
+      (tester) async {
+    tester.view.physicalSize = const Size(430, 930);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const residents = [
+      TownResident.cat, TownResident.c024_nurse, TownResident.c007_hitsuji,
+      TownResident.c043_senior_cat, TownResident.c055_traveler,
+    ];
+    final cast = [...residents, TownResident.c030_pig_nurse];
+    Widget scene({required bool reduced}) => MaterialApp(
+      home: Scaffold(body: MediaQuery(
+        data: MediaQueryData(disableAnimations: reduced),
+        child: TownScene(
+          area: TownArea.hospital,
+          residents: residents,
+          lifetimePoints: 0,
+          visit: TownVisit(random: ScriptedTownRandom([])),
+          fillViewport: true,
+        ),
+      )),
+    );
+    Finder sprite(int index) =>
+        find.byKey(ValueKey('resident-sprite-$index'));
+    String asset(int index) =>
+        (tester.widget<Image>(sprite(index)).image as AssetImage).assetName;
+
+    await tester.pumpWidget(scene(reduced: false));
+    final anchors = [
+      for (var i = 0; i < cast.length; i++) tester.getRect(sprite(i)),
+    ];
+    for (var i = 0; i < cast.length; i++) {
+      expect(asset(i), cast[i].walkAsset(WalkDirection.front, i % 4));
+    }
+    await tester.pump(const Duration(milliseconds: 450));
+    for (var i = 0; i < cast.length; i++) {
+      expect(asset(i), cast[i].walkAsset(WalkDirection.front, (i + 1) % 4));
+      expect(tester.getRect(sprite(i)), anchors[i]);
+    }
+    await tester.pumpWidget(scene(reduced: true));
+    for (var i = 0; i < cast.length; i++) {
+      expect(asset(i), cast[i].idleAsset);
+      expect(tester.getRect(sprite(i)), anchors[i]);
+    }
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('clinic uses its exit instead of area arrows or swipes',
       (tester) async {
     tester.view.physicalSize = const Size(430, 930);

@@ -811,19 +811,24 @@ class _TownSceneState extends State<TownScene> {
     final direction = stoppedAtStall ? null : pose.direction;
     final walking = direction != null &&
         !_pauseStarted.containsKey(resident) && !reduced;
-    // Event exercises have their own pose selection, while the shopkeeper
-    // continues using ordinary walking frames for occasional stepping.
+    // Event exercises have their own poses. Clinic residents step in place
+    // without changing their fixed foot anchors; the shopkeeper occasionally
+    // uses ordinary walking frames too.
     final eventExercise =
         widget.timedEvents?.stepsInPlace(widget.area, resident) ?? false;
     final canAnimate = !reduced && !_pauseStarted.containsKey(resident);
     final stepping = canAnimate && isShopkeeper && _ticks % 56 < 12;
+    final clinicStepping = canAnimate && clinicPlacement != null;
+    final clinicFrame = (_elapsedMillis(resident) ~/ 450 + index) % 4;
     final asset = benchPose?.asset ?? (eventExercise
         ? resident.exerciseFrontAsset(canAnimate ? (_ticks ~/ 3) % 4 : null)
-        : stepping
-            ? resident.walkAsset(WalkDirection.front, (_ticks ~/ 3) % 4)
-            : walking
-                ? resident.walkAsset(direction, pose.frame)
-                : resident.idleAsset);
+        : clinicStepping
+            ? resident.walkAsset(WalkDirection.front, clinicFrame)
+            : stepping
+                ? resident.walkAsset(WalkDirection.front, (_ticks ~/ 3) % 4)
+                : walking
+                    ? resident.walkAsset(direction, pose.frame)
+                    : resident.idleAsset);
     // Keep the original bottom-center of the walking sprite as its foot
     // anchor while increasing visual size and its matching tap target.
     final clinicWidthScale = width / (widget.area.sourceWidth ?? width);
