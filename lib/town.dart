@@ -836,7 +836,7 @@ class _TownSceneState extends State<TownScene> {
     final scaledSize = baseVisualSize * _townAreaResidentScale(widget.area) *
         (benchPose?.visualScale ?? 1.0);
     final footX = clinicPlacement == null
-        ? width * (stoppedAtStall ? maxScareX! : pose.x) + size / 2
+        ? width * (stoppedAtStall ? maxScareX : pose.x) + size / 2
         : (clinicPlacement.x + clinicPlacement.size / 2) * clinicWidthScale;
     final footY = clinicPlacement == null
         ? height * pose.y + size
