@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:future_lift/community_center_room.dart';
+import 'package:future_lift/community_center_second_floor.dart';
 import 'package:future_lift/facility_layout.dart';
 import 'package:future_lift/resident_collection.dart';
 import 'package:future_lift/town_area_navigator.dart';
@@ -33,6 +34,42 @@ void main() {
     expect(CommunityCenterRoom.backgroundAsset,
         'assets/kotohogu/community_center_background.png');
     expect(File(CommunityCenterRoom.backgroundAsset).existsSync(), isTrue);
+  });
+
+  testWidgets('both community center floors fit the full artwork on phone and tablet',
+      (tester) async {
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const firstKey = ValueKey('community-center-background');
+    const secondKey = ValueKey('community-center-2f-background');
+    for (final size in [const Size(430, 930), const Size(768, 1024)]) {
+      tester.view.physicalSize = size;
+      await tester.pumpWidget(const MaterialApp(home: CommunityCenterRoom()));
+      final first = tester.getRect(find.byKey(firstKey));
+      final appBar = tester.getRect(find.byType(AppBar));
+      expect(first.top, greaterThanOrEqualTo(appBar.bottom - .01));
+      expect(first.bottom, lessThanOrEqualTo(size.height + .01));
+      expect(first.left, greaterThanOrEqualTo(-.01));
+      expect(first.right, lessThanOrEqualTo(size.width + .01));
+      expect(first.width / first.height, closeTo(941 / 1672, .001));
+      final stairs = tester.getRect(find.byKey(
+          const ValueKey('community-center-open-second-floor')));
+      expect(first.contains(stairs.center), isTrue);
+      await tester.tap(find.byKey(
+          const ValueKey('community-center-open-second-floor')));
+      await tester.pumpAndSettle();
+      expect(find.byType(CommunityCenterSecondFloor), findsOneWidget);
+      final second = tester.getRect(find.byKey(secondKey));
+      expect(second.left, closeTo(first.left, .01));
+      expect(second.top, closeTo(first.top, .01));
+      expect(second.width, closeTo(first.width, .01));
+      expect(second.height, closeTo(first.height, .01));
+      await tester.tap(find.byKey(const ValueKey('community-center-2f-return')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(firstKey), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 
   testWidgets('village only reveals community center when opened',

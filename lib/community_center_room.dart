@@ -167,68 +167,64 @@ class _CommunityCenterRoomState extends State<CommunityCenterRoom> {
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: const Color(0xFFFFF3DC),
     appBar: AppBar(title: const Text('公民館'), leading: const BackButton(key: ValueKey('community-center-return-village'))),
-    body: Stack(
-      fit: StackFit.expand,
-      children: [
-        ClipRect(
-          child: FittedBox(
-            fit: BoxFit.cover,
-            child: SizedBox(
-              width: 941,
-              height: 1672,
-              child: Stack(
-                children: [
-                  Positioned.fill(
-                    child: Image.asset(
-                      CommunityCenterRoom.backgroundAsset,
-                      key: const ValueKey('community-center-background'),
-                      fit: BoxFit.cover,
-                      excludeFromSemantics: true,
-                    ),
+    body: SafeArea(
+      child: Center(
+        child: FittedBox(
+          fit: BoxFit.contain,
+          child: SizedBox(
+            width: 941,
+            height: 1672,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: Image.asset(
+                    CommunityCenterRoom.backgroundAsset,
+                    key: const ValueKey('community-center-background'),
+                    fit: BoxFit.fill,
+                    excludeFromSemantics: true,
                   ),
-                  for (final resident in communityCenterResidents())
-                    if (!widget.hideShoppingMother ||
-                        resident != familyOutingMother)
-                      _instructor(resident),
-                  // Keep the stair sign anchored to the artwork, including
-                  // when BoxFit.cover crops the sides on tall phones.
-                  Positioned(
-                    left: 335,
-                    top: 190,
-                    width: 170,
-                    height: 140,
-                    child: Semantics(
-                      label: '2階へ',
-                      button: true,
-                      enabled: !_talking,
-                      child: GestureDetector(
-                        key: const ValueKey('community-center-open-second-floor'),
-                        behavior: HitTestBehavior.opaque,
-                        onTap: _talking ? null : () => Navigator.of(context).push<void>(
-                          MaterialPageRoute<void>(
-                            settings: const RouteSettings(
-                              name: '/village/community-center/2f',
-                            ),
-                            builder: (_) => const CommunityCenterSecondFloor(),
+                ),
+                for (final resident in communityCenterResidents())
+                  if (!widget.hideShoppingMother ||
+                      resident != familyOutingMother)
+                    _instructor(resident),
+                // Keep the stair sign anchored to the fully visible artwork.
+                Positioned(
+                  left: 335,
+                  top: 190,
+                  width: 170,
+                  height: 140,
+                  child: Semantics(
+                    label: '2階へ',
+                    button: true,
+                    enabled: !_talking,
+                    child: GestureDetector(
+                      key: const ValueKey('community-center-open-second-floor'),
+                      behavior: HitTestBehavior.opaque,
+                      onTap: _talking ? null : () => Navigator.of(context).push<void>(
+                        MaterialPageRoute<void>(
+                          settings: const RouteSettings(
+                            name: '/village/community-center/2f',
                           ),
+                          builder: (_) => const CommunityCenterSecondFloor(),
                         ),
-                        child: Opacity(
-                          opacity: _talking ? .45 : 1,
-                          child: Image.asset(
-                            CommunityCenterRoom.upstairsAsset,
-                            fit: BoxFit.contain,
-                            excludeFromSemantics: true,
-                          ),
+                      ),
+                      child: Opacity(
+                        opacity: _talking ? .45 : 1,
+                        child: Image.asset(
+                          CommunityCenterRoom.upstairsAsset,
+                          fit: BoxFit.contain,
+                          excludeFromSemantics: true,
                         ),
                       ),
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),
-      ],
+      ),
     ),
   );
 }
