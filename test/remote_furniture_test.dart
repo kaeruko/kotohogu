@@ -230,7 +230,10 @@ void main() {
       await tap(key('category-light'));
       await tap(key('choose-paper_lantern'));
       await tap(key('save-room'));
-      expect(saved![RoomSlot.light].item, 'paper_lantern');
+      expect(saved!.pieces(RoomSlot.light).map((p) => p.item), [
+        'cream_lamp',
+        'paper_lantern',
+      ]);
       expect(
         RoomLayout.fromJson(saved!.toJson()).toJson(),
         saved!.toJson(),

@@ -190,6 +190,7 @@ void main() {
     await tap('choose-rock_house');
     await tap('category-floor');
     await tap('choose-stone_path');
+    await tap('set-floor-base');
     await tap('category-bed');
     await tap('choose-log_bed');
     final bed = find.byKey(const ValueKey('room-bed'));

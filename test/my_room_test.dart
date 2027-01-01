@@ -36,14 +36,19 @@ void main() {
     expect(RoomCategory.of(RoomSlot.rocks), RoomCategory.plants);
   });
 
-  testWidgets('one plants tab places trees and shrubs without replacing either',
+  testWidgets('plants tab adds different trees and shrubs within ownership limits',
       (tester) async {
     RoomLayout? saved;
     await tester.pumpWidget(MaterialApp(
       home: MyRoom(
         playerName: 'アキ',
-        initial: const RoomLayout.starting(),
-        inventory: _testInventory(),
+        initial: const RoomLayout.starting().clearAll(),
+        inventory: RoomInventory({
+          'woodland_sapling': 2,
+          'woodland_twisted_tree': 1,
+          'woodland_deciduous_tree': 1,
+          'woodland_hydrangea': 1,
+        }),
         onSave: (value) async {
           saved = value;
           return true;
@@ -64,13 +69,27 @@ void main() {
     await tap('category-plants');
     expect(find.byKey(const ValueKey('category-trees')), findsNothing);
     expect(find.byKey(const ValueKey('category-shrubs')), findsNothing);
-    await tap('choose-woodland_sapling');
+    await tap('choose-woodland_twisted_tree');
+    final add = find.byKey(const ValueKey('add-room-item'));
+    expect(tester.widget<FilledButton>(add).onPressed, isNull);
+    await tap('choose-woodland_deciduous_tree');
     await tap('choose-woodland_hydrangea');
     await tap('choose-woodland_sapling');
+    await tap('choose-woodland_sapling');
+    await tap('choose-woodland_twisted_tree');
+    expect(
+      find.text('家具が足りないよ。だいくさんのお店で探してみよう。'),
+      findsOneWidget,
+    );
     await tap('save-room');
-    expect(saved![RoomSlot.trees].item, 'woodland_sapling');
+    expect(saved!.pieces(RoomSlot.trees).map((piece) => piece.item), [
+      'woodland_twisted_tree',
+      'woodland_deciduous_tree',
+      'woodland_sapling',
+      'woodland_sapling',
+    ]);
     expect(saved![RoomSlot.shrubs].item, 'woodland_hydrangea');
-    expect(saved!.pieces(RoomSlot.trees), hasLength(1));
+    expect(RoomLayout.fromJson(saved!.toJson()).toJson(), saved!.toJson());
     expect(tester.takeException(), isNull);
   });
 
@@ -110,7 +129,7 @@ void main() {
   });
 
   testWidgets(
-    'add, move, switch and remove individual plush toys on a small phone',
+    'add, move and remove individual plush toys on a small phone',
     (tester) async {
       tester.view.physicalSize = const Size(320, 568);
       tester.view.devicePixelRatio = 1;
@@ -149,9 +168,8 @@ void main() {
       expect(find.byKey(const ValueKey('add-room-item')), findsNothing);
       expect(find.text('追加'), findsNothing);
       await tap('room-plush');
-      await tap('add-room-item');
-      expect(find.text('2 / 2'), findsOneWidget);
       await tap('choose-bunny');
+      expect(find.text('2 / 2'), findsOneWidget);
       final copy = find.byKey(const ValueKey('room-plush-1'));
       final original = find.byKey(const ValueKey('room-plush'));
       final before = tester.getCenter(original);
@@ -942,7 +960,8 @@ void main() {
       expect(saved!.style, RoomStyle.forest);
       expect(saved![RoomSlot.wall].item, 'brick_wall');
       expect(saved![RoomSlot.floor].item, 'tatami');
-      expect(saved![RoomSlot.seat].item, 'rose_sofa');
+      expect(saved!.pieces(RoomSlot.seat).map((p) => p.item),
+          contains('rose_sofa'));
       expect(tester.takeException(), isNull);
     },
   );

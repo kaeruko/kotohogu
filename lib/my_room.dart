@@ -118,23 +118,20 @@ class _MyRoomState extends State<MyRoom> {
     });
   }
 
-  // Selecting an item in another underlying slot never replaces furniture
-  // in that slot. Select its existing copy, or add it if none is placed.
+  // The catalog adds a new piece; only surfaces and removal replace the
+  // selected entry. Ownership is checked against the final layout, so a
+  // different item can be added even when every copy of the old one is placed.
   void _chooseGrouped(RoomSlot slot, RoomSlot target, String? item) {
-    if (slot == target) {
+    if (item == null || target.fixed) {
       _choose(slot, item);
       return;
     }
-    if (saving || item == null || widget.inventory.owned(item) == 0) return;
+    if (saving || widget.inventory.owned(item) == 0) return;
     final pieces = draft.pieces(target);
-    final existing = pieces.indexWhere((piece) => piece.item == item);
-    if (existing >= 0) {
-      _select(target, existing);
-      return;
-    }
     final next = pieces.first.item == null
         ? draft.choose(target, item)
-        : draft.duplicate(target, index: pieces.length - 1)
+        : draft.duplicate(target, index: slot == target
+            ? selectedIndex : pieces.length - 1)
             .choose(target, item, index: pieces.length);
     if (!_canPlace(next)) return;
     setState(() {
@@ -600,7 +597,7 @@ class _MyRoomState extends State<MyRoom> {
                 if (!slot.fixed)
                   FilledButton.icon(
                     key: const ValueKey('add-room-item'),
-                    onPressed: current == null ||
+                    onPressed: saving || current == null ||
                         !widget.inventory.allows(draft.duplicate(slot, index: selectedIndex))
                         ? null : () => _duplicate(slot),
                     icon: const Icon(Icons.add, size: 18),
