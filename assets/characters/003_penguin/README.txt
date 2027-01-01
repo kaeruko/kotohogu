@@ -1,18 +1,22 @@
-kotohogu_penguin_sprites
+Kotohogu sprite package: 003_penguin
+Source: 003_penguin.webp
+Source size: 1152x1152
+Output lossless WebP: 288x288 pixels, transparent
+Alignment: Keep (Keep = original; Center = largest foreground component center; BottomCenter = component bottom boundary at y=264)
+Alpha noise removal: 0 percent (0 = disabled)
+Anchor mask: alpha > 5%, 8-connected, largest foreground component
 
-Character: penguin (blue cap, blue scarf with house mark, blue shoulder bag)
-Canvas size: 288x288 px per frame
-Background: transparent PNG
+walk_front_01..04: front walk
+walk_back_01..04: back walk
+walk_right_01..04: right walk
+walk_left_01..04: horizontal flips of right walk
+idle_front_01: idle
+clap_front_01..02: clap
+sleep_front_01: optional sleep pose (IncludeSleep=False)
+003_penguin_sheet_4x4.webp: 4x4 sprite sheet
+preview_*.gif: animation previews
 
-Files:
-- walk_front_01..04.png
-- walk_back_01..04.png
-- walk_right_01..04.png
-- walk_left_01..04.png (mirrored from right walk)
-- idle_front_01.png
-- clap_front_01..02.png
-- penguin_sheet_4x4.png
-- preview_walk_front.gif
-- preview_walk_back.gif
-- preview_walk_right.gif
-- preview_clap.gif
+IMPORTANT:
+Equal-grid crop/resizing with optional translation and explicitly requested low-alpha cleanup.
+Detached effects move with the character. This script does not reconstruct overlapping cells.
+Inspect the preview before adding assets to the app.
