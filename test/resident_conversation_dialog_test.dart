@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:future_lift/dialogue_engine.dart';
+import 'package:future_lift/game_footer.dart';
 import 'package:future_lift/progress.dart';
 import 'package:future_lift/resident_collection.dart';
 import 'package:future_lift/resident_conversation_dialog.dart';
@@ -103,6 +104,56 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('dialogue shrinks for short speech and stays above the footer',
+      (tester) async {
+    tester.view.physicalSize = const Size(430, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => showDialog<void>(
+              context: context,
+              builder: (_) => const PagedConversationDialog(
+                conversationId: 'compact',
+                turns: [
+                  ConversationTurn(
+                    label: 'ネイリスト',
+                    avatar: SizedBox(width: 48, height: 48),
+                    text: '今日はママといっしょなの。\nまだ帰りたくないなあ。\nもう少しお散歩したいな。',
+                  ),
+                  ConversationTurn(
+                    label: 'ネイリスト',
+                    avatar: SizedBox(width: 48, height: 48),
+                    text: 'うん。',
+                  ),
+                ],
+              ),
+            ),
+            child: const Text('会話を開く'),
+          ),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('会話を開く'));
+    await tester.pumpAndSettle();
+    final body = find.byKey(const ValueKey('dialogue-body'));
+    final next = find.byKey(const ValueKey('dialogue-next-button'));
+    final longHeight = tester.getSize(body).height;
+    final buttonBottom = tester.getBottomRight(next).dy;
+    expect(tester.getTopLeft(body).dy, greaterThan(450));
+    expect(buttonBottom, lessThanOrEqualTo(900 - GameFooter.height));
+    await tester.tap(next);
+    await tester.pumpAndSettle();
+    expect(tester.getSize(body).height, lessThan(longHeight - 30));
+    expect(tester.getBottomRight(next).dy, closeTo(buttonBottom, 1));
+    expect(find.text('うん。'), findsOneWidget);
+    await tester.tap(next);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('tap the dialogue itself to show the other resident',
       (tester) async {
     await openDialogue(
@@ -197,7 +248,7 @@ void main() {
 
     expect(find.byKey(const ValueKey('dialogue-page-count')), findsOneWidget);
     expect(find.text(original), findsNothing);
-    final height = tester.getSize(find.byType(AlertDialog)).height;
+    final body = find.byKey(const ValueKey('dialogue-body'));
     final text = tester.widget<Text>(
         find.byKey(const ValueKey('dialogue-visible-line')));
     expect(text.style!.fontSize, 20);
@@ -211,7 +262,7 @@ void main() {
       await tester.pumpAndSettle();
       pageCount++;
       expect(pageCount, lessThan(35));
-      expect(tester.getSize(find.byType(AlertDialog)).height, height);
+      expect(tester.getSize(body).height, lessThanOrEqualTo(290));
     }
     expect(pageCount, greaterThan(1));
     seen.write(tester.widget<Text>(
