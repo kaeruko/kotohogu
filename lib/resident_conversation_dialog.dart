@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import 'dialogue_engine.dart';
+import 'game_footer.dart';
 import 'resident_collection.dart';
 import 'local_content_preview.dart';
 
@@ -142,7 +143,12 @@ class _PagedConversationDialogState extends State<PagedConversationDialog> {
     final direction = Directionality.of(context);
     final availableHeight =
         screen.size.height - screen.padding.vertical - screen.viewInsets.bottom;
-    final bodyHeight = math.min(290.0, math.max(120.0, availableHeight - 218));
+    // Keep the lower edge above the game footer, rather than covering it.
+    const bottomInset = GameFooter.height + 8;
+    final bodyHeight = math.min(
+      290.0,
+      math.max(120.0, availableHeight - 218 - (bottomInset - 16)),
+    );
     final textWidth = math.max(100.0, math.min(390.0, screen.size.width - 88));
     final bodyStyle = Theme.of(context).textTheme.bodyLarge!.copyWith(
           fontSize: 20,
@@ -186,7 +192,8 @@ class _PagedConversationDialogState extends State<PagedConversationDialog> {
         pageCount: pages.length,
       ),
       child: AlertDialog(
-        insetPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+        alignment: Alignment.bottomCenter,
+        insetPadding: const EdgeInsets.fromLTRB(12, 16, 12, bottomInset),
         titlePadding: const EdgeInsets.fromLTRB(20, 18, 20, 8),
         contentPadding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
         actionsPadding: const EdgeInsets.fromLTRB(12, 0, 18, 12),
@@ -205,41 +212,47 @@ class _PagedConversationDialogState extends State<PagedConversationDialog> {
             ),
           ],
         ),
-        content: SizedBox(
-          width: textWidth,
-          height: bodyHeight,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (widget.badge != null) ...[
-                Text(
-                  widget.badge!,
-                  key: const ValueKey('dialogue-source-badge'),
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Theme.of(context).colorScheme.primary,
+        content: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: bodyHeight),
+          child: SizedBox(
+            key: const ValueKey('dialogue-body'),
+            width: textWidth,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (widget.badge != null) ...[
+                  Text(
+                    widget.badge!,
+                    key: const ValueKey('dialogue-source-badge'),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                ],
+                Flexible(
+                  fit: FlexFit.loose,
+                  child: SingleChildScrollView(
+                    // Only a safety net for extreme accessibility text sizes.
+                    child: Text(
+                      pages[currentPage],
+                      key: const ValueKey('dialogue-visible-line'),
+                      style: bodyStyle,
+                    ),
                   ),
                 ),
-                const SizedBox(height: 10),
+                if (totalPages > 1) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    '$pageNumber / $totalPages',
+                    key: const ValueKey('dialogue-page-count'),
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                ],
               ],
-              Expanded(
-                child: SingleChildScrollView(
-                  // Only a safety net for extreme accessibility text sizes.
-                  child: Text(
-                    pages[currentPage],
-                    key: const ValueKey('dialogue-visible-line'),
-                    style: bodyStyle,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 8),
-              if (totalPages > 1)
-                Text(
-                  '$pageNumber / $totalPages',
-                  key: const ValueKey('dialogue-page-count'),
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-            ],
+            ),
           ),
         ),
         actions: [

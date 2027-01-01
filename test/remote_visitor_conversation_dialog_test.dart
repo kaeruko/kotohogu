@@ -72,7 +72,7 @@ void main() {
     );
 
     final seen = StringBuffer();
-    final firstHeight = tester.getSize(find.byType(AlertDialog)).height;
+    final body = find.byKey(const ValueKey('dialogue-body'));
     var advanced = 0;
     while (find.text('つぎへ').evaluate().isNotEmpty) {
       seen.write(tester.widget<Text>(
@@ -80,7 +80,7 @@ void main() {
       ).data);
       await tester.tap(find.byKey(const ValueKey('dialogue-next-button')));
       await tester.pumpAndSettle();
-      expect(tester.getSize(find.byType(AlertDialog)).height, firstHeight);
+      expect(tester.getSize(body).height, lessThanOrEqualTo(290));
       advanced++;
       expect(advanced, lessThan(30));
     }
@@ -98,6 +98,8 @@ void main() {
   testWidgets('short remote greeting remains one page', (tester) async {
     await openRemote(tester, 'こんにちは、かえるだよ！');
     expect(find.text('こんにちは、かえるだよ！'), findsOneWidget);
+    expect(tester.getSize(find.byKey(const ValueKey('dialogue-body'))).height,
+        lessThan(150));
     expect(find.byKey(const ValueKey('dialogue-page-count')), findsNothing);
     expect(find.text('また話そう'), findsOneWidget);
     await tester.tap(find.text('また話そう'));
