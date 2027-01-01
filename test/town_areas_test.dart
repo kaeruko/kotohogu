@@ -829,6 +829,66 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('shopping guide visits unlocked library and hospital directly',
+      (tester) async {
+    tester.view.physicalSize = const Size(430, 930);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    var area = TownArea.shopping;
+    var points = 389;
+    var owned = <TownResident>[];
+    Widget scene() => MaterialApp(
+      home: Scaffold(body: TownAreaNavigator(
+        area: area,
+        lifetimePoints: points,
+        residents: owned,
+        onAreaChanged: (next) => area = next,
+      )),
+    );
+    Finder key(String name) => find.byKey(ValueKey(name));
+    Future<void> openGuide() async {
+      await tester.tap(key('town-shop-guide'));
+      await tester.pumpAndSettle();
+    }
+
+    await tester.pumpWidget(scene());
+    await openGuide();
+    expect(find.text('累計390ことほぎで開放'), findsOneWidget);
+    expect(find.text('せんせいをお迎えすると開放'), findsOneWidget);
+    for (final name in ['guide-library', 'guide-hospital']) {
+      expect(tester.widget<GestureDetector>(key(name)).onTap, isNull);
+      await tester.tap(key(name));
+      await tester.pump();
+      expect(area, TownArea.shopping);
+    }
+    await tester.tap(find.byTooltip('閉じる'));
+    await tester.pumpAndSettle();
+
+    points = 390;
+    await tester.pumpWidget(scene());
+    await openGuide();
+    await tester.tap(key('guide-library'));
+    await tester.pumpAndSettle();
+    expect(area, TownArea.library);
+    await tester.pumpWidget(scene());
+    expect(find.byKey(const ValueKey('town-background')), findsOneWidget);
+
+    // Hospital unlocks with the doctor independently of library points.
+    area = TownArea.shopping;
+    points = 180;
+    owned = [TownResident.cat];
+    await tester.pumpWidget(scene());
+    await openGuide();
+    expect(tester.widget<GestureDetector>(key('guide-library')).onTap, isNull);
+    await tester.tap(key('guide-hospital'));
+    await tester.pumpAndSettle();
+    expect(area, TownArea.hospital);
+    await tester.pumpWidget(scene());
+    expect(find.byKey(const ValueKey('town-background')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('new library can be reached after 390 kotohogi', (tester) async {
     tester.view.physicalSize = const Size(430, 930);
     tester.view.devicePixelRatio = 1;

@@ -5,7 +5,7 @@ import 'destination_ui.dart';
 const _assets = 'assets/ui/destination/';
 const _ink = Color(0xff502d1b);
 
-enum _Shop { cafe, bakery, furniture, pharmacy }
+enum _Shop { cafe, bakery, furniture, pharmacy, library, hospital }
 
 class ShopGuide extends StatefulWidget {
   const ShopGuide({
@@ -15,9 +15,11 @@ class ShopGuide extends StatefulWidget {
     required this.furniture,
     required this.cafe,
     this.pharmacy,
+    this.library,
+    this.hospital,
   });
 
-  final VoidCallback? bakery, furniture, cafe, pharmacy;
+  final VoidCallback? bakery, furniture, cafe, pharmacy, library, hospital;
   final bool bakeryUnlocked;
 
   @override
@@ -30,6 +32,8 @@ class _ShopGuideState extends State<ShopGuide> {
     _Shop.furniture => widget.furniture,
     _Shop.cafe => widget.cafe,
     _Shop.pharmacy => widget.pharmacy,
+    _Shop.library => widget.library,
+    _Shop.hospital => widget.hospital,
   };
 
   Future<void> _open() async {
@@ -45,7 +49,7 @@ class _ShopGuideState extends State<ShopGuide> {
           constraints: const BoxConstraints(maxWidth: 380),
           child: LayoutBuilder(builder: (context, bounds) {
             final width = bounds.maxWidth;
-            final height = bounds.maxHeight.clamp(0.0, 464.0).toDouble();
+            final height = bounds.maxHeight.clamp(0.0, 640.0).toDouble();
             if (width < 220 || height < 170) {
               return Material(
                 color: const Color(0xfffff3df),
@@ -54,9 +58,13 @@ class _ShopGuideState extends State<ShopGuide> {
                     const CloseButton(),
                     for (final shop in _Shop.values)
                       ListTile(
+                        key: ValueKey('guide-${shop.name}'),
                         title: Text(_name(shop)),
+                        subtitle: Text(_description(
+                          shop, available.contains(shop), unlocked)),
                         enabled: available.contains(shop),
-                        onTap: () => Navigator.pop(dialog, shop),
+                        onTap: available.contains(shop)
+                            ? () => Navigator.pop(dialog, shop) : null,
                       ),
                   ],
                 ),
@@ -120,18 +128,25 @@ class _ShopGuideState extends State<ShopGuide> {
     _Shop.furniture => 'ことほぎ家具',
     _Shop.cafe => 'こもれび',
     _Shop.pharmacy => '羊天堂',
+    _Shop.library => 'ことほぎ図書館',
+    _Shop.hospital => 'びょういん',
   };
+
+  String _description(_Shop shop, bool enabled, bool unlocked) =>
+      switch (shop) {
+      _Shop.bakery => !unlocked ? '開放条件を確認できます' : 'ケーキと焼き菓子のお店',
+      _Shop.furniture => enabled ? 'お部屋の家具を見に行こう' : '今は入れません',
+      _Shop.cafe => enabled ? 'コーヒーを楽しめる喫茶店' : '営業時間外です',
+      _Shop.pharmacy => '漢方と薬草のお店',
+      _Shop.library => enabled ? '本を読んで静かに過ごせる場所' : '累計390ことほぎで開放',
+      _Shop.hospital => enabled ? 'せんせいが迎える動物病院' : 'せんせいをお迎えすると開放',
+    };
 
   Widget _row(BuildContext dialog, _Shop shop, double width,
       bool enabled, bool unlocked) {
     final locked = shop == _Shop.bakery && !unlocked;
     final iconSize = width >= 260 ? 48.0 : 32.0;
-    final description = switch (shop) {
-      _Shop.bakery => locked ? '開放条件を確認できます' : 'ケーキと焼き菓子のお店',
-      _Shop.furniture => enabled ? 'お部屋の家具を見に行こう' : '今は入れません',
-      _Shop.cafe => enabled ? 'コーヒーを楽しめる喫茶店' : '営業時間外です',
-      _Shop.pharmacy => '漢方と薬草のお店',
-    };
+    final description = _description(shop, enabled, unlocked);
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: Semantics(
@@ -147,12 +162,25 @@ class _ShopGuideState extends State<ShopGuide> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Row(children: [
-                  Image.asset(
-                    '${_assets}guide_${shop.name}.png',
-                    width: iconSize,
-                    height: iconSize,
-                    excludeFromSemantics: true,
-                  ),
+                  if (shop == _Shop.library || shop == _Shop.hospital)
+                    SizedBox(
+                      width: iconSize,
+                      height: iconSize,
+                      child: Icon(
+                        shop == _Shop.library
+                            ? Icons.local_library_outlined
+                            : Icons.local_hospital_outlined,
+                        color: _ink,
+                        size: iconSize * .8,
+                      ),
+                    )
+                  else
+                    Image.asset(
+                      '${_assets}guide_${shop.name}.png',
+                      width: iconSize,
+                      height: iconSize,
+                      excludeFromSemantics: true,
+                    ),
                   const SizedBox(width: 6),
                   Expanded(child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -219,7 +247,7 @@ class _ShopGuideState extends State<ShopGuide> {
                     padding: EdgeInsets.fromLTRB(6, 1, 6, 3),
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text('お店ガイド', style: TextStyle(
+                      child: Text('行き先ガイド', style: TextStyle(
                         color: Color(0xfffff4d8),
                         fontSize: 14,
                         fontWeight: FontWeight.bold,

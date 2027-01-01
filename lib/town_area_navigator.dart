@@ -111,6 +111,10 @@ class _TownAreaNavigatorState extends State<TownAreaNavigator> {
     if (destination != null) widget.onAreaChanged(destination);
   }
 
+  void _visitGuideArea(TownArea area) {
+    if (_canVisit(area)) widget.onAreaChanged(area);
+  }
+
   @override
   Widget build(BuildContext context) {
     final area = widget.area;
@@ -319,6 +323,10 @@ class _TownAreaNavigatorState extends State<TownAreaNavigator> {
                 bakeryUnlocked: isBakeryUnlocked(widget.residents),
                 furniture: widget.onEnterFurnitureShop,
                 cafe: enterCafe,
+                library: _canVisit(TownArea.library)
+                    ? () => _visitGuideArea(TownArea.library) : null,
+                hospital: _canVisit(TownArea.hospital)
+                    ? () => _visitGuideArea(TownArea.hospital) : null,
                 pharmacy: () => Navigator.of(context).push<void>(
                   MaterialPageRoute<void>(
                     settings: const RouteSettings(name: '/shopping/herbal-pharmacy'),
