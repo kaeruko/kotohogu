@@ -872,6 +872,10 @@ void main() {
     expect(area, TownArea.library);
     await tester.pumpWidget(scene());
     expect(find.byKey(const ValueKey('town-background')), findsOneWidget);
+    expect(key('town-area-navigation-row'), findsNothing);
+    await tester.tap(key('town-facility-exit'));
+    await tester.pump();
+    expect(area, TownArea.shopping);
 
     // Hospital unlocks with the doctor independently of library points.
     area = TownArea.shopping;
@@ -915,10 +919,14 @@ void main() {
     await tester.pumpWidget(scene());
     await tester.pump();
     expect(find.text('ことほぎ図書館'), findsNothing);
-    expect(find.text('5 / 5'), findsOneWidget);
+    expect(find.byKey(const ValueKey('town-area-navigation-row')), findsNothing);
+    expect(find.byKey(const ValueKey('town-facility-exit')), findsOneWidget);
     expect(find.byKey(const ValueKey('town-background')), findsOneWidget);
     expect(find.byKey(const ValueKey('resident-sprite-0')), findsOneWidget);
     expect(find.byKey(const ValueKey('town-area-next')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('town-facility-exit')));
+    await tester.pump();
+    expect(area, TownArea.village);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });
@@ -940,15 +948,21 @@ void main() {
         );
       })),
     ));
-    for (var i = 0; i < TownArea.values.length - 1; i++) {
+    for (var i = 0; i < TownArea.shopping.index; i++) {
       expect(find.byKey(const ValueKey('town-area-next')), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('town-area-next')));
       await tester.pump();
     }
-    expect(area, TownArea.hospital);
-    expect(find.byKey(const ValueKey('town-background')), findsOneWidget);
+    expect(area, TownArea.shopping);
     expect(find.text('未開放'), findsOneWidget,
         reason: 'Debug-only access does not affect area counts');
+    await tester.tap(find.byKey(const ValueKey('town-shop-guide')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('guide-hospital')));
+    await tester.pumpAndSettle();
+    expect(area, TownArea.hospital);
+    expect(find.byKey(const ValueKey('town-background')), findsOneWidget);
+    expect(find.byKey(const ValueKey('town-facility-exit')), findsOneWidget);
     expect(find.text('4 / 4'), findsNothing);
     expect(find.byKey(const ValueKey('town-area-next')), findsNothing);
     await tester.pumpWidget(const SizedBox());

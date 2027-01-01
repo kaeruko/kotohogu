@@ -18,6 +18,17 @@ void main() {
     expect(doctor.size, 125);
     expect(nurse.size, doctor.size);
     expect(doctor.x + doctor.size, lessThan(nurse.x));
+    final reception = facilityPlacement('hospital', TownResident.c030_pig_nurse.id);
+    expect(reception.x, greaterThan(550));
+    expect(reception.y, inInclusiveRange(700, 850));
+    for (final resident in [TownResident.c007_hitsuji,
+        TownResident.c043_senior_cat, TownResident.c055_traveler]) {
+      final patient = facilityPlacement('hospital', resident.id);
+      expect(patient.x, greaterThan(100));
+      expect(patient.x + patient.size, lessThanOrEqualTo(380));
+      expect(patient.y, greaterThan(700));
+      expect(patient.y + patient.size, lessThan(1160));
+    }
     for (final staff in facilityPlacements('hospital')) {
       expect(staff.x, greaterThanOrEqualTo(0));
       expect(staff.y, greaterThanOrEqualTo(0));
@@ -147,42 +158,32 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('clinic counter and arrow sit on entrance forecourt',
+  testWidgets('clinic uses its exit instead of area arrows or swipes',
       (tester) async {
     tester.view.physicalSize = const Size(430, 930);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-
-    Widget navigator(TownArea area) => MaterialApp(
-      home: Scaffold(
-        body: TownAreaNavigator(
-          area: area,
-          onAreaChanged: (_) {},
-          lifetimePoints: 0,
-          residents: const [TownResident.cat],
-        ),
-      ),
-    );
-
-    await tester.pumpWidget(navigator(TownArea.plaza));
-    final plazaRow = tester.getRect(
-        find.byKey(const ValueKey('town-area-navigation-row')));
-    final plazaViewport = tester.getRect(find.byType(TownAreaNavigator));
-    expect(plazaRow.top - plazaViewport.top, lessThan(200));
-
-    await tester.pumpWidget(navigator(TownArea.hospital));
-    final clinicViewport = tester.getRect(find.byType(TownAreaNavigator));
-    final clinicRow = tester.getRect(
-        find.byKey(const ValueKey('town-area-navigation-row')));
-    final forecourtOffset =
-        (clinicViewport.height * .10).clamp(72.0, double.infinity);
-    expect(clinicViewport.bottom - clinicRow.bottom,
-        closeTo(forecourtOffset, .01));
-    expect(clinicRow.top, greaterThan(plazaRow.bottom));
-    expect(find.byKey(const ValueKey('town-area-name')), findsNothing);
-    expect(find.text(TownArea.hospital.label), findsNothing);
-    expect(find.text('2 / 2'), findsOneWidget);
-    expect(find.byKey(const ValueKey('town-area-previous')), findsOneWidget);
+    var area = TownArea.hospital;
+    await tester.pumpWidget(MaterialApp(home: Scaffold(
+      body: StatefulBuilder(builder: (context, setState) {
+        return TownAreaNavigator(area: area,
+          onAreaChanged: (next) => setState(() => area = next),
+          lifetimePoints: 180, residents: const [TownResident.cat]);
+      }),
+    )));
+    final exit = find.byKey(const ValueKey('town-facility-exit'));
+    expect(exit, findsOneWidget);
+    expect(find.byKey(const ValueKey('town-area-navigation-row')), findsNothing);
+    final viewport = tester.getRect(find.byType(TownAreaNavigator));
+    expect(tester.getCenter(exit).dx, closeTo(viewport.center.dx, .01));
+    expect(tester.getCenter(exit).dy, greaterThan(viewport.top + viewport.height * .7));
+    await tester.drag(find.byType(TownAreaNavigator), const Offset(170, 0));
+    await tester.pump();
+    expect(area, TownArea.hospital);
+    await tester.tap(exit);
+    await tester.pump();
+    expect(area, TownArea.shopping);
+    expect(exit, findsNothing);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });
@@ -208,11 +209,11 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('town-area-next')));
     await tester.pump();
     expect(area, TownArea.hospital);
-    expect(find.text('2 / 2'), findsOneWidget);
+    expect(find.byKey(const ValueKey('town-area-navigation-row')), findsNothing);
     final background = tester.widget<Image>(find.byKey(const ValueKey('town-background')));
     expect((background.image as AssetImage).assetName,
         'assets/kotohogu/hospital_background.png');
-    await tester.tap(find.byKey(const ValueKey('town-area-previous')));
+    await tester.tap(find.byKey(const ValueKey('town-facility-exit')));
     await tester.pump();
     expect(area, TownArea.plaza);
     expect(tester.takeException(), isNull);

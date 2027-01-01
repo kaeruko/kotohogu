@@ -89,6 +89,10 @@ class _TownAreaNavigatorState extends State<TownAreaNavigator> {
   TownVisit get _visit => widget.visit ?? _standaloneVisit;
   int? _activePointer;
   Offset? _swipeStart;
+  TownArea? _facilityReturnArea;
+
+  bool _isFacility(TownArea area) =>
+      area == TownArea.library || area == TownArea.hospital;
 
   /// Only unlocked neighborhoods are navigable in normal play. Debug town
   /// previews and the salon facility test may temporarily explore all areas.
@@ -99,6 +103,7 @@ class _TownAreaNavigatorState extends State<TownAreaNavigator> {
           widget.salonUnlockMode != SalonUnlockDebugMode.normal);
 
   TownArea? _destination(int direction) {
+    if (_isFacility(widget.area)) return null;
     for (var index = widget.area.index + direction;
         index >= 0 && index < TownArea.values.length; index += direction) {
       if (_canVisit(TownArea.values[index])) return TownArea.values[index];
@@ -108,11 +113,55 @@ class _TownAreaNavigatorState extends State<TownAreaNavigator> {
 
   void _move(int direction) {
     final destination = _destination(direction);
-    if (destination != null) widget.onAreaChanged(destination);
+    if (destination != null) _navigateTo(destination);
   }
 
-  void _visitGuideArea(TownArea area) {
-    if (_canVisit(area)) widget.onAreaChanged(area);
+  void _navigateTo(TownArea area) {
+    if (!_canVisit(area)) return;
+    if (_isFacility(area) && !_isFacility(widget.area)) {
+      _facilityReturnArea = widget.area;
+    }
+    widget.onAreaChanged(area);
+  }
+
+  void _visitGuideArea(TownArea area) => _navigateTo(area);
+
+  void _exitFacility() {
+    // A direct visit (e.g. after restoring the town page) has no entry area.
+    // In that case the shopping guide is the usual return destination.
+    final enteredFrom = _facilityReturnArea;
+    final destination = enteredFrom != null && _canVisit(enteredFrom)
+        ? enteredFrom
+        : _canVisit(TownArea.shopping) ? TownArea.shopping : TownArea.plaza;
+    _facilityReturnArea = null;
+    widget.onAreaChanged(destination);
+  }
+
+  Widget _facilityExit(BoxConstraints constraints, TownArea area) {
+    // Project the illustrated doormat through the same centered BoxFit.cover
+    // transform as TownScene, keeping the touch target on screen if cropped.
+    final sourceWidth = area.sourceWidth!.toDouble();
+    final sourceHeight = area.sourceHeight!.toDouble();
+    final scale = math.max(constraints.maxWidth / sourceWidth,
+        constraints.maxHeight / sourceHeight);
+    final exitY = area == TownArea.hospital ? 1415.0 : 1505.0;
+    final centerY = (constraints.maxHeight - sourceHeight * scale) / 2
+        + exitY * scale;
+    const buttonSize = 48.0;
+    final bottom = (constraints.maxHeight - centerY - buttonSize / 2)
+        .clamp(12.0, math.max(12.0, constraints.maxHeight - buttonSize - 12))
+        .toDouble();
+    return Positioned(
+      left: 0, right: 0, bottom: bottom,
+      child: Center(
+        child: IconButton.filledTonal(
+          key: const ValueKey('town-facility-exit'),
+          tooltip: '外に出る',
+          onPressed: _exitFacility,
+          icon: const Icon(Icons.arrow_downward),
+        ),
+      ),
+    );
   }
 
   @override
@@ -186,7 +235,7 @@ class _TownAreaNavigatorState extends State<TownAreaNavigator> {
       // A passive pointer listener keeps taps and semantics with the resident
       // buttons and avoids an extra competing horizontal drag recognizer.
       onPointerDown: (event) {
-        if (_activePointer != null) return;
+        if (_isFacility(widget.area) || _activePointer != null) return;
         _activePointer = event.pointer;
         _swipeStart = event.position;
       },
@@ -337,20 +386,14 @@ class _TownAreaNavigatorState extends State<TownAreaNavigator> {
                 ),
               ),
             ),
+          if (_isFacility(area))
+            _facilityExit(constraints, area),
           if (showNavigation)
             Positioned(
-            // Place the clinic's area navigation on the entrance
-            // forecourt, clear of the refresh button and bottom navigation.
-            // Other areas keep their HUD-relative top alignment.
-            top: area == TownArea.hospital
-                ? null
-                : math.max(
-                    92.0,
-                    PinnedGachaHud.reservedHeightForWidth(constraints.maxWidth) + 12,
-                  ),
-            bottom: area == TownArea.hospital
-                ? math.max(72.0, constraints.maxHeight * .10)
-                : null,
+            top: math.max(
+              92.0,
+              PinnedGachaHud.reservedHeightForWidth(constraints.maxWidth) + 12,
+            ),
             left: 12,
             right: 12,
             child: Row(

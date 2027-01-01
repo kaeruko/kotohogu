@@ -100,23 +100,23 @@
         },
         {
           "residentId": "007_hitsuji",
-          "x": 175,
-          "y": 750
+          "x": 145,
+          "y": 720
         },
         {
           "residentId": "043_senior_cat",
-          "x": 405,
-          "y": 750
+          "x": 255,
+          "y": 925
         },
         {
           "residentId": "055_traveler",
-          "x": 635,
-          "y": 750
+          "x": 110,
+          "y": 1000
         },
         {
           "residentId": "030_pig_nurse",
-          "x": 390,
-          "y": 520
+          "x": 635,
+          "y": 750
         }
       ]
     },
