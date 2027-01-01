@@ -12,6 +12,7 @@ class DebugMenuScreen extends StatelessWidget {
   const DebugMenuScreen({
     super.key,
     required this.progress,
+    required this.clubConfig,
     required this.selectedMission,
     required this.onMissionChanged,
     required this.onPreview,
@@ -32,6 +33,7 @@ class DebugMenuScreen extends StatelessWidget {
 
   final bool drawBackground;
   final Progress progress;
+  final Map<String, dynamic> clubConfig;
   final Mission selectedMission;
   final ValueChanged<Mission> onMissionChanged;
   final VoidCallback onPreview;
@@ -47,6 +49,28 @@ class DebugMenuScreen extends StatelessWidget {
   final ValueChanged<SalonUnlockDebugMode> onSalonUnlockModeChanged;
   final bool busy;
   final DojoLedgerStore? kotohodollarStore;
+
+  // The same ordered chapter IDs as OyasumiScene, including the
+  // post-joining stage (which has no introduction of its own).
+  List<String> get _clubStageIds => [
+    'solo', 'watching', 'joining', 'joined',
+    for (final chapter in clubConfig['followupChapters'] as List)
+      (chapter as Map<String, dynamic>)['stage'] as String,
+  ];
+
+  int get _clubIntroductionCount => _clubStageIds.length - 1;
+
+  String get _clubStageLabel {
+    final stages = _clubStageIds;
+    final completed = progress.oyasumi.completed;
+    if (completed < 0 || completed >= stages.length) {
+      throw StateError(
+        'Saved club progress $completed exceeds configured introductions '
+        '(${stages.length - 1})',
+      );
+    }
+    return clubConfig['stages'][stages[completed]]['label'] as String;
+  }
 
   Future<void> _addTickets(BuildContext context, int amount) async {
     if (busy) return;
@@ -106,8 +130,8 @@ class DebugMenuScreen extends StatelessWidget {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('おやすみクラブを最初からやり直しますか？'),
-        content: const Text(
-          'ゆうぐれおやすみクラブの進行を0/5に戻します。'
+        content: Text(
+          'ゆうぐれおやすみクラブの進行を0/$_clubIntroductionCountに戻します。'
           '通常のプレイでも最初の場面からになります。\n\n'
           'ことほぎ・ミッション・ガチャ所持・ほかの会話の既読は変更しません。',
         ),
@@ -427,21 +451,14 @@ class DebugMenuScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    '読了した導入：${progress.oyasumi.completed}/5',
+                    '読了した導入：${progress.oyasumi.completed}/$_clubIntroductionCount',
                     key: const ValueKey('debug-oyasumi-progress'),
                     style: const TextStyle(
                       color: wood, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '次に確認できる場面：${const [
-                      '一人でのんびり',
-                      '遠巻きに見ている',
-                      '参加する夜',
-                      '参加後',
-                      'かえるくんの帰り道',
-                      'コアラちゃん、はじめまして',
-                    ][progress.oyasumi.completed]}',
+                    '進行段階：$_clubStageLabel',
                     key: const ValueKey('debug-oyasumi-stage'),
                     style: const TextStyle(color: wood),
                   ),
@@ -451,7 +468,7 @@ class DebugMenuScreen extends StatelessWidget {
                     '「今の導入をスキップして次へ」を押すと、その場面を読了済みにして次へ進みます。'
                     'たとえば2/5で押すと3/5になり、かえるくんの参加後へ進みます。'
                     'デバッグのスキップは最初の3章だけです。'
-                    '第5・第6段階はおそうじ報告と累積ことほぎ・コアラちゃん所持で進みます。'
+                    'その後の章は配信設定の会話・累積ことほぎ・住民所持条件で進みます。'
                     '累積ことほぎは増えません。'
                     '\n実際にクラブが現れるのは18時〜翌5時の夜で、'
                     '実際の進行は累積ことほぎ30ごとです。'

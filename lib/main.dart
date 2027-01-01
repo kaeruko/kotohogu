@@ -1489,6 +1489,7 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
                       progress,
                       DebugMenuScreen(
                         progress: progress,
+                        clubConfig: _clubConfig,
                         selectedMission: _previewMission,
                         onMissionChanged: (mission) =>
                             setState(() => _previewMission = mission),
