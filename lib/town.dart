@@ -26,11 +26,10 @@ const shoppingBakeryDoor = Rect.fromLTWH(606, 552, 65, 95);
 /// The scene projects this rectangle proportionally onto the current canvas.
 const plazaMarcheRect = Rect.fromLTWH(509, 663, 214, 188);
 
-/// Use exactly the same rectangle as the painted stall, in normalized
-/// foot-anchor coordinates, to keep ordinary residents off its roof.
-final plazaMarcheFootRect = Rect.fromLTRB(
-    plazaMarcheRect.left / 768, plazaMarcheRect.top / 1376,
-    plazaMarcheRect.right / 768, plazaMarcheRect.bottom / 1376);
+/// Reserve the stall, Tonko's counter position and a generous buffer around
+/// them. Ordinary residents and remote visitors use the left/central paths.
+/// Coordinates are normalized foot anchors, not sprite top-left positions.
+const plazaMarcheFootRect = Rect.fromLTRB(.46, .43, 1, .84);
 
 /// Fixed position immediately in front of the tea counter.
 const plazaMarcheStaffRoute = TownWalkRoute(.61, .59, stay: true);
@@ -304,6 +303,9 @@ class _TownSceneState extends State<TownScene> {
     // Keep the tea stall artwork visible, but it is unattended during exercises.
     final tonkoAtExercises = widget.timedEvents?.exclusiveDialogueIds(
         TownArea.park, tonkoMarcheOwner) != null;
+    final exerciseEnd = tonkoAtExercises
+        ? widget.timedEvents!.eventFor(TownArea.park)!.schedule.endMinute
+        : null;
     final visibleVisitors = widget.remoteVisitors
         .where((r) => cast.remoteIds.contains(r.id)).toList();
     if (visibleVisitors.any(
@@ -444,6 +446,44 @@ class _TownSceneState extends State<TownScene> {
             ),
           ),
         for (final walker in walkers) walker.$3,
+        if (stallVisible && exerciseEnd != null)
+          Positioned(
+            left: width * 509 / 768,
+            top: height * 793 / 1376,
+            width: width * 214 / 768,
+            height: height * 68 / 1376,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                key: const ValueKey('marche-exercise-sign'),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFF0D2),
+                  border: Border.all(
+                    color: const Color(0xFF926745),
+                    width: width * 3 / 768,
+                  ),
+                  borderRadius: BorderRadius.circular(width * 9 / 768),
+                ),
+                child: Padding(
+                  padding: EdgeInsets.all(width * 5 / 768),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      'あさのたいそうにいってきます。\n'
+                      '${exerciseEnd ~/ 60}じ'
+                      '${exerciseEnd % 60 == 0 ? '' : '${exerciseEnd % 60}ふん'}'
+                      'にもどります♡',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: Color(0xFF785039),
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
         if (widget.area == TownArea.village && widget.onEnterCommunityCenter != null)
           Positioned(
             left: width * 155 / 756,
@@ -735,7 +775,10 @@ class _TownSceneState extends State<TownScene> {
         : (route.x, route.y);
     final scareAge = _farmerScareStartTick != null &&
             identical(_farmerScareVisit, widget.visit ?? _standaloneVisit) &&
-            _farmerScareArea == widget.area && !reduced
+            _farmerScareArea == widget.area && !reduced &&
+            (excludedFootRect == null ||
+                _farmerScareStartPose!.x + size / 2 / width <
+                    excludedFootRect.left)
         ? (_ticks - _farmerScareStartTick!) * _frameDuration.inMilliseconds
         : null;
     final pose = benchPose?.walk ?? (clinicPlacement != null
@@ -760,7 +803,12 @@ class _TownSceneState extends State<TownScene> {
                 totalSlots: totalSlots,
                 route: route,
               ));
-    final direction = pose.direction;
+    // The scripted sprint must not cross into the stall's reserved space.
+    final maxScareX = excludedFootRect == null ? null
+        : excludedFootRect.left - size / 2 / width - .001;
+    final stoppedAtStall = resident == TownResident.c027_daydreamer &&
+        scareAge != null && maxScareX != null && pose.x > maxScareX;
+    final direction = stoppedAtStall ? null : pose.direction;
     final walking = direction != null &&
         !_pauseStarted.containsKey(resident) && !reduced;
     // Event exercises have their own pose selection, while the shopkeeper
@@ -788,7 +836,7 @@ class _TownSceneState extends State<TownScene> {
     final scaledSize = baseVisualSize * _townAreaResidentScale(widget.area) *
         (benchPose?.visualScale ?? 1.0);
     final footX = clinicPlacement == null
-        ? width * pose.x + size / 2
+        ? width * (stoppedAtStall ? maxScareX! : pose.x) + size / 2
         : (clinicPlacement.x + clinicPlacement.size / 2) * clinicWidthScale;
     final footY = clinicPlacement == null
         ? height * pose.y + size

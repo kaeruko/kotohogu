@@ -8,6 +8,7 @@ import 'package:future_lift/progress.dart';
 import 'package:future_lift/resident_collection.dart';
 import 'package:future_lift/town.dart';
 import 'package:future_lift/town_areas.dart';
+import 'package:future_lift/timed_events.dart';
 
 import 'support/town_random.dart';
 
@@ -335,6 +336,55 @@ void main() {
     await tester.pumpWidget(town(TownArea.plaza, true,
         preview: const [TownResident.c041_pig_middle]));
     expect(find.byKey(staff), findsNothing);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('exercise sign appears only while Tonko is away',
+      (tester) async {
+    tester.view.physicalSize = const Size(430, 930);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const owned = [TownResident.c041_pig_middle, TownResident.c042_senior_dog];
+    final visit = TownVisit();
+    var visits = 0;
+    Widget scene(int hour, {bool open = true, bool host = true}) =>
+        MaterialApp(
+          home: Scaffold(
+            body: TownScene(
+              area: TownArea.plaza, lifetimePoints: 300,
+              residents: owned, visit: visit, fillViewport: true,
+              marcheOpen: open,
+              timedEvents: TownTimedEvents(
+                now: DateTime(2026, 10, 23, hour),
+                owned: host ? owned : [owned.first],
+              ),
+              onVisitMarche: () { visits++; },
+            ),
+          ),
+        );
+    const sign = ValueKey('marche-exercise-sign');
+    const stall = ValueKey('plaza-marche-entrance');
+    const staff = ValueKey('marche-shopkeeper');
+    await tester.pumpWidget(scene(6, open: false));
+    expect(find.byKey(sign), findsNothing);
+    await tester.pumpWidget(scene(6, host: false));
+    expect(find.byKey(sign), findsNothing);
+    expect(find.byKey(staff), findsOneWidget);
+    await tester.pumpWidget(scene(6));
+    expect(find.byKey(sign), findsOneWidget);
+    expect(find.text('あさのたいそうにいってきます。\n9じにもどります♡'),
+        findsOneWidget);
+    expect(find.byKey(staff), findsNothing);
+    await tester.tap(find.byKey(stall));
+    await tester.pump();
+    expect(visits, 0);
+    await tester.pumpWidget(scene(9));
+    expect(find.byKey(sign), findsNothing);
+    expect(find.byKey(staff), findsOneWidget);
+    await tester.tap(find.byKey(stall));
+    await tester.pump();
+    expect(visits, 1);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });

@@ -1,4 +1,4 @@
-import 'dart:ui' show Rect;
+import 'dart:ui' show Offset, Rect;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:future_lift/town.dart' show plazaMarcheFootRect;
@@ -61,6 +61,10 @@ void main() {
     const count = 6;
     const owner = TownWalkRoute(.61, .59, stay: true);
     final obstacle = plazaMarcheFootRect;
+    // The counter and the right-hand path stay clear, not only the artwork.
+    expect(obstacle.contains(const Offset(.65, .64)), isTrue);
+    expect(obstacle.contains(const Offset(.80, .60)), isTrue);
+    expect(obstacle.contains(const Offset(.52, .70)), isTrue);
     for (final offset in [(76 / 2 / 941, 76 / 1672), (.07, .18)]) {
       TownWalkRoute route(int slot, {Rect? excluded, (int, TownWalkRoute)? reserved}) =>
           boundedTownWalkRoute('plaza', '057_kamo', slot,
