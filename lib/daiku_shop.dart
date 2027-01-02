@@ -6,6 +6,8 @@ import 'resident_collection.dart';
 import 'room_inventory.dart';
 import 'room_item_image.dart';
 import 'room_layout.dart';
+import 'room_presets.dart';
+import 'my_room.dart';
 import 'ui_nine_slice.dart';
 
 const _shop = 'assets/ui/daiku_shop';
@@ -45,8 +47,12 @@ class DaikuShop extends StatefulWidget {
   State<DaikuShop> createState() => _DaikuShopState();
 }
 
+enum _ShopMode { buy, sell, showroom }
+
 class _DaikuShopState extends State<DaikuShop> {
-  bool selling = false;
+  _ShopMode mode = _ShopMode.buy;
+  bool get selling => mode == _ShopMode.sell;
+  RoomPreset? _viewing;
   String category = 'all';
   String theme = 'all';
   String? message;
@@ -182,6 +188,173 @@ class _DaikuShopState extends State<DaikuShop> {
     }
   }
 
+  Future<void> _applyPreset(RoomPreset preset, Progress expected, int cost) async {
+    final controller = widget.controller;
+    if (controller.busy || controller.failure != null) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('お部屋をもようがえする？'),
+        content: Text(
+          '現在のお部屋を「${preset.name}」に変更します。'
+          '今飾っている家具は持ち物に残ります。\n\n'
+          '不足分の購入：$cost ことほドル',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false),
+              child: const Text('やめる')),
+          FilledButton(onPressed: () => Navigator.pop(context, true),
+              child: Text(cost == 0 ? 'もようがえする' : '購入してもようがえする')),
+        ],
+      ),
+    );
+    if (!mounted || confirmed != true) return;
+    final success = await controller.applyRoomPreset(
+      preset.layout, wallet: _store, expected: expected, expectedCost: cost,
+    );
+    if (!mounted) return;
+    setState(() {
+      if (success) {
+        _ledger = _store.load();
+        message = 'まいど！ お部屋をもようがえしたぞ。';
+      } else if (controller.failure != null) {
+        message = '保存できなかったよ。まちに戻って確認してね。';
+      } else {
+        _ledger = _store.load();
+        message = '所持品や残高を確認して、もう一度選んでくれよな。';
+      }
+    });
+  }
+
+  Widget _showroom(Progress progress, int balance, bool ready) {
+    final viewing = _viewing;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 24),
+      child: Column(
+        children: [
+          if (viewing != null)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: ready ? () => setState(() => _viewing = null) : null,
+                icon: const Icon(Icons.arrow_back),
+                label: const Text('モデルルーム一覧'),
+                style: TextButton.styleFrom(foregroundColor: _ink),
+              ),
+            ),
+          for (final preset in viewing == null ? roomPresets : [viewing])
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFFBF2),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: const Color(0xFFD9C7A7)),
+                ),
+                child: Column(
+                  children: [
+                    Text(preset.theme, style: const TextStyle(color: _ink)),
+                    Text(preset.name, style: const TextStyle(
+                      fontSize: 20, fontWeight: FontWeight.bold, color: _ink,
+                    )),
+                    const SizedBox(height: 8),
+                    Center(child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 300),
+                      child: RoomPreview(
+                        key: ValueKey('showroom-preview-${preset.id}'),
+                        layout: preset.layout,
+                      ),
+                    )),
+                    const SizedBox(height: 8),
+                    Text(preset.description, textAlign: TextAlign.center,
+                        style: const TextStyle(color: _ink)),
+                    const SizedBox(height: 12),
+                    if (viewing == null)
+                      SizedBox(width: double.infinity, child: FilledButton(
+                        key: ValueKey('showroom-view-${preset.id}'),
+                        style: FilledButton.styleFrom(backgroundColor: const Color(0xFF547B44)),
+                        onPressed: ready ? () => setState(() {
+                          _viewing = preset;
+                          message = null;
+                        }) : null,
+                        child: const Text('見学する', style: TextStyle(fontSize: 16)),
+                      ))
+                    else
+                      _presetDetails(preset, progress, balance, ready),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _presetDetails(RoomPreset preset, Progress progress, int balance, bool ready) {
+    final quote = RoomPresetQuote.forLayout(preset.layout, progress.roomInventory);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Text('必要な家具', style: TextStyle(
+          fontSize: 18, fontWeight: FontWeight.bold, color: _ink,
+        )),
+        const SizedBox(height: 8),
+        for (final entry in quote.requiredCounts.entries)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 5),
+            child: Row(children: [
+              SizedBox(width: 40, height: 40, child: Image(
+                image: roomItemImageProvider(entry.key),
+                fit: BoxFit.contain,
+                excludeFromSemantics: true,
+                errorBuilder: roomItemImageError,
+              )),
+              const SizedBox(width: 8),
+              Expanded(child: Text(
+                RoomInventory.catalog[entry.key]!.choices[entry.key]!,
+                style: const TextStyle(color: _ink, fontSize: 15),
+              )),
+              const SizedBox(width: 8),
+              Text('所持 ${progress.roomInventory.owned(entry.key)} / 必要 ${entry.value}',
+                  style: const TextStyle(color: _ink)),
+              const SizedBox(width: 6),
+              if (quote.missingCounts.containsKey(entry.key))
+                Text('${quote.missingCounts[entry.key]}個不足',
+                  style: const TextStyle(color: Color(0xFF9D5031)))
+              else
+                const Icon(Icons.check_circle, color: Color(0xFF547B44),
+                  semanticLabel: '所持済み'),
+            ]),
+          ),
+        const Divider(),
+        Text('不足分：${quote.total} ことほドル',
+          key: const ValueKey('showroom-cost'),
+          style: const TextStyle(fontSize: 20, color: _ink, fontWeight: FontWeight.bold),
+        ),
+        if (balance < quote.total)
+          const Text('ことほドルが足りないよ。道場でためてみてね。',
+            style: TextStyle(color: Color(0xFF9D5031))),
+        if (widget.controller.failure != null)
+          Text(widget.controller.failure!.diagnostics,
+            style: const TextStyle(color: Colors.red)),
+        const SizedBox(height: 12),
+        FilledButton(
+          key: const ValueKey('showroom-apply'),
+          style: FilledButton.styleFrom(
+            backgroundColor: const Color(0xFF547B44),
+            padding: const EdgeInsets.symmetric(vertical: 14),
+          ),
+          onPressed: ready && balance >= quote.total
+              ? () => _applyPreset(preset, progress, quote.total) : null,
+          child: Text(quote.total == 0 ? 'もようがえする' : '購入してもようがえする',
+            textAlign: TextAlign.center, style: const TextStyle(fontSize: 16)),
+        ),
+      ],
+    );
+  }
+
   Widget _walletError(Object error) => Scaffold(
     backgroundColor: _paper,
     body: SafeArea(
@@ -249,7 +422,9 @@ class _DaikuShopState extends State<DaikuShop> {
         (theme == 'all' || _themeOf(entry.key) == theme) &&
         (!selling || inventory.owned(entry.key) > 0)).toList();
 
-    return Scaffold(
+    return PopScope(
+      canPop: !widget.controller.busy,
+      child: Scaffold(
       backgroundColor: _paper,
       appBar: AppBar(
         toolbarHeight: 64,
@@ -333,19 +508,20 @@ class _DaikuShopState extends State<DaikuShop> {
                       )),
                     ]),
                     Row(children: [
-                      for (final sale in [false, true])
+                      for (final tab in _ShopMode.values)
                         Expanded(child: Semantics(
-                          selected: selling == sale, button: true,
+                          selected: mode == tab, button: true,
                           child: InkWell(
                             onTap: ready ? () => setState(() {
-                              selling = sale;
+                              mode = tab;
+                              _viewing = null;
                               message = null;
                             }) : null,
                             child: SizedBox(
                               height: 52,
                               child: UiNineSlice(
-                                key: ValueKey('daiku-shop-${sale ? 'sell' : 'buy'}-art'),
-                                assetPath: selling == sale
+                                key: ValueKey('daiku-shop-${tab.name}-art'),
+                                assetPath: mode == tab
                                     ? '$_shop/tab_selected.png'
                                     : '$_shop/tab_normal.png',
                                 sourceSize: const Size(1440, 216),
@@ -357,16 +533,22 @@ class _DaikuShopState extends State<DaikuShop> {
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
+                                      if (tab != _ShopMode.showroom) ...[
                                       Image.asset(
-                                        sale ? '$_shop/icon_coin.png' : '$_shop/icon_basket.png',
+                                        tab == _ShopMode.sell ? '$_shop/icon_coin.png' : '$_shop/icon_basket.png',
                                         width: 34, height: 34,
                                         fit: BoxFit.contain,
                                         excludeFromSemantics: true,
                                       ),
                                       const SizedBox(width: 6),
-                                      Text(sale ? '売る' : '買う',
+                                      ],
+                                      Text(switch (tab) {
+                                        _ShopMode.buy => '買う',
+                                        _ShopMode.sell => '売る',
+                                        _ShopMode.showroom => 'モデルルーム',
+                                      },
                                         style: TextStyle(color: _ink, fontSize: 14,
-                                          fontWeight: selling == sale
+                                          fontWeight: mode == tab
                                               ? FontWeight.w900
                                               : FontWeight.normal)),
                                     ],
@@ -377,6 +559,7 @@ class _DaikuShopState extends State<DaikuShop> {
                           ),
                         )),
                     ]),
+                    if (mode != _ShopMode.showroom) ...[
                     SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
                       child: Row(children: [
@@ -426,11 +609,14 @@ class _DaikuShopState extends State<DaikuShop> {
                       padding: EdgeInsets.all(4),
                       child: Text('配置中の家具は売れないよ。', style: TextStyle(color: _ink)),
                     ),
+                    ],
                     if (!ready && widget.controller.failure != null)
                       const Text('保存エラー：お買い物を停止しています。', style: TextStyle(color: Colors.red)),
                   ]),
                 )),
-                if (items.isEmpty)
+                if (mode == _ShopMode.showroom)
+                  SliverToBoxAdapter(child: _showroom(progress, balance, ready))
+                else if (items.isEmpty)
                   const SliverToBoxAdapter(child: Padding(
                     padding: EdgeInsets.all(24),
                     child: Center(child: Text('ここにはまだ家具がないよ。')),
@@ -503,6 +689,7 @@ class _DaikuShopState extends State<DaikuShop> {
             )),
           ],
         ),
+      ),
       ),
     );
   }

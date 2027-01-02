@@ -9,6 +9,8 @@ import 'local_content_preview.dart';
 import 'story_progress.dart';
 import 'room_layout.dart';
 import 'room_inventory.dart';
+import 'room_presets.dart';
+import 'dojo_ledger.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -803,12 +805,14 @@ class LocalProgressStore implements ProgressStore {
 }
 
 class ProgressFailure {
-  const ProgressFailure(this.operation, this.error, this.stackTrace);
+  const ProgressFailure(this.operation, this.error, this.stackTrace,
+      {this.details});
+  final String? details;
   final String operation;
   final Object error;
   final StackTrace stackTrace;
   String get diagnostics =>
-      '$operation\n${LocalProgressStore.key} / ${LocalProgressStore.v4Key} / ${LocalProgressStore.v3Key} / ${LocalProgressStore.previousKey} / ${LocalProgressStore.legacyKey}\n$error\n$stackTrace';
+      '$operation\n${LocalProgressStore.key} / ${LocalProgressStore.v4Key} / ${LocalProgressStore.v3Key} / ${LocalProgressStore.previousKey} / ${LocalProgressStore.legacyKey}\n$error\n$stackTrace' + (details == null ? '' : '\n$details');
 }
 
 class ProgressController extends ChangeNotifier {
@@ -944,6 +948,68 @@ class ProgressController extends ChangeNotifier {
 
   Future<bool> sellFurniture(String item) =>
       _saveEdit('家具の売却', (current) => current.sellFurniture(item));
+
+  /// Buy only missing copies and replace the room in one progress snapshot.
+  /// Keep the controller locked throughout the wallet and progress writes.
+  /// The expected snapshot and quote are from the user's confirmation.
+  Future<bool> applyRoomPreset(
+    RoomLayout layout, {
+    required DojoLedgerStore wallet,
+    required Progress expected,
+    required int expectedCost,
+  }) async {
+    if (busy || failure != null || !identical(progress, expected)) return false;
+    busy = true;
+    notifyListeners();
+    var paid = false;
+    var cost = 0;
+    String? beforeSave;
+    try {
+      final quote = RoomPresetQuote.forLayout(layout, expected.roomInventory);
+      cost = quote.total;
+      if (cost != expectedCost) return false;
+      var next = expected;
+      for (final entry in quote.missingCounts.entries) {
+        for (var i = 0; i < entry.value; i++) {
+          next = next.buyFurniture(entry.key);
+        }
+      }
+      next = next.withRoom(layout);
+      if (cost > 0) {
+        if ((await wallet.load()).balance < cost) return false;
+        // Record the actual durable snapshot, which may be absent for a
+        // new player. Only compensate when the failed save left it unchanged.
+        beforeSave = (await store.load())?.encode();
+        await wallet.trade(cost);
+        paid = true;
+      }
+      await store.save(next);
+      progress = next;
+      return true;
+    } catch (error, stack) {
+      String? details;
+      if (paid) {
+        try {
+          final persisted = (await store.load())?.encode();
+          if (persisted == beforeSave) {
+            await wallet.trade(-cost);
+            details = '購入代金 $cost ことほドルを取り消しました。';
+          } else {
+            details = '保存先が変化したため自動返金を停止しました。'
+                '購入代金 $cost ことほドルの取引を確認してください。';
+          }
+        } catch (compensationError, compensationStack) {
+          details = '購入代金 $cost ことほドルの確認・返金に失敗：'
+              '$compensationError\n$compensationStack';
+        }
+      }
+      failure = ProgressFailure('モデルルームの購入・配置', error, stack,
+          details: details);
+      return false;
+    } finally {
+      _finishOperation();
+    }
+  }
 
   /// マイルーム開放イベントの紙芝居を見たことを保存する。
   Future<bool> markRoomUnlockEventSeen() => _saveEdit(

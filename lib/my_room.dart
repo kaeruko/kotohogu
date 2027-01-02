@@ -878,6 +878,30 @@ class _FloorCellOverlay extends StatelessWidget {
   }
 }
 
+/// Read-only rendering of a showroom using exactly the MyRoom scene.
+class RoomPreview extends StatelessWidget {
+  const RoomPreview({super.key, required this.layout});
+  final RoomLayout layout;
+
+  @override
+  Widget build(BuildContext context) => AspectRatio(
+    aspectRatio: RoomLayout.sceneAspectRatio,
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: IgnorePointer(
+        child: _RoomScene(
+          layout: layout,
+          selected: null,
+          selectedIndex: 0,
+          onSelect: (_, _) {},
+          onMove: (_, _, _) {},
+          onStampFloor: (_, _) {},
+        ),
+      ),
+    ),
+  );
+}
+
 class _RoomScene extends StatelessWidget {
   const _RoomScene({
     required this.layout,

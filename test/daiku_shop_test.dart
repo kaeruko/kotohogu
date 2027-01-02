@@ -4,6 +4,7 @@ import 'package:future_lift/daiku_shop.dart';
 import 'package:future_lift/dojo_ledger.dart';
 import 'package:future_lift/dojo_puzzle.dart';
 import 'package:future_lift/progress.dart';
+import 'package:future_lift/room_presets.dart';
 
 import 'progress_test.dart' show MemoryStore;
 
@@ -231,6 +232,63 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('shop-buy-rose_blanket')), findsOneWidget);
     expect(find.byKey(const ValueKey('shop-buy-bunny')), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('showroom viewing is free and insufficient balance disables apply',
+      (tester) async {
+    final (controller, dollars) = await openShop(tester);
+    final before = controller.progress!;
+    await tester.tap(find.byKey(const ValueKey('daiku-shop-showroom-art')));
+    await tester.pumpAndSettle();
+    expect(find.text('ふくろうの読書室'), findsOneWidget);
+    final view = find.byKey(const ValueKey('showroom-view-night_forest_owl_reading'));
+    await tester.ensureVisible(view);
+    await tester.pumpAndSettle();
+    await tester.tap(view);
+    await tester.pumpAndSettle();
+    expect(find.text('不足分：310 ことほドル'), findsOneWidget);
+    final apply = find.byKey(const ValueKey('showroom-apply'));
+    await tester.ensureVisible(apply);
+    await tester.pumpAndSettle();
+    expect(tester.widget<FilledButton>(apply).onPressed, isNull);
+    expect(controller.progress, same(before));
+    expect((await dollars.load()).balance, 80);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('fully owned showroom requires confirmation and applies for free',
+      (tester) async {
+    final (controller, dollars) = await openShop(tester, seed: (controller) async {
+      final quote = RoomPresetQuote.forLayout(
+        owlReadingRoom.layout, controller.progress!.roomInventory,
+      );
+      for (final entry in quote.missingCounts.entries) {
+        for (var i = 0; i < entry.value; i++) {
+          expect(await controller.buyFurniture(entry.key), isTrue);
+        }
+      }
+    });
+    final before = controller.progress!;
+    await tester.tap(find.byKey(const ValueKey('daiku-shop-showroom-art')));
+    await tester.pumpAndSettle();
+    final view = find.byKey(const ValueKey('showroom-view-night_forest_owl_reading'));
+    await tester.ensureVisible(view);
+    await tester.pumpAndSettle();
+    await tester.tap(view);
+    await tester.pumpAndSettle();
+    final apply = find.byKey(const ValueKey('showroom-apply'));
+    await tester.ensureVisible(apply);
+    await tester.pumpAndSettle();
+    await tester.tap(apply);
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsOneWidget);
+    await tester.tap(find.text('やめる'));
+    await tester.pumpAndSettle();
+    expect(controller.progress, same(before));
+    await tapTrade(tester, 'showroom-apply', 'もようがえする');
+    expect(controller.progress!.room.toJson(), owlReadingRoom.layout.toJson());
+    expect((await dollars.load()).balance, 80);
     expect(tester.takeException(), isNull);
   });
 
