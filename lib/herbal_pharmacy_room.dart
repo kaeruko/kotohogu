@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import 'area_header.dart';
+
 import 'facility_layout.dart';
 import 'resident_collection.dart';
 
@@ -89,11 +91,10 @@ class _HerbalPharmacyRoomState extends State<HerbalPharmacyRoom> {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: const Color(0xFFFFF3DC),
-    appBar: AppBar(
-      title: const Text('めりぃの羊天堂'),
-      leading: const BackButton(
-        key: ValueKey('herbal-pharmacy-return-shopping'),
-      ),
+    extendBodyBehindAppBar: true,
+    appBar: AreaHeader(
+      title: 'めりぃの羊天堂',
+      backKey: const ValueKey('herbal-pharmacy-return-shopping'),
     ),
     body: Stack(
       fit: StackFit.expand,

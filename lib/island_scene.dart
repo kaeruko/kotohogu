@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+
+import 'area_header.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'bgm.dart';
@@ -133,16 +135,13 @@ class _IslandSceneState extends State<IslandScene> {
       },
       child: Scaffold(
         backgroundColor: const Color(0xFFFFF6DE),
-        appBar: AppBar(
-          actions: const [BgmButton()],
-          title: Text(_onMap ? 'コトホグ島 マップ' : 'コトホグ島・${_area.label}'),
-          backgroundColor: const Color(0xFFFFF6DE),
-          leading: IconButton(
-            key: const ValueKey('island-header-back'),
-            tooltip: _onMap ? 'まちへかえる' : (harbor ? '島のマップへ' : 'そとにでる'),
-            icon: Icon(_onMap ? Icons.directions_boat : Icons.map_outlined),
-            onPressed: _onMap ? () => Navigator.of(context).pop() : _showMap,
-          ),
+        extendBodyBehindAppBar: true,
+        appBar: AreaHeader(
+          title: _onMap ? 'コトホグ島 マップ' : 'コトホグ島・${_area.label}',
+          backKey: const ValueKey('island-header-back'),
+          onBack: _onMap ? () => Navigator.of(context).pop() : _showMap,
+          tooltip: _onMap ? 'まちへかえる' : (harbor ? '島のマップへ' : 'そとにでる'),
+          action: const BgmButton(),
         ),
         body: SafeArea(
           child: _onMap

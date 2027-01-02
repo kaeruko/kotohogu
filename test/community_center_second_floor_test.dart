@@ -30,8 +30,8 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    expect(tester.widget<BackButton>(key('community-center-return-village')),
-        isA<BackButton>());
+    expect(tester.widget<TextButton>(key('community-center-return-village')),
+        isA<TextButton>());
     expect(key('community-center-return-village').hitTestable(), findsOneWidget);
     for (final (id, asset) in [
       ('community-center-open-second-floor', CommunityCenterRoom.upstairsAsset),

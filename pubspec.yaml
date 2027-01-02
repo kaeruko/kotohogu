@@ -77,6 +77,8 @@ flutter:
     - assets/events/room_unlock/01.webp
     - assets/events/room_unlock/02.webp
     - assets/events/room_unlock/03.webp
+    - assets/ui/area_sign.webp
+    - assets/ui/back_button.webp
     - assets/ui/daiku_shop/
     - assets/ui/destination/
     - assets/ui/village_signs/

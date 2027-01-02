@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import 'area_header.dart';
+
 import 'community_center_second_floor.dart';
 import 'facility_layout.dart';
 import 'kotohoguru_dojo.dart';
@@ -166,8 +168,13 @@ class _CommunityCenterRoomState extends State<CommunityCenterRoom> {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: const Color(0xFFFFF3DC),
-    appBar: AppBar(title: const Text('公民館'), leading: const BackButton(key: ValueKey('community-center-return-village'))),
+    extendBodyBehindAppBar: true,
+    appBar: AreaHeader(
+      title: '公民館',
+      backKey: const ValueKey('community-center-return-village'),
+    ),
     body: SafeArea(
+      top: false,
       child: Center(
         child: FittedBox(
           fit: BoxFit.contain,

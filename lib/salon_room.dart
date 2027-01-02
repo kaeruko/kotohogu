@@ -3,6 +3,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import 'area_header.dart';
+
 import 'resident_collection.dart';
 
 /// An interior reached by tapping the door of the right-hand village house.
@@ -123,8 +125,13 @@ class _SalonRoomState extends State<SalonRoom> {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: const Color(0xFFFFF3DC),
-    appBar: AppBar(title: const Text('桜の美容室'), leading: const BackButton(key: ValueKey('salon-return-village'))),
+    extendBodyBehindAppBar: true,
+    appBar: AreaHeader(
+      title: '桜の美容室',
+      backKey: const ValueKey('salon-return-village'),
+    ),
     body: SafeArea(
+      top: false,
       child: Center(
         child: FittedBox(
           fit: BoxFit.contain,

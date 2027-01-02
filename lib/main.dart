@@ -3,6 +3,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show kDebugMode, SynchronousFuture;
 import 'package:flutter/material.dart';
+
+import 'area_header.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'celebration.dart';
@@ -1405,12 +1407,11 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
       if (_page == 2 && _townArea.guideOnly) {
         return Scaffold(
           backgroundColor: const Color(0xFFFFF3DC),
-          appBar: AppBar(
-            title: Text(_townArea.label),
-            leading: BackButton(
-              key: const ValueKey('town-facility-return'),
-              onPressed: () => _leaveTownFacility(progress),
-            ),
+          extendBodyBehindAppBar: true,
+          appBar: AreaHeader(
+            title: _townArea.label,
+            backKey: const ValueKey('town-facility-return'),
+            onBack: () => _leaveTownFacility(progress),
           ),
           body: SafeArea(child: _townWithLocalVisitors(progress)),
         );

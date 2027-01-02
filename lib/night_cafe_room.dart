@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import 'area_header.dart';
+
 import 'timed_events.dart';
 import 'resident_collection.dart';
 import 'town_areas.dart';
@@ -170,11 +172,14 @@ class _NightCafeRoomState extends State<NightCafeRoom>
     final guests = _guests;
     return Scaffold(
       backgroundColor: const Color(0xFF231E2B),
-      appBar: AppBar(
-        title: const Text('夜カフェ'),
-        leading: BackButton(key: const ValueKey('night-cafe-return-shopping'), onPressed: _returnToShopping),
+      extendBodyBehindAppBar: true,
+      appBar: AreaHeader(
+        title: '夜カフェ',
+        backKey: const ValueKey('night-cafe-return-shopping'),
+        onBack: _returnToShopping,
       ),
       body: SafeArea(
+        top: false,
         child: Center(
           child: FittedBox(
             fit: BoxFit.contain,

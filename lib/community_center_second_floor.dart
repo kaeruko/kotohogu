@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'area_header.dart';
+
 import 'kotohoguru_dojo.dart';
 import 'online_duel_page.dart';
 import 'resident_collection.dart';
@@ -133,14 +135,12 @@ class CommunityCenterSecondFloor extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: const Color(0xFFFFF3DC),
-    appBar: AppBar(
-      title: const Text('コトホグル対戦会館'),
-      leading: IconButton(
-        key: const ValueKey('community-center-2f-return'),
-        tooltip: '1階にもどる',
-        onPressed: () => Navigator.of(context).pop(),
-        icon: const Icon(Icons.arrow_back),
-      ),
+    extendBodyBehindAppBar: true,
+    appBar: AreaHeader(
+      title: 'コトホグル対戦会館',
+      backKey: const ValueKey('community-center-2f-return'),
+      onBack: () => Navigator.of(context).pop(),
+      tooltip: '1階にもどる',
     ),
     body: SafeArea(
       child: Center(
