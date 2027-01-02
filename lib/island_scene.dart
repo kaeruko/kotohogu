@@ -237,19 +237,46 @@ class _HarborState extends State<_Harbor> with SingleTickerProviderStateMixin {
                 label: 'とんこさん',
                 child: GestureDetector(
                   key: const ValueKey('island-harbor-tonko'),
-                  onTap: () => showDialog<void>(
+                  onTap: () => showGeneralDialog<void>(
                     context: context,
-                    builder: (dialogContext) => AlertDialog(
-                      title: const Text('とんこ'),
-                      content: const Text('まあぁ、なつかしいわぁ。'
-                          '子供のころは、この船着き場でよく遊んだものよぉ。'
-                          '今日はのんびりおさんぽしましょうねぇ。'),
-                      actions: [
-                        TextButton(
-                          onPressed: () => Navigator.pop(dialogContext),
-                          child: const Text('またね'),
+                    barrierDismissible: true,
+                    barrierLabel: '会話を閉じる',
+                    barrierColor: Colors.transparent,
+                    pageBuilder: (dialogContext, _, _) => SafeArea(
+                      child: Align(
+                        alignment: Alignment.bottomCenter,
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                          child: Material(
+                            color: const Color(0xFFFFF6DE),
+                            elevation: 4,
+                            borderRadius: BorderRadius.circular(20),
+                            child: Padding(
+                              padding: const EdgeInsets.all(16),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('とんこ',
+                                      style: Theme.of(dialogContext)
+                                          .textTheme.titleMedium),
+                                  const SizedBox(height: 8),
+                                  const Text('まあぁ、なつかしいわぁ。'
+                                      '子供のころは、この船着き場でよく遊んだものよぉ。'
+                                      '今日はのんびりおさんぽしましょうねぇ。'),
+                                  Align(
+                                    alignment: Alignment.centerRight,
+                                    child: TextButton(
+                                      onPressed: () => Navigator.pop(dialogContext),
+                                      child: const Text('またね'),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
                         ),
-                      ],
+                      ),
                     ),
                   ),
                   child: Image.asset(
