@@ -4,6 +4,10 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:future_lift/community_center_room.dart';
+import 'package:future_lift/bakery_room.dart';
+import 'package:future_lift/night_cafe_room.dart';
+import 'package:future_lift/salon_room.dart';
+import 'package:future_lift/timed_events.dart';
 import 'package:future_lift/community_center_second_floor.dart';
 import 'package:future_lift/facility_layout.dart';
 import 'package:future_lift/resident_collection.dart';
@@ -70,6 +74,35 @@ void main() {
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
     }
+  });
+
+  testWidgets('shop interiors use the same full artwork layout as the community center',
+      (tester) async {
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final rooms = <(Widget, String)>[
+      (const SalonRoom(ownedResidents: [TownResident.c035_beaty]), 'salon-background'),
+      (const BakeryRoom(ownedResidents: [TownResident.c047_patisie]), 'bakery-background'),
+      (NightCafeRoom(schedule: EventTimeWindow.fromHours(18, 6),
+          clock: () => DateTime(2027, 1, 2, 20)), 'night-cafe-background'),
+    ];
+    for (final size in [const Size(430, 930), const Size(768, 1024)]) {
+      tester.view.physicalSize = size;
+      await tester.pumpWidget(const MaterialApp(home: CommunityCenterRoom()));
+      final expected = tester.getRect(find.byKey(
+          const ValueKey('community-center-background')));
+      for (final (room, key) in rooms) {
+        await tester.pumpWidget(MaterialApp(home: room));
+        final actual = tester.getRect(find.byKey(ValueKey(key)));
+        expect(actual.left, closeTo(expected.left, .01), reason: key);
+        expect(actual.top, closeTo(expected.top, .01), reason: key);
+        expect(actual.width, closeTo(expected.width, .01), reason: key);
+        expect(actual.height, closeTo(expected.height, .01), reason: key);
+        expect(find.byType(AppBar), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      }
+    }
+    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('village only reveals community center when opened',

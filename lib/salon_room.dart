@@ -124,39 +124,36 @@ class _SalonRoomState extends State<SalonRoom> {
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: const Color(0xFFFFF3DC),
     appBar: AppBar(title: const Text('桜の美容室'), leading: const BackButton(key: ValueKey('salon-return-village'))),
-    body: Stack(
-      fit: StackFit.expand,
-      children: [
-        ClipRect(
-          child: FittedBox(
-            fit: BoxFit.cover,
-            child: SizedBox(
-              // Keep the salon artwork and NPC in the same coordinate space,
-              // including on tall and narrow phone displays.
-              width: 941,
-              height: 1672,
-              child: Stack(
-                children: [
-                  Positioned.fill(
-                    child: Image.asset(
-                      SalonRoom.backgroundAsset,
-                      key: const ValueKey('salon-background'),
-                      fit: BoxFit.cover,
-                      excludeFromSemantics: true,
-                    ),
+    body: SafeArea(
+      child: Center(
+        child: FittedBox(
+          fit: BoxFit.contain,
+          child: SizedBox(
+            // Keep the salon artwork and NPC in the same coordinate space,
+            // including on tall and narrow phone displays.
+            width: 941,
+            height: 1672,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: Image.asset(
+                    SalonRoom.backgroundAsset,
+                    key: const ValueKey('salon-background'),
+                    fit: BoxFit.fill,
+                    excludeFromSemantics: true,
                   ),
-                  for (final (index, resident) in
-                      salonResidents(
-                        widget.ownedResidents,
-                        previewUnowned: widget.previewUnownedResidents,
-                      ).indexed)
-                    _salonResident(context, resident, index),
-                ],
-              ),
+                ),
+                for (final (index, resident) in
+                    salonResidents(
+                      widget.ownedResidents,
+                      previewUnowned: widget.previewUnownedResidents,
+                    ).indexed)
+                  _salonResident(context, resident, index),
+              ],
             ),
           ),
         ),
-      ],
+      ),
     ),
   );
 }

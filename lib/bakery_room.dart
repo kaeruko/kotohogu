@@ -114,14 +114,12 @@ class _BakeryRoomState extends State<BakeryRoom> {
   Widget build(BuildContext context) {
     final staff = bakeryResidents(widget.ownedResidents);
     return Scaffold(
-    backgroundColor: const Color(0xFFFFF3DC),
-    appBar: AppBar(title: const Text('洋菓子店'), leading: const BackButton(key: ValueKey('bakery-return-shopping'))),
-    body: Stack(
-      fit: StackFit.expand,
-      children: [
-        ClipRect(
+      backgroundColor: const Color(0xFFFFF3DC),
+      appBar: AppBar(title: const Text('洋菓子店'), leading: const BackButton(key: ValueKey('bakery-return-shopping'))),
+      body: SafeArea(
+        child: Center(
           child: FittedBox(
-            fit: BoxFit.cover,
+            fit: BoxFit.contain,
             child: SizedBox(
               width: 941,
               height: 1672,
@@ -131,7 +129,7 @@ class _BakeryRoomState extends State<BakeryRoom> {
                     child: Image.asset(
                       BakeryRoom.backgroundAsset,
                       key: const ValueKey('bakery-background'),
-                      fit: BoxFit.cover,
+                      fit: BoxFit.fill,
                       excludeFromSemantics: true,
                     ),
                   ),
@@ -144,8 +142,7 @@ class _BakeryRoomState extends State<BakeryRoom> {
             ),
           ),
         ),
-      ],
-    ),
+      ),
     );
   }
 }

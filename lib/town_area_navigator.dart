@@ -25,6 +25,7 @@ class TownAreaNavigator extends StatefulWidget {
     this.visit,
     this.sceneKey,
     required this.onAreaChanged,
+    this.onExitFacility,
     required this.lifetimePoints,
     required this.residents,
     this.debugTownResidents,
@@ -56,6 +57,7 @@ class TownAreaNavigator extends StatefulWidget {
   /// Preserve the painted scene and its semantics when the long town page scrolls.
   final GlobalKey? sceneKey;
   final ValueChanged<TownArea> onAreaChanged;
+  final VoidCallback? onExitFacility;
   final int lifetimePoints;
   final List<TownResident> residents;
   final List<TownResident>? debugTownResidents;
@@ -125,6 +127,11 @@ class _TownAreaNavigatorState extends State<TownAreaNavigator> {
   void _visitGuideArea(TownArea area) => _navigateTo(area);
 
   void _exitFacility() {
+    final onExit = widget.onExitFacility;
+    if (onExit != null) {
+      onExit();
+      return;
+    }
     // A direct visit (e.g. after restoring the town page) has no entry area.
     // In that case the shopping guide is the usual return destination.
     final enteredFrom = _facilityReturnArea;

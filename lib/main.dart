@@ -169,6 +169,7 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
   Mission _previewMission = Mission.strength;
   int _homeVisit = 0;
   TownArea _townArea = TownArea.plaza;
+  TownArea? _townFacilityEntrance;
   late TownVisit _townVisit;
   bool _celebrating = false;
   bool _storyOpen = false;
@@ -777,6 +778,29 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
     });
   }
 
+  void _changeTownArea(TownArea area) {
+    setState(() {
+      if (area.guideOnly && !_townArea.guideOnly) {
+        _townFacilityEntrance = _townArea;
+      } else if (!area.guideOnly) {
+        _townFacilityEntrance = null;
+      }
+      _townArea = area;
+    });
+  }
+
+  void _leaveTownFacility(Progress progress) {
+    bool accessible(TownArea area) =>
+        area.isUnlocked(progress.points, owned: progress.residents.owned) ||
+        (developerToolsAvailable &&
+            _salonUnlockMode != SalonUnlockDebugMode.normal);
+    final entrance = _townFacilityEntrance;
+    final destination = entrance != null && accessible(entrance)
+        ? entrance
+        : accessible(TownArea.shopping) ? TownArea.shopping : TownArea.plaza;
+    _changeTownArea(destination);
+  }
+
   Future<void> _openTownTransfer() async {
     if (controller.busy || controller.failure != null || controller.progress == null) return;
     final restored = await Navigator.of(context).push<bool>(
@@ -1376,6 +1400,21 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
           ),
         );
       }
+      // Guide-only rooms use the same dedicated facility screen as the
+      // community center. The town visit and conversation site stay unchanged.
+      if (_page == 2 && _townArea.guideOnly) {
+        return Scaffold(
+          backgroundColor: const Color(0xFFFFF3DC),
+          appBar: AppBar(
+            title: Text(_townArea.label),
+            leading: BackButton(
+              key: const ValueKey('town-facility-return'),
+              onPressed: () => _leaveTownFacility(progress),
+            ),
+          ),
+          body: SafeArea(child: _townWithLocalVisitors(progress)),
+        );
+      }
       return Scaffold(
         extendBody: true,
         body: Builder(
@@ -1771,7 +1810,8 @@ class _FutureLiftHomeState extends State<FutureLiftHome>
           sceneKey: _townSceneKey,
           area: _townArea,
           visit: _townVisit,
-          onAreaChanged: (area) => setState(() => _townArea = area),
+          onAreaChanged: _changeTownArea,
+          onExitFacility: () => _leaveTownFacility(progress),
           lifetimePoints: progress.points,
           residents: progress.residents.owned,
           afterOyasumiClub: progress.oyasumi.completed >= 3,

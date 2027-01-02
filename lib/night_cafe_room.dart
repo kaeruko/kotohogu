@@ -174,34 +174,31 @@ class _NightCafeRoomState extends State<NightCafeRoom>
         title: const Text('夜カフェ'),
         leading: BackButton(key: const ValueKey('night-cafe-return-shopping'), onPressed: _returnToShopping),
       ),
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          ClipRect(
-            child: FittedBox(
-              fit: BoxFit.cover,
-              child: SizedBox(
-                width: 941,
-                height: 1672,
-                child: Stack(
-                  children: [
-                    Positioned.fill(
-                      child: Image.asset(
-                        NightCafeRoom.backgroundAsset,
-                        key: const ValueKey('night-cafe-background'),
-                        fit: BoxFit.cover,
-                        excludeFromSemantics: true,
-                      ),
+      body: SafeArea(
+        child: Center(
+          child: FittedBox(
+            fit: BoxFit.contain,
+            child: SizedBox(
+              width: 941,
+              height: 1672,
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: Image.asset(
+                      NightCafeRoom.backgroundAsset,
+                      key: const ValueKey('night-cafe-background'),
+                      fit: BoxFit.fill,
+                      excludeFromSemantics: true,
                     ),
-                    for (final resident in guests)
-                      if (_orders.containsKey(resident)) _food(resident, guests),
-                    for (final resident in guests) _guest(resident),
-                  ],
-                ),
+                  ),
+                  for (final resident in guests)
+                    if (_orders.containsKey(resident)) _food(resident, guests),
+                  for (final resident in guests) _guest(resident),
+                ],
               ),
             ),
           ),
-        ],
+        ),
       ),
     );
   }
