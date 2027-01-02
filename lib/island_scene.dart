@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'bgm.dart';
 import 'resident_collection.dart';
 
 /// Lifetime earned kotohogi; opening or visiting never spends points.
@@ -68,7 +69,10 @@ Future<void> enterKotohoguIsland(
   await Navigator.of(context).push<void>(
     MaterialPageRoute<void>(
       settings: const RouteSettings(name: '/island'),
-      builder: (_) => IslandScene(lifetimePoints: lifetimePoints),
+      builder: (_) => BgmScene(
+        track: BgmTrack.island,
+        child: IslandScene(lifetimePoints: lifetimePoints),
+      ),
     ),
   );
 }
@@ -117,6 +121,7 @@ class _IslandSceneState extends State<IslandScene> {
     return Scaffold(
       backgroundColor: const Color(0xFFFFF6DE),
       appBar: AppBar(
+        actions: const [BgmButton()],
         title: Text('コトホグ島・${_area.label}'),
         backgroundColor: const Color(0xFFFFF6DE),
         leading: IconButton(

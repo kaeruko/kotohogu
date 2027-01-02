@@ -30,6 +30,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  audioplayers: ^6.8.1
   cupertino_icons: ^1.0.8
 
   shared_preferences: ^2.5.6
@@ -157,6 +158,7 @@ flutter:
     - assets/room/wallpapers/
     - assets/kotohogu/parts/
     - assets/island/island_harbor_background.png
+    - assets/music/Island-Walk.mp3
     - assets/island/island_harbor_layers/
     - assets/island/island_house_background.png
     - assets/island/island_house_interior.png
