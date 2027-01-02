@@ -255,10 +255,50 @@ const _madoromiSizes = <String, ({double width, double height})>{
   'madoromi_tree': (width: 0.485840, height: 0.485840),
 };
 
+// Artwork centers and footprints on the original 1024 x 1536 clearing.
+// The first copy gets its own spot when added to the moonlit background.
+const moonlitFurniture = <String, ({
+  RoomSlot slot, double x, double y, double width, double height,
+})>{
+  'moonlit_hammock': (
+    slot: RoomSlot.bed, x: 617 / 1024, y: 340 / 1536,
+    width: 694 / 1024, height: 694 * 352 / (944 * 1024),
+  ),
+  'moonlit_nook': (
+    slot: RoomSlot.house, x: 218 / 1024, y: 531 / 1536,
+    width: 216 / 1024, height: 216 * 296 / (390 * 1024),
+  ),
+  'moonlit_desk': (
+    slot: RoomSlot.table, x: 752 / 1024, y: 782 / 1536,
+    width: 329 / 1024, height: 329 * 358 / (482 * 1024),
+  ),
+  'moonlit_door': (
+    slot: RoomSlot.house, x: 211 / 1024, y: 1021 / 1536,
+    width: 186 / 1024, height: 186 * 334 / (359 * 1024),
+  ),
+  'moonlit_log': (
+    slot: RoomSlot.bed, x: 179 / 1024, y: 1310 / 1536,
+    width: 269 / 1024, height: 269 * 297 / (519 * 1024),
+  ),
+  'moonlit_mushrooms': (
+    slot: RoomSlot.plants, x: 86 / 1024, y: 586 / 1536,
+    width: 95 / 1024, height: 95 * 170 / (157 * 1024),
+  ),
+  'moonlit_cushion': (
+    slot: RoomSlot.pillow, x: 818 / 1024, y: 912 / 1536,
+    width: 126 / 1024, height: 126 * 139 / (263 * 1024),
+  ),
+  'moonlit_jar': (
+    slot: RoomSlot.light, x: 714 / 1024, y: 1342 / 1536,
+    width: 70 / 1024, height: 70 * 214 / (126 * 1024),
+  ),
+};
+
 enum RoomStyle {
   forest('夜の森'),
   sunlit('無地'),
-  madoromi('まどろみの森');
+  madoromi('まどろみの森'),
+  moonlit('月夜の段々森');
 
   const RoomStyle(this.label);
   final String label;
@@ -277,6 +317,8 @@ enum RoomSlot {
     'island_felt_round_house': '丸い島のおうち',
     'island_felt_stump_stage': '切り株のステージ',
     'island_felt_windmill': '風車のおうち',
+    'moonlit_door': '灯りのともる木の扉',
+    'moonlit_nook': '木のうろの寝室',
   }),
   floor('床', .5, .75, 1, .5, {
     'moss': '苔のじゅうたん',
@@ -300,6 +342,8 @@ enum RoomSlot {
     'island_felt_flower_bed': 'お花のベッド',
     'madoromi_log_bed': '苔のお昼寝小屋',
     'madoromi_hammock': '葉っぱのハンモック',
+    'moonlit_log': '苔むした丸太のベッド',
+    'moonlit_hammock': '月夜の葉っぱハンモック',
   }),
   light('照明', .84, .59, .18, .28, {
     'standing_lamp': '森の街灯',
@@ -310,6 +354,7 @@ enum RoomSlot {
     'island_felt_star_lamp': '星のランプ',
     'madoromi_firefly_stump': '蛍びんの切り株',
     'madoromi_firefly_jar': 'まどろみの蛍びん',
+    'moonlit_jar': '月夜の蛍びん',
   }),
   seat('椅子', .71, .79, .29, .2, {
     'stump': '切り株',
@@ -346,6 +391,7 @@ enum RoomSlot {
     'island_felt_tulip_pair': '仲良しチューリップ',
     'island_felt_yellow_felt_flower': '黄色いフェルトの花',
     'madoromi_daisies': '森の白い花',
+    'moonlit_mushrooms': '月光きのこ',
   }),
   trees('樹木', .25, .46, .28, .35, {
     'woodland_twisted_tree': '曲がり木',
@@ -422,6 +468,7 @@ enum RoomSlot {
   }, style: RoomStyle.sunlit),
   table('テーブル', .405, .69, .27, .26, {
     'tea_table': 'お茶のテーブル',
+    'moonlit_desk': 'ふくろうの読書机',
     'island_felt_flower_table': 'お花のテーブル',
     'island_felt_log_table': '丸太のテーブル',
   }, style: RoomStyle.sunlit),
@@ -473,6 +520,7 @@ enum RoomSlot {
     'island_felt_patchwork_cushion': 'パッチワークのクッション',
     'island_felt_rabbit_cushion': 'うさぎのクッション',
     'madoromi_leaf_cushion': '葉っぱクッション',
+    'moonlit_cushion': '月夜の葉っぱ座布団',
   }, style: RoomStyle.sunlit),
   food('食べ物・食器', .55, .72, .20, .18, {}, preset: false),
   hobby('趣味・本', .60, .75, .20, .20, {
@@ -752,12 +800,14 @@ enum RoomSlot {
       retiredIslandItems[item] ?? item;
 
   static String assetPath(String item) {
-    final extension =
-        isNativeFloorTile(item) || isNightWallpaper(item) ? 'webp' : 'png';
+    final extension = isNativeFloorTile(item) || isNightWallpaper(item) ||
+            moonlitFurniture.containsKey(item)
+        ? 'webp' : 'png';
     return 'assets/room/${assetFolder(item)}/$item.$extension';
   }
 
   static String assetFolder(String item) {
+    if (moonlitFurniture.containsKey(item)) return 'furniture/moonlit_grove';
     if (_madoromiSizes.containsKey(item)) return 'furniture/madoromi_forest';
     if (_islandFurniture.contains(item)) return 'furniture/island';
     if (_islandNature.contains(item)) return 'nature/island';
@@ -793,6 +843,13 @@ enum RoomSlot {
   // The original item's dimensions, not the category currently displaying it.
   ({double width, double height}) sizeFor(String? item) {
     if (item != null) {
+      final grove = moonlitFurniture[item];
+      if (grove != null) {
+        return (
+          width: grove.width / RoomLayout.furnitureScale,
+          height: grove.height / RoomLayout.furnitureScale,
+        );
+      }
       final madoromiSize = _madoromiSizes[item];
       if (madoromiSize != null) return madoromiSize;
       final woodlandSize = _woodlandSizes[item];
@@ -1023,7 +1080,10 @@ class RoomLayout {
     final current = placed[index];
     if (current.item == item) return this;
     final updated = placed.toList();
-    if (item == null && updated.length > 1) {
+    final spot = style == RoomStyle.moonlit ? moonlitFurniture[item] : null;
+    if (spot != null && !placed.any((p) => p.item == item)) {
+      updated[index] = _position(slot, item, spot.x, spot.y);
+    } else if (item == null && updated.length > 1) {
       updated.removeAt(index);
     } else {
       updated[index] = slot.fixed
@@ -1253,6 +1313,7 @@ class RoomLayout {
       null || 'forest' => RoomStyle.forest,
       'sunlit' => RoomStyle.sunlit,
       'madoromi' => RoomStyle.madoromi,
+      'moonlit' => RoomStyle.moonlit,
       _ => throw FormatException('Unknown room background: ${data['style']}'),
     };
     // The released starting-room constructor wrote a hidden lamp alias

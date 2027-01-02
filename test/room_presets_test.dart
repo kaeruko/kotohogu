@@ -45,6 +45,57 @@ void main() {
     expect(RoomPresetQuote.forLayout(layout, RoomInventory.initial()).total, 500);
   });
 
+  test('moonlit room uses eight separate pieces and two mushroom clusters', () {
+    final room = moonlitOwlRoom.layout;
+    expect(roomPresets, contains(moonlitOwlRoom));
+    expect(room.style, RoomStyle.moonlit);
+    expect(room[RoomSlot.floor].item, isNull);
+    expect(room[RoomSlot.wall].item, isNull);
+    final counts = RoomInventory.placedCounts(room);
+    expect(counts, {
+      'moonlit_hammock': 1, 'moonlit_nook': 1, 'moonlit_door': 1,
+      'moonlit_desk': 1, 'moonlit_log': 1, 'moonlit_jar': 1,
+      'moonlit_cushion': 1, 'moonlit_mushrooms': 2,
+    });
+    for (final item in counts.keys) {
+      expect(RoomSlot.assetPath(item), 'assets/room/furniture/moonlit_grove/$item.webp');
+      final slot = RoomInventory.catalog[item]!;
+      final manual = RoomLayout.preset(RoomStyle.moonlit).choose(slot, item);
+      expect(manual[slot], room.pieces(slot).firstWhere((p) => p.item == item));
+    }
+    expect(room[RoomSlot.bed].x, 617 / 1024);
+    expect(room[RoomSlot.table].y, 782 / 1536);
+    final changed = room.move(RoomSlot.table, .50, .60)
+        .flip(RoomSlot.table).choose(RoomSlot.plants, null, index: 1);
+    expect(changed[RoomSlot.table].x, .50);
+    expect(changed[RoomSlot.table].flipped, isTrue);
+    expect(changed.pieces(RoomSlot.plants), hasLength(1));
+    expect(RoomLayout.fromJson(changed.toJson()).toJson(), changed.toJson());
+    expect(RoomPresetQuote.forLayout(room, RoomInventory.initial()).total, 400);
+    final partial = RoomInventory({'moonlit_mushrooms': 1, 'moonlit_door': 1});
+    final quote = RoomPresetQuote.forLayout(room, partial);
+    expect(quote.missingCounts['moonlit_mushrooms'], 1);
+    expect(quote.missingCounts.containsKey('moonlit_door'), isFalse);
+    expect(quote.total, 310);
+  });
+
+  test('moonlit purchase saves the background and only buys missing copies', () async {
+    final store = MemoryStore();
+    final controller = ProgressController(store, clock: () => today);
+    addTearDown(controller.dispose);
+    await controller.initialize();
+    expect(await controller.buyFurniture('moonlit_mushrooms'), isTrue);
+    final dollars = await wallet(clears: 5);
+    final room = moonlitOwlRoom.layout;
+    expect(await controller.applyRoomPreset(room, wallet: dollars,
+        expected: controller.progress!, expectedCost: 370), isTrue);
+    final saved = (await store.load())!;
+    expect(RoomLayout.fromJson(saved.room.toJson()).toJson(), room.toJson());
+    expect(saved.roomInventory.owned('moonlit_mushrooms'), 2);
+    expect(RoomPresetQuote.forLayout(room, saved.roomInventory).total, 0);
+    expect((await dollars.load()).balance, 30);
+  });
+
   test('madoromi showroom matches the source layout and catalog', () {
     final layout = madoromiForestRoom.layout;
     expect(roomPresets, containsAll([owlReadingRoom, madoromiForestRoom]));

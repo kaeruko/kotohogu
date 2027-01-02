@@ -331,7 +331,7 @@ void main() {
   testWidgets('every shared furniture and surface asset is bundled', (tester) async {
     final assets = (await AssetManifest.loadFromAssetBundle(rootBundle)).listAssets();
     final items = RoomSlot.shared.expand((slot) => slot.choices.keys).toSet();
-    expect(items, hasLength(303));
+    expect(items, hasLength(311));
     expect(RoomSlot.floor.choices, hasLength(81));
     expect(items.where(RoomSlot.isTiledFloor), hasLength(81));
     for (final item in items) {
@@ -339,6 +339,34 @@ void main() {
     }
     expect(assets, contains('assets/room/furniture/night_forest/clearing.png'));
     expect(assets, contains('assets/room/furniture/madoromi_forest/madoromi_grass.png'));
+    expect(assets, contains('assets/room/furniture/moonlit_grove/moonlit_terraces.webp'));
+  });
+
+  testWidgets('moonlit tree door returns to the trunk on a small phone', (tester) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final room = RoomLayout.preset(RoomStyle.moonlit)
+        .choose(RoomSlot.house, 'moonlit_door');
+    final moved = room.move(RoomSlot.house, .6, .5).flip(RoomSlot.house);
+    RoomLayout? saved;
+    await tester.pumpWidget(MaterialApp(home: MyRoom(
+      playerName: 'アキ',
+      initial: moved,
+      inventory: RoomInventory({'moonlit_door': 1}),
+      onSave: (layout) async {
+        saved = layout;
+        return true;
+      },
+    )));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('moonlit-terraces')), findsOneWidget);
+    for (final key in ['edit-room', 'moonlit-return', 'save-room']) {
+      await tester.tap(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
+    }
+    expect(saved!.toJson(), room.toJson());
+    expect(tester.takeException(), isNull);
   });
 
   test('woodland decorations are compact, shared and saveable', () {
@@ -878,7 +906,7 @@ void main() {
       final indoor = style == RoomStyle.sunlit;
       final slot = indoor ? RoomSlot.plush : RoomSlot.ornament;
       final furniture = indoor ? RoomSlot.seat : RoomSlot.house;
-      final preset = style == RoomStyle.madoromi
+      final preset = style == RoomStyle.madoromi || style == RoomStyle.moonlit
           ? RoomLayout.preset(style).choose(RoomSlot.house, 'tree_house')
           : RoomLayout.preset(style);
       // Shared categories can use a different position in each room preset.

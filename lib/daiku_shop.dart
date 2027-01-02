@@ -24,6 +24,7 @@ const _themeLabels = <String, String>{
   'rose_cottage': 'めがぽめハウス',
   'island': 'ことほぎ島',
   'madoromi_forest': 'まどろみの森',
+  'moonlit_grove': '月夜の段々森',
 };
 
 /// The theme an item belongs to, from the asset folder it lives in.

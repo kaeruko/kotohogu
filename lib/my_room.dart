@@ -395,6 +395,8 @@ class _MyRoomState extends State<MyRoom> {
     final itemSlots = group.itemSlots(slot);
     final pieces = draft.pieces(slot);
     final current = pieces[selectedIndex].item;
+    final spot = draft.style == RoomStyle.moonlit
+        ? moonlitFurniture[current] : null;
     final choices = [
       ...itemSlots.keys.where((item) => widget.inventory.owned(item) > 0),
       null,
@@ -409,6 +411,20 @@ class _MyRoomState extends State<MyRoom> {
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
+                if (spot != null && pieces.indexWhere((p) => p.item == current) == selectedIndex) ...[
+                  IconButton(
+                    key: const ValueKey('moonlit-return'),
+                    tooltip: '定位置に戻す',
+                    icon: const Icon(Icons.my_location, color: wood),
+                    onPressed: () => setState(() {
+                      draft = draft.move(slot, spot.x, spot.y, index: selectedIndex);
+                      if (draft.pieces(slot)[selectedIndex].flipped) {
+                        draft = draft.flip(slot, index: selectedIndex);
+                      }
+                    }),
+                  ),
+                  const Spacer(),
+                ],
                 TextButton.icon(
                   key: const ValueKey('clear-room'),
                   onPressed: () => setState(() {
@@ -960,6 +976,13 @@ class _RoomScene extends StatelessWidget {
               fit: BoxFit.cover,
               excludeFromSemantics: true,
             )
+          else if (layout.style == RoomStyle.moonlit)
+            Image.asset(
+              'assets/room/furniture/moonlit_grove/moonlit_terraces.webp',
+              key: const ValueKey('moonlit-terraces'),
+              fit: BoxFit.cover,
+              excludeFromSemantics: true,
+            )
           else if (layout.style == RoomStyle.madoromi)
             Image.asset(
               'assets/room/furniture/madoromi_forest/madoromi_grass.png',
@@ -1063,6 +1086,8 @@ class _RoomScene extends StatelessWidget {
                 },
               ),
             ),
+          if (placements.any((p) => moonlitFurniture.containsKey(p.piece.item)))
+            IgnorePointer(child: CustomPaint(painter: _GroveLighting(layout))),
           for (final (:slot, :index, :piece) in placements)
             Positioned(
               key: ValueKey(
@@ -1110,4 +1135,68 @@ class _RoomScene extends StatelessWidget {
       );
     },
   );
+}
+
+// Cast the light on the ground behind the movable sprites, including when
+// mirrored. The overlay does not intercept taps or change the hit boxes.
+class _GroveLighting extends CustomPainter {
+  const _GroveLighting(this.layout);
+  final RoomLayout layout;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const amber = Color(0x99ffb42b);
+    const blue = Color(0x882fddff);
+    final paint = Paint();
+    for (final slot in RoomSlot.shared) {
+      for (final piece in layout.pieces(slot)) {
+        final item = piece.item;
+        if (!moonlitFurniture.containsKey(item)) continue;
+        final bounds = slot.placementSizeFor(item);
+        final w = bounds.width * size.width;
+        final h = bounds.height * size.height;
+        canvas.save();
+        canvas.translate(piece.x * size.width, piece.y * size.height);
+        if (piece.flipped) canvas.scale(-1, 1);
+
+        void glow(double x, double y, double radius, Color color) {
+          final rect = Rect.fromCircle(
+            center: Offset((x - .5) * w, (y - .5) * h),
+            radius: radius * w,
+          );
+          paint.shader = RadialGradient(
+            colors: [color, color.withAlpha(0)],
+          ).createShader(rect);
+          canvas.drawOval(rect, paint);
+        }
+
+        if (item != 'moonlit_hammock') {
+          canvas.save();
+          canvas.translate(0, h * .43);
+          canvas.scale(1, .18);
+          glow(.5, .5, .59, const Color(0xc0091612));
+          canvas.restore();
+        }
+        switch (item) {
+          case 'moonlit_hammock':
+            glow(.12, .52, .124, amber);
+            glow(.88, .52, .124, amber);
+          case 'moonlit_desk':
+            glow(.39, .32, .30, amber);
+          case 'moonlit_door':
+            glow(.85, .30, .43, amber);
+          case 'moonlit_nook':
+            glow(.61, .95, .42, const Color(0x66ffbe54));
+          case 'moonlit_jar':
+            glow(.50, .63, 1.22, amber);
+          case 'moonlit_mushrooms':
+            glow(.45, .55, .89, blue);
+        }
+        canvas.restore();
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_GroveLighting oldDelegate) => oldDelegate.layout != layout;
 }

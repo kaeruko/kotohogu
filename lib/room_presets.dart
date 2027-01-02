@@ -132,7 +132,20 @@ final madoromiForestRoom = RoomPreset(
   ]),
 );
 
+final moonlitOwlRoom = RoomPreset(
+  id: 'moonlit_owl',
+  name: 'ふくろうの隠れ家',
+  theme: '月夜の段々森',
+  description: '石段をのぼると、ふくろうが本を読んでいるよ。読み終えたら、木のうろでおやすみ。',
+  layout: _presetLayout(RoomStyle.moonlit, [
+    for (final entry in moonlitFurniture.entries)
+      (entry.value.slot, entry.key, entry.value.x, entry.value.y),
+    (RoomSlot.plants, 'moonlit_mushrooms', 830 / 1024, 1348 / 1536),
+  ]),
+);
+
 final roomPresets = List<RoomPreset>.unmodifiable([
+  moonlitOwlRoom,
   owlReadingRoom,
   madoromiForestRoom,
 ]);
