@@ -42,11 +42,10 @@ class _LoopPlayer implements BgmOutput {
 /// operation so a late load cannot restart a scene that has already closed.
 class BgmController {
   BgmController({
-    required BgmOutput Function() create,
+    required this._create,
     required Future<bool> Function() readEnabled,
     required Future<void> Function(bool) saveEnabled,
-  }) : _create = create,
-       _read = readEnabled,
+  }) : _read = readEnabled,
        _save = saveEnabled;
 
   final BgmOutput Function() _create;
