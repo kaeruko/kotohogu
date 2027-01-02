@@ -518,7 +518,7 @@ class _DaikuShopState extends State<DaikuShop> {
                               message = null;
                             }) : null,
                             child: SizedBox(
-                              height: 52,
+                              height: 46,
                               child: UiNineSlice(
                                 key: ValueKey('daiku-shop-${tab.name}-art'),
                                 assetPath: mode == tab
@@ -526,7 +526,7 @@ class _DaikuShopState extends State<DaikuShop> {
                                     : '$_shop/tab_normal.png',
                                 sourceSize: const Size(1440, 216),
                                 sourceCenter: const Rect.fromLTRB(128, 96, 1312, 184),
-                                height: 52,
+                                height: 46,
                                 minimumCenterWidth: 76,
                                 child: FittedBox(
                                   fit: BoxFit.scaleDown,
@@ -545,8 +545,10 @@ class _DaikuShopState extends State<DaikuShop> {
                                       Text(switch (tab) {
                                         _ShopMode.buy => '買う',
                                         _ShopMode.sell => '売る',
-                                        _ShopMode.showroom => 'モデルルーム',
+                                        _ShopMode.showroom => 'モデル\nルーム',
                                       },
+                                        textAlign: TextAlign.center,
+                                        semanticsLabel: tab == _ShopMode.showroom ? 'モデルルーム' : null,
                                         style: TextStyle(color: _ink, fontSize: 14,
                                           fontWeight: mode == tab
                                               ? FontWeight.w900

@@ -109,6 +109,7 @@ void main() {
         const Rect.fromLTRB(210, 80, 1230, 96));
       checkFrame('buy', 'tab_selected', tabSize, tabCenter);
       checkFrame('sell', 'tab_normal', tabSize, tabCenter);
+      checkFrame('showroom', 'tab_normal', tabSize, tabCenter);
       final width = tester.getSize(frame('buy')).width;
       expect(width, greaterThan(previousWidth));
       previousWidth = width;
