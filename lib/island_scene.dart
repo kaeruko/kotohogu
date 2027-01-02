@@ -145,6 +145,7 @@ class _IslandSceneState extends State<IslandScene> {
         extendBodyBehindAppBar: true,
         appBar: AreaHeader(
           title: _onMap ? 'コトホグ島 マップ' : 'コトホグ島・${_area.label}',
+          showTitle: !_onMap,
           backKey: const ValueKey('island-header-back'),
           onBack: _onMap ? () => Navigator.of(context).pop() : _showMap,
           tooltip: _onMap ? 'まちへかえる' : (harbor ? '島のマップへ' : 'そとにでる'),
