@@ -157,6 +157,7 @@ flutter:
     - assets/room/wallpapers/
     - assets/kotohogu/parts/
     - assets/island/island_harbor_background.png
+    - assets/island/island_harbor_layers/
     - assets/island/island_house_background.png
     - assets/island/island_house_interior.png
     - assets/island/island_windmill_hill_background.png

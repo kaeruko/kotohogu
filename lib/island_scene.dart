@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -128,12 +130,14 @@ class _IslandSceneState extends State<IslandScene> {
           children: [
             Expanded(
               child: Center(
-                child: Image.asset(
-                  'assets/island/$_background',
-                  key: ValueKey('island-background-$_background'),
-                  fit: BoxFit.contain,
-                  excludeFromSemantics: true,
-                ),
+                child: _area == IslandArea.harbor
+                    ? _Harbor(key: ValueKey('island-background-$_background'))
+                    : Image.asset(
+                        'assets/island/$_background',
+                        key: ValueKey('island-background-$_background'),
+                        fit: BoxFit.contain,
+                        excludeFromSemantics: true,
+                      ),
               ),
             ),
             if (hasInterior)
@@ -162,6 +166,116 @@ class _IslandSceneState extends State<IslandScene> {
                           : null,
                     ),
                 ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Harbor extends StatefulWidget {
+  const _Harbor({super.key});
+
+  @override
+  State<_Harbor> createState() => _HarborState();
+}
+
+class _HarborState extends State<_Harbor> with SingleTickerProviderStateMixin {
+  static const _path = 'assets/island/island_harbor_layers/';
+  late final AnimationController _clock = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 4),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _clock.reset();
+    } else if (!_clock.isAnimating) {
+      _clock.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _clock.dispose();
+    super.dispose();
+  }
+
+  Widget _image(String name) => Image.asset(
+    '${_path}island_$name.webp',
+    fit: BoxFit.fill,
+    excludeFromSemantics: true,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    // All offsets are in the original harbor artwork's pixel coordinates.
+    return FittedBox(
+      fit: BoxFit.contain,
+      child: SizedBox(
+        width: 941,
+        height: 1671,
+        child: Stack(
+          children: [
+            Positioned.fill(child: RepaintBoundary(child: _image('harbor_empty'))),
+            Positioned(
+              left: 600,
+              top: 1310,
+              width: 341,
+              height: 340,
+              child: RepaintBoundary(
+                child: AnimatedBuilder(
+                  animation: _clock,
+                  builder: (context, _) {
+                    final t = _clock.value * 2 * math.pi;
+                    final x = 2 * math.sin(t);
+                    final y = 6 * math.sin(2 * t) + 1.5 * math.sin(t);
+                    final roll = 0.037 * math.sin(2 * t - 1);
+                    // Keep the pier end fixed as the bow lifts and falls.
+                    final rope = Matrix4.identity()
+                      ..setEntry(0, 0, 1 + x / 96)
+                      ..setEntry(1, 0, y / 96 - roll);
+                    return Stack(
+                      children: [
+                        Positioned(
+                          left: 90 + x,
+                          top: 40 + y,
+                          width: 216,
+                          height: 160,
+                          child: Transform.rotate(
+                            angle: roll,
+                            alignment: const Alignment(0, 0.375),
+                            child: _image('boat'),
+                          ),
+                        ),
+                        Positioned(
+                          left: 90 + x,
+                          top: 177 + y * 0.91,
+                          width: 220,
+                          height: 36,
+                          child: Transform.rotate(
+                            angle: roll * 0.42,
+                            child: _image('wave'),
+                          ),
+                        ),
+                        Positioned(
+                          left: 4,
+                          top: 129,
+                          width: 112,
+                          height: 70,
+                          child: Transform(
+                            transform: rope,
+                            child: _image('rope'),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
               ),
             ),
           ],
