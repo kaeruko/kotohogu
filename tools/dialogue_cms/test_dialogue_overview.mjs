@@ -21,7 +21,8 @@ const {dialogueCategoryMatches,conditionDescription,dialogueRuleText}=functions(
 const rows=dialogue.dialogues;
 const byId=new Map(rows.map(row=>[row.id,row]));
 const expectedSiteLabels={roster:'住民一覧',town:'屋外のまち',salon:'桜の美容室',
-  bakery:'洋菓子店',community_center:'ことほぎ公民館',night_cafe:'夜カフェ'};
+  bakery:'洋菓子店',community_center:'ことほぎ公民館',night_cafe:'夜カフェ',
+  herbal_pharmacy:'めりぃの羊天堂'};
 
 test('all local dialogue types have a readable rule summary',()=>{
   assert.ok(rows.length>200);
