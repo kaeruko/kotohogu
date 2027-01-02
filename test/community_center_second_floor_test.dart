@@ -30,8 +30,10 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    expect(tester.widget<BackButton>(key('community-center-return-village')),
+        isA<BackButton>());
+    expect(key('community-center-return-village').hitTestable(), findsOneWidget);
     for (final (id, asset) in [
-      ('community-center-return-shopping', CommunityCenterRoom.backAsset),
       ('community-center-open-second-floor', CommunityCenterRoom.upstairsAsset),
     ]) {
       final image = tester.widget<Image>(

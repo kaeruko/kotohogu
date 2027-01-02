@@ -59,7 +59,7 @@ List<CelebrationUpdate> celebrationUpdates({
       id: 'community-center',
       symbol: '🏠',
       title: '公民館が開放されました！',
-      detail: 'ことほぎ商店街から入れるようになりました。',
+      detail: 'のんびり里から入れるようになりました。',
     ));
   }
 

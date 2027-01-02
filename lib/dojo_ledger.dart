@@ -111,7 +111,15 @@ class DojoLedgerStore extends ChangeNotifier {
     );
   }
 
-  static final shared = DojoLedgerStore.preferences();
+  static DojoLedgerStore? _shared;
+  static DojoLedgerStore get shared => _shared ??= DojoLedgerStore.preferences();
+
+  /// Tests install a fresh preferences platform before each case. Do not
+  /// retain a store bound to a previous test's platform or write failure.
+  @visibleForTesting
+  static void resetSharedForTest() {
+    _shared = null;
+  }
   static const storageKey = 'kotohoguru.dojo.wallet.v1';
 
   final Future<String?> Function(String key) read;

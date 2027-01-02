@@ -11,10 +11,10 @@ void main() {
       'assets/room/furniture/rose_cottage/rose_blanket.png',
       'assets/room/furniture/sunlit/flower_wall.png',
       'assets/room/furniture/night_forest/log_bed.png',
-      'assets/room/furniture/island/island_tree_house.png',
-      'assets/room/nature/island/palm_tree.png',
-      'assets/room/items/island/bucket.png',
-      'assets/room/patterns/island/tile_leaves.webp',
+      'assets/room/furniture/island/island_felt_round_house.png',
+      'assets/room/nature/island/island_felt_storybook_tree.png',
+      'assets/room/items/island/island_felt_block_tower.png',
+      'assets/room/patterns/island/island_felt_clover.webp',
     ]) {
       final data = await rootBundle.load(asset);
       expect(data.lengthInBytes, greaterThan(0), reason: asset);

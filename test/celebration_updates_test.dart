@@ -53,8 +53,9 @@ void main() {
 
   test('public community center unlock is also announced once', () {
     final updates = changes(savedAt(230), savedAt(240));
-    expect(updates.map((u) => u.id), ['community-center']);
-    expect(updates.single.title, '公民館が開放されました！');
+    expect(updates.map((u) => u.id), ['area-village', 'community-center']);
+    expect(updates.last.title, '公民館が開放されました！');
+    expect(updates.last.detail, 'のんびり里から入れるようになりました。');
     expect(changes(savedAt(240), savedAt(250)), isEmpty);
   });
 
