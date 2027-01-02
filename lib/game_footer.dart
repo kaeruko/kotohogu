@@ -88,9 +88,8 @@ class _FooterItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final activeHome = selected && asset == 'home';
     final icon = Image.asset(
-      'assets/ui/footer/icons/${activeHome ? 'home_active' : asset}.png',
+      'assets/ui/footer/icons/$asset.png',
       key: ValueKey('$id-icon'),
       fit: BoxFit.contain,
     );
@@ -106,22 +105,16 @@ class _FooterItem extends StatelessWidget {
               // The PNGs include their own rims. Blur the extra tile into a halo.
               if (selected)
                 ImageFiltered(
-                  imageFilter: ui.ImageFilter.blur(sigmaX: 3, sigmaY: 3),
+                  imageFilter: ui.ImageFilter.blur(sigmaX: 5, sigmaY: 5),
                   child: Image.asset(
                     'assets/ui/footer/footer_selected.webp',
+                    key: ValueKey('$id-glow'),
+                    color: const Color(0xFFFFF5A6),
+                    colorBlendMode: BlendMode.srcIn,
                     fit: BoxFit.contain,
                   ),
                 ),
-              if (selected && !activeHome)
-                ColorFiltered(
-                  colorFilter: const ColorFilter.mode(
-                    Color(0xFFFF805F),
-                    BlendMode.modulate,
-                  ),
-                  child: icon,
-                )
-              else
-                icon,
+              icon,
             ],
           ),
         ),

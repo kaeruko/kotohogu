@@ -393,7 +393,7 @@ void main() {
       final finder = find.byKey(ValueKey('${destination.id}-icon'));
       final icon = tester.widget<Image>(finder);
       expect((icon.image as AssetImage).assetName,
-          'assets/ui/footer/icons/${destination.asset == 'home' ? 'home_active' : destination.asset}.png');
+          'assets/ui/footer/icons/${destination.asset}.png');
       expect(tester.widget<Text>(find.byKey(ValueKey('${destination.id}-label'))).data,
           destination.label);
       expect(icon.fit, BoxFit.contain);
@@ -409,12 +409,16 @@ void main() {
 
     expect(find.image(const AssetImage('assets/ui/footer/footer_bg.webp')), findsOneWidget);
     expect(find.image(const AssetImage('assets/ui/footer/footer_selected.webp')), findsOneWidget);
+    expect(find.byKey(const ValueKey('footer-home-glow')), findsOneWidget);
     final raisedIcon = tester.getRect(find.byKey(const ValueKey('footer-missions-icon')));
     await tester.tapAt(Offset(raisedIcon.center.dx, raisedIcon.top + 4));
     await tester.pumpAndSettle();
     expect(tester.widget<GameFooter>(find.byType(GameFooter))
         .selectedIndex, 1);
     expect(find.byType(MissionsScreen), findsOneWidget);
+    expect(find.byKey(const ValueKey('footer-home-glow')), findsNothing);
+    final glow = tester.widget<Image>(find.byKey(const ValueKey('footer-missions-glow')));
+    expect(glow.color, const Color(0xFFFFF5A6));
     final homeIcon = tester.widget<Image>(find.byKey(const ValueKey('footer-home-icon')));
     expect((homeIcon.image as AssetImage).assetName, 'assets/ui/footer/icons/home.png');
     await tester.tap(find.byKey(const ValueKey('footer-consultation')));
