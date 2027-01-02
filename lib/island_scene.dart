@@ -1,0 +1,172 @@
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'resident_collection.dart';
+
+/// Lifetime earned kotohogi; opening or visiting never spends points.
+enum IslandArea {
+  harbor('船着き場', 480, 'island_harbor_background.png'),
+  house('おひさまのいえ', 540, 'island_house_background.png'),
+  hill('かざぐるまのおか', 660, 'island_windmill_hill_background.png'),
+  stars('ほしぞらのこや', 780, 'island_starlight_hut_background.png');
+
+  const IslandArea(this.label, this.unlockAt, this.background);
+  final String label;
+  final int unlockAt;
+  final String background;
+
+  bool isUnlocked(int lifetimePoints) => lifetimePoints >= unlockAt;
+}
+
+bool isIslandUnlocked(int lifetimePoints) =>
+    IslandArea.harbor.isUnlocked(lifetimePoints);
+
+const _invitationKey = 'kotohogu_island_invitation_accepted_v1';
+
+/// The invitation is a local presentation flag, independent of the points
+/// that unlock the destination. Returning visitors can travel directly.
+Future<void> enterKotohoguIsland(
+    BuildContext context, int lifetimePoints) async {
+  if (!isIslandUnlocked(lifetimePoints)) return;
+  final preferences = SharedPreferencesAsync();
+  final invited = await preferences.getBool(_invitationKey) ?? false;
+  if (!context.mounted) return;
+  if (!invited) {
+    final accepted = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('とんこさんからのおさそい'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Image.asset(TownResident.c041_pig_middle.idleAsset, height: 92),
+            const SizedBox(height: 12),
+            const Text('あたし、こんどバカンスに行くのよぉ。'
+                'ここんところ、ずっと働きづめだったんだものぉ。\n\n'
+                '子供のころによく遊んだ島があってねぇ……。'
+                'あなたもいっしょに行かない？'),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('またこんど'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('いっしょにいく'),
+          ),
+        ],
+      ),
+    );
+    if (accepted != true || !context.mounted) return;
+    await preferences.setBool(_invitationKey, true);
+    if (!context.mounted) return;
+  }
+  await Navigator.of(context).push<void>(
+    MaterialPageRoute<void>(
+      settings: const RouteSettings(name: '/island'),
+      builder: (_) => IslandScene(lifetimePoints: lifetimePoints),
+    ),
+  );
+}
+
+/// Initial island implementation. All destinations use their own artwork;
+/// unimplemented destinations are deliberately not shown as visitable.
+class IslandScene extends StatefulWidget {
+  const IslandScene({super.key, required this.lifetimePoints});
+
+  final int lifetimePoints;
+
+  @override
+  State<IslandScene> createState() => _IslandSceneState();
+}
+
+class _IslandSceneState extends State<IslandScene> {
+  IslandArea _area = IslandArea.harbor;
+  bool _indoors = false;
+
+  String get _background {
+    if (_indoors) {
+      return switch (_area) {
+        IslandArea.house => 'island_house_interior.png',
+        IslandArea.stars => 'island_starlight_hut_interior.png',
+        _ => throw StateError('No interior for ${_area.name}'),
+      };
+    }
+    final hour = DateTime.now().hour;
+    if (_area == IslandArea.stars && (hour >= 18 || hour < 6)) {
+      return 'island_starlight_hut_background_night.png';
+    }
+    return _area.background;
+  }
+
+  void _visit(IslandArea area) {
+    if (!area.isUnlocked(widget.lifetimePoints)) return;
+    setState(() {
+      _area = area;
+      _indoors = false;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final hasInterior = _area == IslandArea.house || _area == IslandArea.stars;
+    return Scaffold(
+      backgroundColor: const Color(0xFFFFF6DE),
+      appBar: AppBar(
+        title: Text('コトホグ島・${_area.label}'),
+        backgroundColor: const Color(0xFFFFF6DE),
+        leading: IconButton(
+          tooltip: 'まちへかえる',
+          icon: const Icon(Icons.directions_boat),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+      ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: Center(
+                child: Image.asset(
+                  'assets/island/$_background',
+                  key: ValueKey('island-background-$_background'),
+                  fit: BoxFit.contain,
+                  excludeFromSemantics: true,
+                ),
+              ),
+            ),
+            if (hasInterior)
+              TextButton.icon(
+                key: const ValueKey('island-interior-toggle'),
+                onPressed: () => setState(() => _indoors = !_indoors),
+                icon: Icon(_indoors ? Icons.exit_to_app : Icons.home),
+                label: Text(_indoors ? 'そとにでる' : 'なかにはいる'),
+              ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              child: Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 6,
+                runSpacing: 4,
+                children: [
+                  for (final area in IslandArea.values)
+                    ChoiceChip(
+                      key: ValueKey('island-area-${area.name}'),
+                      selected: area == _area,
+                      label: Text(area.isUnlocked(widget.lifetimePoints)
+                          ? area.label
+                          : '${area.label}（あと${area.unlockAt - widget.lifetimePoints}）'),
+                      onSelected: area.isUnlocked(widget.lifetimePoints)
+                          ? (_) => _visit(area)
+                          : null,
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

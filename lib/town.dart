@@ -82,6 +82,7 @@ class TownScene extends StatefulWidget {
     this.roomDiscovered = false,
     this.onEnterRoom,
     this.onEnterCommunityCenter,
+    this.onEnterIsland,
     this.fillViewport = false,
   });
 
@@ -114,6 +115,7 @@ class TownScene extends StatefulWidget {
   final bool roomDiscovered;
   final VoidCallback? onEnterRoom;
   final VoidCallback? onEnterCommunityCenter;
+  final VoidCallback? onEnterIsland;
 
   /// Fit the *selected area's* own source dimensions to the phone.
   /// Walkers and background share a transform, without image distortion.
@@ -447,6 +449,30 @@ class _TownSceneState extends State<TownScene> {
             ),
           ),
         for (final walker in walkers) walker.$3,
+        if (widget.area == TownArea.plaza && widget.onEnterIsland != null)
+          Positioned(
+            left: width * .80,
+            top: height * .66,
+            width: width * .13,
+            height: height * .09,
+            child: Semantics(
+              button: true,
+              label: 'コトホグ島への旅行かばん',
+              child: Tooltip(
+                message: 'コトホグ島へ',
+                child: GestureDetector(
+                  key: const ValueKey('plaza-island-suitcase'),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: widget.onEnterIsland,
+                  child: Image.asset(
+                    'assets/kotohogu/parts/travel_suitcase.webp',
+                    fit: BoxFit.contain,
+                    excludeFromSemantics: true,
+                  ),
+                ),
+              ),
+            ),
+          ),
         if (stallVisible && exerciseEnd != null)
           Positioned(
             left: width * 509 / 768,

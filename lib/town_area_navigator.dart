@@ -16,6 +16,7 @@ import 'night_cafe_room.dart';
 import 'town.dart';
 import 'shop_guide.dart';
 import 'town_areas.dart';
+import 'island_scene.dart';
 
 /// Swipe or use arrows to move between independent town neighborhoods.
 class TownAreaNavigator extends StatefulWidget {
@@ -290,6 +291,10 @@ class _TownAreaNavigatorState extends State<TownAreaNavigator> {
               roomSign: widget.roomSign,
               roomDiscovered: widget.roomDiscovered,
               onEnterRoom: widget.onEnterRoom,
+              onEnterIsland: area == TownArea.plaza &&
+                      isIslandUnlocked(widget.lifetimePoints)
+                  ? () => enterKotohoguIsland(context, widget.lifetimePoints)
+                  : null,
               onEnterCommunityCenter: area == TownArea.village &&
                   isCommunityCenterUnlocked(widget.lifetimePoints)
                   ? () => Navigator.of(context).push<void>(
