@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 
 /// The transparent upper band remains inside the footer's tap region.
@@ -24,14 +26,13 @@ class GameFooter extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Stack(
     children: [
-      const Positioned.fill(
+      Positioned.fill(
         top: overlap,
-        child: DecoratedBox(
-          key: ValueKey('footer-background'),
-          decoration: BoxDecoration(
-            color: Color(0xFFFFF4DA),
-            border: Border(top: BorderSide(color: Color(0xFFD6B57A))),
-          ),
+        child: Image.asset(
+          'assets/ui/footer/footer_bg.webp',
+          key: const ValueKey('footer-background'),
+          fit: BoxFit.fill,
+          excludeFromSemantics: true,
         ),
       ),
       SafeArea(
@@ -52,56 +53,13 @@ class GameFooter extends StatelessWidget {
                       child: InkWell(
                         key: ValueKey(destination.id),
                         onTap: () => onSelected(index),
-                        child: Stack(
-                          alignment: Alignment.topCenter,
-                          children: [
-                            if (selectedIndex == index && destination.asset != 'home')
-                              Positioned(
-                                top: 26,
-                                child: Container(
-                                  width: 54,
-                                  height: 30,
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFFFD898),
-                                    borderRadius: BorderRadius.circular(18),
-                                  ),
-                                ),
-                              ),
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(2, 2, 2, 2),
-                              child: ExcludeSemantics(
-                                child: Column(
-                                  children: [
-                                    Expanded(
-                                      child: Image.asset(
-                                        'assets/ui/footer/icons/${destination.asset == 'home' && selectedIndex == index ? 'home_active' : destination.asset}.png',
-                                        key: ValueKey('${destination.id}-icon'),
-                                        width: 60,
-                                        fit: BoxFit.contain,
-                                        excludeFromSemantics: true,
-                                      ),
-                                    ),
-                                    SizedBox(
-                                      height: 16,
-                                      child: FittedBox(
-                                        fit: BoxFit.scaleDown,
-                                        child: Text(
-                                          destination.label,
-                                          key: ValueKey('${destination.id}-label'),
-                                          maxLines: 1,
-                                          style: const TextStyle(
-                                            color: Color(0xFF63351F),
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.w900,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
+                        child: ExcludeSemantics(
+                          child: _FooterItem(
+                            id: destination.id,
+                            label: destination.label,
+                            asset: destination.asset,
+                            selected: selectedIndex == index,
+                          ),
                         ),
                       ),
                     ),
@@ -113,4 +71,91 @@ class GameFooter extends StatelessWidget {
       ),
     ],
   );
+}
+
+class _FooterItem extends StatelessWidget {
+  const _FooterItem({
+    required this.id,
+    required this.label,
+    required this.asset,
+    required this.selected,
+  });
+
+  final String id;
+  final String label;
+  final String asset;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final activeHome = selected && asset == 'home';
+    final icon = Image.asset(
+      'assets/ui/footer/icons/${activeHome ? 'home_active' : asset}.png',
+      key: ValueKey('$id-icon'),
+      fit: BoxFit.contain,
+    );
+
+    return Stack(
+      alignment: Alignment.topCenter,
+      children: [
+        Positioned.fill(
+          bottom: 5,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              // The PNGs include their own rims. Blur the extra tile into a halo.
+              if (selected)
+                ImageFiltered(
+                  imageFilter: ui.ImageFilter.blur(sigmaX: 3, sigmaY: 3),
+                  child: Image.asset(
+                    'assets/ui/footer/footer_selected.webp',
+                    fit: BoxFit.contain,
+                  ),
+                ),
+              if (selected && !activeHome)
+                ColorFiltered(
+                  colorFilter: const ColorFilter.mode(
+                    Color(0xFFFF805F),
+                    BlendMode.modulate,
+                  ),
+                  child: icon,
+                )
+              else
+                icon,
+            ],
+          ),
+        ),
+        Positioned(
+          left: 1,
+          right: 1,
+          bottom: 3,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              key: ValueKey('$id-label'),
+              maxLines: 1,
+              style: const TextStyle(
+                fontSize: 16,
+                height: 1.12,
+                fontWeight: FontWeight.w900,
+                color: Color(0xFFFFF6DF),
+                shadows: [
+                  Shadow(color: Color(0xFF471E10), offset: Offset(-1.5, -1.5)),
+                  Shadow(color: Color(0xFF471E10), offset: Offset(0, -2)),
+                  Shadow(color: Color(0xFF471E10), offset: Offset(1.5, -1.5)),
+                  Shadow(color: Color(0xFF471E10), offset: Offset(2, 0)),
+                  Shadow(color: Color(0xFF471E10), offset: Offset(1.5, 1.5)),
+                  Shadow(color: Color(0xFF471E10), offset: Offset(0, 2)),
+                  Shadow(color: Color(0xFF471E10), offset: Offset(-1.5, 1.5)),
+                  Shadow(color: Color(0xFF471E10), offset: Offset(-2, 0)),
+                  Shadow(color: Color(0xFF471E10), offset: Offset(0, 3)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }

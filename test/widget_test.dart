@@ -407,6 +407,8 @@ void main() {
       expect(find.byKey(ValueKey(id)), findsOneWidget);
     }
 
+    expect(find.image(const AssetImage('assets/ui/footer/footer_bg.webp')), findsOneWidget);
+    expect(find.image(const AssetImage('assets/ui/footer/footer_selected.webp')), findsOneWidget);
     final raisedIcon = tester.getRect(find.byKey(const ValueKey('footer-missions-icon')));
     await tester.tapAt(Offset(raisedIcon.center.dx, raisedIcon.top + 4));
     await tester.pumpAndSettle();
