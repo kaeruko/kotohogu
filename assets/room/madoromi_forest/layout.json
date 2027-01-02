@@ -1,0 +1,136 @@
+{
+  "canvas": [
+    1024,
+    1536
+  ],
+  "origin": "top left, pixels",
+  "background": "madoromi_grass.png",
+  "items": [
+    {
+      "file": "madoromi_sloth_tree.png",
+      "centerX": 258,
+      "centerY": 265,
+      "width": 398
+    },
+    {
+      "file": "madoromi_log_bed.png",
+      "centerX": 769,
+      "centerY": 231,
+      "width": 406
+    },
+    {
+      "file": "madoromi_daisies.png",
+      "centerX": 532,
+      "centerY": 135,
+      "width": 135
+    },
+    {
+      "file": "madoromi_firefly_stump.png",
+      "centerX": 568,
+      "centerY": 433,
+      "width": 166
+    },
+    {
+      "file": "madoromi_leaf_cushion.png",
+      "centerX": 828,
+      "centerY": 464,
+      "width": 239
+    },
+    {
+      "file": "madoromi_daisies.png",
+      "centerX": 128,
+      "centerY": 550,
+      "width": 131
+    },
+    {
+      "file": "madoromi_hammock.png",
+      "centerX": 266,
+      "centerY": 712,
+      "width": 372
+    },
+    {
+      "file": "madoromi_round_tree.png",
+      "centerX": 719,
+      "centerY": 675,
+      "width": 216
+    },
+    {
+      "file": "madoromi_daisies.png",
+      "centerX": 894,
+      "centerY": 721,
+      "width": 122
+    },
+    {
+      "file": "madoromi_hibiscus.png",
+      "centerX": 164,
+      "centerY": 899,
+      "width": 196
+    },
+    {
+      "file": "madoromi_hibiscus.png",
+      "centerX": 837,
+      "centerY": 881,
+      "width": 196
+    },
+    {
+      "file": "madoromi_round_tree.png",
+      "centerX": 189,
+      "centerY": 1097,
+      "width": 207
+    },
+    {
+      "file": "madoromi_pond.png",
+      "centerX": 743,
+      "centerY": 1112,
+      "width": 404
+    },
+    {
+      "file": "madoromi_fern_rock.png",
+      "centerX": 181,
+      "centerY": 1348,
+      "width": 231
+    },
+    {
+      "file": "madoromi_fern_rock.png",
+      "centerX": 836,
+      "centerY": 1348,
+      "width": 231
+    },
+    {
+      "file": "madoromi_daisies.png",
+      "centerX": 493,
+      "centerY": 1383,
+      "width": 147
+    },
+    {
+      "file": "madoromi_stepping_stone.png",
+      "centerX": 553,
+      "centerY": 797,
+      "width": 135
+    },
+    {
+      "file": "madoromi_stepping_stone.png",
+      "centerX": 491,
+      "centerY": 874,
+      "width": 135
+    },
+    {
+      "file": "madoromi_stepping_stone.png",
+      "centerX": 422,
+      "centerY": 963,
+      "width": 135
+    },
+    {
+      "file": "madoromi_stepping_stone.png",
+      "centerX": 440,
+      "centerY": 1077,
+      "width": 135
+    },
+    {
+      "file": "madoromi_stepping_stone.png",
+      "centerX": 408,
+      "centerY": 1192,
+      "width": 135
+    }
+  ]
+}
