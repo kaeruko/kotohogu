@@ -8,6 +8,7 @@ class AreaHeader extends StatelessWidget implements PreferredSizeWidget {
     this.onBack,
     this.tooltip = '戻る',
     this.action,
+    this.showTitle = true,
   });
 
   final String title;
@@ -15,6 +16,7 @@ class AreaHeader extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback? onBack;
   final String tooltip;
   final Widget? action;
+  final bool showTitle;
 
   @override
   Size get preferredSize => const Size.fromHeight(60);
@@ -79,19 +81,21 @@ class AreaHeader extends StatelessWidget implements PreferredSizeWidget {
             Flexible(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 276),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    Image.asset('assets/ui/area_sign.webp', fit: BoxFit.fill),
-                    FractionallySizedBox(
-                      widthFactor: 0.76,
-                      child: Padding(
-                        padding: const EdgeInsets.only(top: 12, bottom: 4),
-                        child: Semantics(header: true, child: _label(title, 21)),
-                      ),
-                    ),
-                  ],
-                ),
+                child: showTitle
+                    ? Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          Image.asset('assets/ui/area_sign.webp', fit: BoxFit.fill),
+                          FractionallySizedBox(
+                            widthFactor: 0.76,
+                            child: Padding(
+                              padding: const EdgeInsets.only(top: 12, bottom: 4),
+                              child: Semantics(header: true, child: _label(title, 21)),
+                            ),
+                          ),
+                        ],
+                      )
+                    : const SizedBox.expand(),
               ),
             ),
             ?action,
