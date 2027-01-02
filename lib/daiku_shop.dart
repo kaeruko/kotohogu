@@ -23,6 +23,7 @@ const _themeLabels = <String, String>{
   'night_forest': '夜の森',
   'rose_cottage': 'めがぽめハウス',
   'island': 'ことほぎ島',
+  'madoromi_forest': 'まどろみの森',
 };
 
 /// The theme an item belongs to, from the asset folder it lives in.
@@ -88,8 +89,8 @@ class _DaikuShopState extends State<DaikuShop> {
     final picked = await showModalBottomSheet<String>(
       context: context,
       builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+        child: ListView(
+          shrinkWrap: true,
           children: [
             for (final id in themes)
               ListTile(
@@ -226,6 +227,14 @@ class _DaikuShopState extends State<DaikuShop> {
     });
   }
 
+  void _openShowroom(RoomPreset? preset) {
+    setState(() {
+      _viewing = preset;
+      message = null;
+    });
+    if (_scrollController.hasClients) _scrollController.jumpTo(0);
+  }
+
   Widget _showroom(Progress progress, int balance, bool ready) {
     final viewing = _viewing;
     return Padding(
@@ -236,7 +245,7 @@ class _DaikuShopState extends State<DaikuShop> {
             Align(
               alignment: Alignment.centerLeft,
               child: TextButton.icon(
-                onPressed: ready ? () => setState(() => _viewing = null) : null,
+                onPressed: ready ? () => _openShowroom(null) : null,
                 icon: const Icon(Icons.arrow_back),
                 label: const Text('モデルルーム一覧'),
                 style: TextButton.styleFrom(foregroundColor: _ink),
@@ -275,10 +284,7 @@ class _DaikuShopState extends State<DaikuShop> {
                       SizedBox(width: double.infinity, child: FilledButton(
                         key: ValueKey('showroom-view-${preset.id}'),
                         style: FilledButton.styleFrom(backgroundColor: const Color(0xFF547B44)),
-                        onPressed: ready ? () => setState(() {
-                          _viewing = preset;
-                          message = null;
-                        }) : null,
+                        onPressed: ready ? () => _openShowroom(preset) : null,
                         child: const Text('見学する', style: TextStyle(fontSize: 16)),
                       ))
                     else

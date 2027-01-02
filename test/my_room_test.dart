@@ -331,13 +331,14 @@ void main() {
   testWidgets('every shared furniture and surface asset is bundled', (tester) async {
     final assets = (await AssetManifest.loadFromAssetBundle(rootBundle)).listAssets();
     final items = RoomSlot.shared.expand((slot) => slot.choices.keys).toSet();
-    expect(items, hasLength(288));
+    expect(items, hasLength(303));
     expect(RoomSlot.floor.choices, hasLength(81));
     expect(items.where(RoomSlot.isTiledFloor), hasLength(81));
     for (final item in items) {
       expect(assets, contains(RoomSlot.assetPath(item)));
     }
     expect(assets, contains('assets/room/furniture/night_forest/clearing.png'));
+    expect(assets, contains('assets/room/furniture/madoromi_forest/madoromi_grass.png'));
   });
 
   test('woodland decorations are compact, shared and saveable', () {
@@ -870,14 +871,16 @@ void main() {
     expect(RoomLayout.fromJson(room.toJson()).toJson(), room.toJson());
   });
 
-  testWidgets('plush toys stay above overlapping furniture in both rooms', (
+  testWidgets('plush toys stay above overlapping furniture on every background', (
     tester,
   ) async {
     for (final style in RoomStyle.values) {
       final indoor = style == RoomStyle.sunlit;
       final slot = indoor ? RoomSlot.plush : RoomSlot.ornament;
       final furniture = indoor ? RoomSlot.seat : RoomSlot.house;
-      final preset = RoomLayout.preset(style);
+      final preset = style == RoomStyle.madoromi
+          ? RoomLayout.preset(style).choose(RoomSlot.house, 'tree_house')
+          : RoomLayout.preset(style);
       // Shared categories can use a different position in each room preset.
       final target = preset[furniture];
       for (final toy in RoomSlot.plush.items.keys) {
@@ -944,7 +947,12 @@ void main() {
 
       Finder key(String name) => find.byKey(ValueKey(name));
       await tap(key('edit-room'));
-      await tap(find.text('背景：無地'));
+      await tap(key('room-background-menu'));
+      await tap(find.text('まどろみの森'));
+      expect(key('madoromi-grass-background'), findsOneWidget);
+      expect(key('room-house'), findsOneWidget);
+      await tap(key('room-background-menu'));
+      await tap(find.text('無地'));
       expect(key('room-house'), findsOneWidget);
       await tap(key('category-wall'));
       await tap(key('choose-brick_wall'));
@@ -953,7 +961,8 @@ void main() {
       await tap(key('set-floor-base'));
       await tap(key('category-seat'));
       await tap(key('choose-rose_sofa'));
-      await tap(find.text('背景：夜の森'));
+      await tap(key('room-background-menu'));
+      await tap(find.text('夜の森'));
       expect(key('room-house'), findsOneWidget);
       expect(key('room-seat'), findsOneWidget);
       await tap(key('save-room'));

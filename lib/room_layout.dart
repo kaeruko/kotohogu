@@ -235,9 +235,30 @@ const _islandSizes = <String, ({double width, double height})>{
   'island_felt_yellow_felt_flower': (width: .12, height: .20),
 };
 
+// Madoromi forest sprites use the original artwork aspect ratios and
+// footprints measured against the 1024 × 1536 showroom layout.
+const _madoromiSizes = <String, ({double width, double height})>{
+  'madoromi_daisies': (width: 0.164795, height: 0.117382),
+  'madoromi_fern_rock': (width: 0.281982, height: 0.217529),
+  'madoromi_firefly_jar': (width: 0.114746, height: 0.158216),
+  'madoromi_firefly_stump': (width: 0.202637, height: 0.195187),
+  'madoromi_hammock': (width: 0.454102, height: 0.304615),
+  'madoromi_hibiscus': (width: 0.239258, height: 0.172732),
+  'madoromi_leaf_cushion': (width: 0.291748, height: 0.159298),
+  'madoromi_log_bed': (width: 0.495605, height: 0.369309),
+  'madoromi_pond': (width: 0.493164, height: 0.320370),
+  'madoromi_round_tree': (width: 0.263672, height: 0.278398),
+  'madoromi_sloth': (width: 0.161133, height: 0.146822),
+  'madoromi_sloth_tree': (width: 0.485840, height: 0.512263),
+  'madoromi_stepping_stone': (width: 0.164795, height: 0.082177),
+  'madoromi_stump': (width: 0.201416, height: 0.115233),
+  'madoromi_tree': (width: 0.485840, height: 0.485840),
+};
+
 enum RoomStyle {
   forest('夜の森'),
-  sunlit('無地');
+  sunlit('無地'),
+  madoromi('まどろみの森');
 
   const RoomStyle(this.label);
   final String label;
@@ -277,6 +298,8 @@ enum RoomSlot {
     'nest_bed': '巣のベッド',
     'island_felt_blue_hammock': '青いハンモック',
     'island_felt_flower_bed': 'お花のベッド',
+    'madoromi_log_bed': '苔のお昼寝小屋',
+    'madoromi_hammock': '葉っぱのハンモック',
   }),
   light('照明', .84, .59, .18, .28, {
     'standing_lamp': '森の街灯',
@@ -285,6 +308,8 @@ enum RoomSlot {
     'woodland_post_lantern': '森の灯籠',
     'woodland_rock_lantern': '岩の灯籠',
     'island_felt_star_lamp': '星のランプ',
+    'madoromi_firefly_stump': '蛍びんの切り株',
+    'madoromi_firefly_jar': 'まどろみの蛍びん',
   }),
   seat('椅子', .71, .79, .29, .2, {
     'stump': '切り株',
@@ -296,6 +321,7 @@ enum RoomSlot {
     'island_felt_striped_stool': 'しましまスツール',
     'island_felt_stump_stool': '切り株の椅子',
     'island_felt_yellow_bench': '黄色いベンチ',
+    'madoromi_stump': 'まどろみの切り株',
   }),
   plants('草花', .13, .56, .23, .2, {
     'mushrooms': '光るきのこ',
@@ -319,6 +345,7 @@ enum RoomSlot {
     'island_felt_smiling_tulip': 'にっこりチューリップ',
     'island_felt_tulip_pair': '仲良しチューリップ',
     'island_felt_yellow_felt_flower': '黄色いフェルトの花',
+    'madoromi_daisies': '森の白い花',
   }),
   trees('樹木', .25, .46, .28, .35, {
     'woodland_twisted_tree': '曲がり木',
@@ -328,6 +355,9 @@ enum RoomSlot {
     'woodland_conifer': '針葉樹',
     'woodland_lantern_tree': '灯りの木',
     'island_felt_storybook_tree': '物知りの木',
+    'madoromi_tree': 'おやすみくんの大木',
+    'madoromi_sloth_tree': 'おやすみくんの昼寝の木',
+    'madoromi_round_tree': 'まどろみの小さな木',
   }, preset: false),
   shrubs('低木', .25, .65, .22, .15, {
     'woodland_hydrangea': 'あじさい',
@@ -339,6 +369,7 @@ enum RoomSlot {
     'island_felt_flower_box': 'にぎやかな花壇',
     'island_felt_green_shrub': '緑の茂み',
     'island_felt_smiling_azalea': 'にっこりツツジ',
+    'madoromi_hibiscus': 'ハイビスカス',
   }, preset: false),
   ornament('小物', .46, .88, .17, .16, {
     'owl_statue': 'ふくろう',
@@ -371,6 +402,9 @@ enum RoomSlot {
     'woodland_flower_rock': '花の咲く岩',
     'island_felt_grassy_stump': '草の生えた切り株',
     'island_felt_rounded_rocks': '丸い岩',
+    'madoromi_stepping_stone': '森の飛び石',
+    'madoromi_pond': '睡蓮の池',
+    'madoromi_fern_rock': 'シダと苔岩',
   }),
   indoorFloor('床', .5, .74, 1, .52, {
     'pine_floor': '木の床',
@@ -428,6 +462,7 @@ enum RoomSlot {
     'bunny': 'うさぎ',
     'penguin': 'ペンギン',
     'island_felt_white_rabbit': '白いうさぎの置物',
+    'madoromi_sloth': 'ぶらさがりおやすみくん',
   }, style: RoomStyle.sunlit),
   pillow('クッション', .285, .87, .215, .18, {
     'flower_pillow': 'お花',
@@ -437,6 +472,7 @@ enum RoomSlot {
     'island_felt_cat_cushion': 'ねこのクッション',
     'island_felt_patchwork_cushion': 'パッチワークのクッション',
     'island_felt_rabbit_cushion': 'うさぎのクッション',
+    'madoromi_leaf_cushion': '葉っぱクッション',
   }, style: RoomStyle.sunlit),
   food('食べ物・食器', .55, .72, .20, .18, {}, preset: false),
   hobby('趣味・本', .60, .75, .20, .20, {
@@ -722,6 +758,7 @@ enum RoomSlot {
   }
 
   static String assetFolder(String item) {
+    if (_madoromiSizes.containsKey(item)) return 'furniture/madoromi_forest';
     if (_islandFurniture.contains(item)) return 'furniture/island';
     if (_islandNature.contains(item)) return 'nature/island';
     if (_islandItems.contains(item)) return 'items/island';
@@ -756,6 +793,8 @@ enum RoomSlot {
   // The original item's dimensions, not the category currently displaying it.
   ({double width, double height}) sizeFor(String? item) {
     if (item != null) {
+      final madoromiSize = _madoromiSizes[item];
+      if (madoromiSize != null) return madoromiSize;
       final woodlandSize = _woodlandSizes[item];
       if (woodlandSize != null) return woodlandSize;
       final islandSize = _islandSizes[item];
@@ -1213,6 +1252,7 @@ class RoomLayout {
     final style = switch (data['style']) {
       null || 'forest' => RoomStyle.forest,
       'sunlit' => RoomStyle.sunlit,
+      'madoromi' => RoomStyle.madoromi,
       _ => throw FormatException('Unknown room background: ${data['style']}'),
     };
     // The released starting-room constructor wrote a hidden lamp alias

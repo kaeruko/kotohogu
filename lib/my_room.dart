@@ -208,24 +208,27 @@ class _MyRoomState extends State<MyRoom> {
                 )
               : const BackButton(),
           title: editing
-              ? SegmentedButton<RoomStyle>(
-                  segments: [
+              ? PopupMenuButton<RoomStyle>(
+                  key: const ValueKey('room-background-menu'),
+                  tooltip: '背景を選ぶ',
+                  enabled: !saving,
+                  initialValue: draft.style,
+                  onSelected: _switchStyle,
+                  itemBuilder: (context) => [
                     for (final style in RoomStyle.values)
-                      ButtonSegment(
-                        value: style,
-                        label: FittedBox(child: Text('背景：${style.label}')),
-                      ),
+                      PopupMenuItem(value: style, child: Text(style.label)),
                   ],
-                  showSelectedIcon: false,
-                  selected: {draft.style},
-                  style: SegmentedButton.styleFrom(
-                    selectedBackgroundColor: _cream,
-                    selectedForegroundColor: wood,
-                    foregroundColor: _cream,
-                    side: const BorderSide(color: gold),
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(child: Text(
+                        '背景：${draft.style.label}',
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 16),
+                      )),
+                      const Icon(Icons.arrow_drop_down),
+                    ],
                   ),
-                  onSelectionChanged: (choice) => _switchStyle(choice.single),
                 )
               : Text(
                   '${widget.playerName}の部屋',
@@ -954,6 +957,13 @@ class _RoomScene extends StatelessWidget {
           if (layout.style == RoomStyle.forest)
             Image.asset(
               '$_assets/clearing.png',
+              fit: BoxFit.cover,
+              excludeFromSemantics: true,
+            )
+          else if (layout.style == RoomStyle.madoromi)
+            Image.asset(
+              'assets/room/furniture/madoromi_forest/madoromi_grass.png',
+              key: const ValueKey('madoromi-grass-background'),
               fit: BoxFit.cover,
               excludeFromSemantics: true,
             )

@@ -258,6 +258,25 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('second showroom uses the real grass background and keeps viewing free',
+      (tester) async {
+    final (controller, dollars) = await openShop(tester);
+    final before = controller.progress!;
+    await tester.tap(find.byKey(const ValueKey('daiku-shop-showroom-art')));
+    await tester.pumpAndSettle();
+    final view = find.byKey(const ValueKey('showroom-view-madoromi_forest'));
+    await tester.ensureVisible(view);
+    await tester.pumpAndSettle();
+    await tester.tap(view);
+    await tester.pumpAndSettle();
+    expect(find.text('おやすみくんのふるさと'), findsOneWidget);
+    expect(find.byKey(const ValueKey('madoromi-grass-background')), findsOneWidget);
+    expect(find.text('不足分：700 ことほドル'), findsOneWidget);
+    expect(controller.progress, same(before));
+    expect((await dollars.load()).balance, 80);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('fully owned showroom requires confirmation and applies for free',
       (tester) async {
     final (controller, dollars) = await openShop(tester, seed: (controller) async {

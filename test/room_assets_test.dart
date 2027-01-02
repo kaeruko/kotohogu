@@ -11,6 +11,7 @@ void main() {
       'assets/room/furniture/rose_cottage/rose_blanket.png',
       'assets/room/furniture/sunlit/flower_wall.png',
       'assets/room/furniture/night_forest/log_bed.png',
+      'assets/room/furniture/madoromi_forest/madoromi_grass.png',
       'assets/room/furniture/island/island_felt_round_house.png',
       'assets/room/nature/island/island_felt_storybook_tree.png',
       'assets/room/items/island/island_felt_block_tower.png',

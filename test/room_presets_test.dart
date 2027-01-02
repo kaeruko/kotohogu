@@ -39,6 +39,81 @@ void main() {
     expect(RoomPresetQuote.forLayout(layout, RoomInventory.initial()).total, 310);
   });
 
+  test('madoromi showroom matches the source layout and catalog', () {
+    final layout = madoromiForestRoom.layout;
+    expect(roomPresets, containsAll([owlReadingRoom, madoromiForestRoom]));
+    expect(layout.style, RoomStyle.madoromi);
+    expect(layout[RoomSlot.floor].item, isNull);
+    expect(layout[RoomSlot.wall].item, isNull);
+    expect(RoomInventory.placedCounts(layout), {
+      'madoromi_sloth_tree': 1,
+      'madoromi_log_bed': 1,
+      'madoromi_daisies': 4,
+      'madoromi_firefly_stump': 1,
+      'madoromi_leaf_cushion': 1,
+      'madoromi_hammock': 1,
+      'madoromi_round_tree': 2,
+      'madoromi_hibiscus': 2,
+      'madoromi_pond': 1,
+      'madoromi_fern_rock': 2,
+      'madoromi_stepping_stone': 5,
+    });
+    expect(RoomInventory.catalog.keys.where((id) => id.startsWith('madoromi_')),
+        unorderedEquals([
+          'madoromi_daisies',
+          'madoromi_fern_rock',
+          'madoromi_firefly_jar',
+          'madoromi_firefly_stump',
+          'madoromi_hammock',
+          'madoromi_hibiscus',
+          'madoromi_leaf_cushion',
+          'madoromi_log_bed',
+          'madoromi_pond',
+          'madoromi_round_tree',
+          'madoromi_sloth',
+          'madoromi_sloth_tree',
+          'madoromi_stepping_stone',
+          'madoromi_stump',
+          'madoromi_tree',
+        ]));
+    for (final id in RoomInventory.catalog.keys.where((id) => id.startsWith('madoromi_'))) {
+      expect(RoomSlot.assetPath(id), 'assets/room/furniture/madoromi_forest/$id.png');
+      expect(RoomInventory.buyPrice(id), greaterThan(0));
+      expect(RoomInventory.initial().owned(id), 0);
+    }
+    expect(layout.pieces(RoomSlot.trees).first.x, 258 / 1024);
+    expect(layout.pieces(RoomSlot.trees).first.y, 265 / 1536);
+    expect(RoomLayout.fromJson(layout.toJson()).toJson(), layout.toJson());
+    expect(RoomInventory.placedCounts(RoomLayout.preset(RoomStyle.madoromi)), isEmpty);
+    expect(RoomPresetQuote.forLayout(layout, RoomInventory.initial()).total, 700);
+    final owned = RoomInventory({'madoromi_stepping_stone': 2});
+    final quote = RoomPresetQuote.forLayout(layout, owned);
+    expect(quote.missingCounts['madoromi_stepping_stone'], 3);
+    expect(quote.total, 640);
+  });
+
+  test('madoromi showroom buys only missing copies and saves the background', () async {
+    final store = MemoryStore();
+    final controller = ProgressController(store, clock: () => today);
+    addTearDown(controller.dispose);
+    await controller.initialize();
+    expect(await controller.buyFurniture('madoromi_stepping_stone'), isTrue);
+    final dollars = await wallet(clears: 9);
+    final before = controller.progress!;
+    final layout = madoromiForestRoom.layout;
+    final quote = RoomPresetQuote.forLayout(layout, before.roomInventory);
+    expect(quote.total, 670);
+    expect(await controller.applyRoomPreset(layout,
+        wallet: dollars, expected: before, expectedCost: quote.total), isTrue);
+    expect((await dollars.load()).balance, 50);
+    final saved = (await store.load())!;
+    expect(saved.room.toJson(), layout.toJson());
+    expect(saved.roomInventory.allows(saved.room), isTrue);
+    expect(saved.roomInventory.owned('madoromi_stepping_stone'), 5);
+    expect(saved.roomInventory.owned('madoromi_daisies'), 4);
+    expect(RoomPresetQuote.forLayout(saved.room, saved.roomInventory).total, 0);
+  });
+
   test('one purchase uses owned furniture and persists the new layout together', () async {
     final store = MemoryStore();
     final controller = ProgressController(store, clock: () => today);
