@@ -812,7 +812,7 @@ class ProgressFailure {
   final Object error;
   final StackTrace stackTrace;
   String get diagnostics =>
-      '$operation\n${LocalProgressStore.key} / ${LocalProgressStore.v4Key} / ${LocalProgressStore.v3Key} / ${LocalProgressStore.previousKey} / ${LocalProgressStore.legacyKey}\n$error\n$stackTrace' + (details == null ? '' : '\n$details');
+      '$operation\n${LocalProgressStore.key} / ${LocalProgressStore.v4Key} / ${LocalProgressStore.v3Key} / ${LocalProgressStore.previousKey} / ${LocalProgressStore.legacyKey}\n$error\n$stackTrace${details == null ? '' : '\n$details'}';
 }
 
 class ProgressController extends ChangeNotifier {
