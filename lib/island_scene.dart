@@ -40,26 +40,33 @@ Future<void> enterKotohoguIsland(
     final accepted = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('とんこさんからのおさそい'),
+        scrollable: true,
+        title: const Text(
+          'とんこさんからのおさそい',
+          style: TextStyle(fontSize: 26),
+        ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Image.asset(TownResident.c041_pig_middle.idleAsset, height: 92),
             const SizedBox(height: 12),
-            const Text('あたし、こんどバカンスに行くのよぉ。'
-                'ここんところ、ずっと働きづめだったんだものぉ。\n\n'
-                '子供のころによく遊んだ島があってねぇ……。'
-                'あなたもいっしょに行かない？'),
+            const Text(
+              'あたし、こんどバカンスに行くのよぉ。'
+              'ここんところ、ずっと働きづめだったんだものぉ。\n\n'
+              '子供のころによく遊んだ島があってねぇ……。'
+              'あなたもいっしょに行かない？',
+              style: TextStyle(fontSize: 22, height: 1.6),
+            ),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('またこんど'),
+            child: const Text('またこんど', style: TextStyle(fontSize: 20)),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('いっしょにいく'),
+            child: const Text('いっしょにいく', style: TextStyle(fontSize: 20)),
           ),
         ],
       ),
