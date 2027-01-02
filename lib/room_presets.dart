@@ -47,11 +47,9 @@ typedef _Furniture = (RoomSlot, String, double, double);
 
 RoomLayout _presetLayout(
   RoomStyle style,
-  List<_Furniture> furniture, {
-  String? floor,
-}) {
+  List<_Furniture> furniture,
+) {
   var layout = const RoomLayout.initial().clearAll().switchStyle(style);
-  if (floor != null) layout = layout.choose(RoomSlot.floor, floor);
   for (final (slot, item, x, y) in furniture) {
     if (slot.fixed || slot.category != slot ||
         !slot.choices.containsKey(item)) {
@@ -76,22 +74,31 @@ final owlReadingRoom = RoomPreset(
   id: 'night_forest_owl_reading',
   name: 'ふくろうの読書室',
   theme: '夜の森',
-  description: '月明かりの下で、ゆっくり本を読む夜の森。',
+  description: '大木の家の前で、ふくろうと一緒に月の本を読もう。',
+  // Leave the clearing visible. The night forest already has a moonlit floor.
   layout: _presetLayout(RoomStyle.forest, const [
-    (RoomSlot.trees, 'woodland_twisted_tree', .20, .27),
-    (RoomSlot.trees, 'woodland_lantern_tree', .78, .36),
-    (RoomSlot.branch, 'hanging_lights', .50, .17),
-    (RoomSlot.ornament, 'owl_statue', .27, .48),
-    (RoomSlot.ornament, 'woodland_owl_rock', .69, .56),
-    (RoomSlot.seat, 'stump', .35, .65),
-    (RoomSlot.ornament, 'moon_books', .50, .66),
-    (RoomSlot.ornament, 'moon_books', .59, .77),
-    (RoomSlot.shrubs, 'woodland_hydrangea', .14, .80),
-    (RoomSlot.shrubs, 'woodland_hydrangea', .85, .78),
-    (RoomSlot.light, 'woodland_firefly_jar', .62, .86),
-    (RoomSlot.rocks, 'woodland_mossy_boulders', .80, .91),
-    (RoomSlot.plants, 'woodland_glowing_mushrooms', .16, .93),
-  ], floor: 'moss'),
+    (RoomSlot.house, 'tree_house', 0.36, 0.35),
+    (RoomSlot.trees, 'woodland_lantern_tree', 0.831, 0.347),
+    (RoomSlot.shrubs, 'woodland_fern_shrub', 0.872, 0.435),
+    (RoomSlot.shrubs, 'woodland_hydrangea', 0.744, 0.442),
+    (RoomSlot.rocks, 'moss_rocks', 0.11, 0.45),
+    (RoomSlot.plants, 'fern', 0.219, 0.45),
+    (RoomSlot.seat, 'stump', 0.539, 0.603),
+    (RoomSlot.ornament, 'moon_books', 0.539, 0.547),
+    (RoomSlot.ornament, 'owl_statue', 0.664, 0.604),
+    (RoomSlot.light, 'standing_lamp', 0.393, 0.565),
+    (RoomSlot.shrubs, 'woodland_fern_shrub', 0.761, 0.595),
+    (RoomSlot.seat, 'leaf_seat', 0.516, 0.691),
+    (RoomSlot.ornament, 'woodland_hollow_log', 0.147, 0.837),
+    (RoomSlot.plants, 'mushrooms', 0.26, 0.863),
+    (RoomSlot.shrubs, 'woodland_fern_shrub', 0.109, 0.88),
+    (RoomSlot.bed, 'log_bed', 0.746, 0.825),
+    (RoomSlot.plants, 'fern', 0.883, 0.872),
+    (RoomSlot.light, 'woodland_firefly_jar', 0.547, 0.854),
+    (RoomSlot.shrubs, 'woodland_hydrangea', 0.107, 0.768),
+    (RoomSlot.plants, 'woodland_glowing_mushrooms', 0.852, 0.475),
+    (RoomSlot.rocks, 'woodland_mossy_boulders', 0.186, 0.755),
+  ]),
 );
 
 // Positions are the centers in the original 1024 × 1536 layout.

@@ -448,7 +448,8 @@ class _DaikuShopState extends State<DaikuShop> {
             assetPath: '$_shop/title_wood.png',
             sourceSize: Size(1440, 176),
             sourceCenter: Rect.fromLTRB(210, 80, 1230, 96),
-            height: 52,
+            // 55 / 176 keeps the title's slice bounds exact at full height.
+            height: 55,
             minimumCenterWidth: 150,
             child: FittedBox(
               fit: BoxFit.scaleDown,

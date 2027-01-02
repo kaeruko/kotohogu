@@ -11,7 +11,7 @@ import 'progress_test.dart' show MemoryStore;
 void main() {
   final today = DateTime(2026, 12, 29);
 
-  Future<DojoLedgerStore> wallet({int clears = 4}) async {
+  Future<DojoLedgerStore> wallet({int clears = 7}) async {
     final data = <String, String>{};
     final store = DojoLedgerStore(
       read: (key) async => data[key],
@@ -26,17 +26,23 @@ void main() {
   test('showroom has only the proposed furniture and round-trips', () {
     final layout = owlReadingRoom.layout;
     expect(layout.style, RoomStyle.forest);
-    expect(layout[RoomSlot.floor].item, 'moss');
-    expect(layout[RoomSlot.house].item, isNull);
-    expect(layout[RoomSlot.bed].item, isNull);
+    expect(layout[RoomSlot.floor].item, isNull);
+    expect(layout.floorCells, isEmpty);
+    expect(layout[RoomSlot.house].item, 'tree_house');
+    expect(layout[RoomSlot.bed].item, 'log_bed');
     expect(layout[RoomSlot.wall].item, isNull);
     final counts = RoomInventory.placedCounts(layout);
-    expect(counts.values.fold<int>(0, (a, b) => a + b), 14);
-    expect(counts['moon_books'], 2);
+    expect(counts.values.fold<int>(0, (a, b) => a + b), 21);
+    expect(counts['moon_books'], 1);
+    expect(counts['woodland_fern_shrub'], 3);
+    final books = layout.pieces(RoomSlot.ornament).singleWhere((p) => p.item == 'moon_books');
+    final stump = layout.pieces(RoomSlot.seat).singleWhere((p) => p.item == 'stump');
+    expect(books.x, stump.x);
+    expect(books.y, lessThan(stump.y));
     expect(counts['woodland_hydrangea'], 2);
     expect(RoomLayout.fromJson(layout.toJson()).toJson(), layout.toJson());
-    expect(RoomPresetQuote.forLayout(layout, RoomInventory({})).total, 430);
-    expect(RoomPresetQuote.forLayout(layout, RoomInventory.initial()).total, 310);
+    expect(RoomPresetQuote.forLayout(layout, RoomInventory({})).total, 730);
+    expect(RoomPresetQuote.forLayout(layout, RoomInventory.initial()).total, 500);
   });
 
   test('madoromi showroom matches the source layout and catalog', () {
@@ -125,17 +131,17 @@ void main() {
     expect(await controller.applyRoomPreset(owlReadingRoom.layout,
         wallet: dollars, expected: before, expectedCost: quote.total), isTrue);
     expect(store.writes, 1);
-    expect((await dollars.load()).balance, 10);
+    expect((await dollars.load()).balance, 60);
     final saved = await store.load();
     expect(saved!.room.toJson(), owlReadingRoom.layout.toJson());
     expect(saved.roomInventory.allows(saved.room), isTrue);
     expect(saved.roomInventory.owned('tatami_02'), before.roomInventory.owned('tatami_02'));
-    expect(saved.roomInventory.owned('moon_books'), 2);
+    expect(saved.roomInventory.owned('woodland_fern_shrub'), 3);
     expect(saved.points, before.points);
     expect(await controller.applyRoomPreset(owlReadingRoom.layout,
         wallet: dollars, expected: controller.progress!, expectedCost: 0), isTrue);
-    expect((await dollars.load()).balance, 10);
-    expect(controller.progress!.roomInventory.owned('moon_books'), 2);
+    expect((await dollars.load()).balance, 60);
+    expect(controller.progress!.roomInventory.owned('woodland_fern_shrub'), 3);
   });
 
   test('insufficient balance and stale quote never change the room or wallet', () async {
@@ -146,7 +152,7 @@ void main() {
     final dollars = await wallet(clears: 1);
     final before = controller.progress!;
     expect(await controller.applyRoomPreset(owlReadingRoom.layout,
-        wallet: dollars, expected: before, expectedCost: 310), isFalse);
+        wallet: dollars, expected: before, expectedCost: 500), isFalse);
     expect(await controller.applyRoomPreset(owlReadingRoom.layout,
         wallet: dollars, expected: before, expectedCost: 0), isFalse);
     expect(controller.progress, same(before));
@@ -165,10 +171,10 @@ void main() {
     final error = StateError('save failed');
     store.saveError = error;
     expect(await controller.applyRoomPreset(owlReadingRoom.layout,
-        wallet: dollars, expected: before, expectedCost: 310), isFalse);
+        wallet: dollars, expected: before, expectedCost: 500), isFalse);
     expect(controller.progress, same(before));
     expect(controller.failure!.error, same(error));
     expect(controller.failure!.diagnostics, contains('取り消しました'));
-    expect((await dollars.load()).balance, 320);
+    expect((await dollars.load()).balance, 560);
   });
 }

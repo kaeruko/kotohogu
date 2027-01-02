@@ -248,7 +248,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(view);
     await tester.pumpAndSettle();
-    expect(find.text('不足分：310 ことほドル'), findsOneWidget);
+    expect(find.text('不足分：500 ことほドル'), findsOneWidget);
+    expect(find.byKey(const ValueKey('room-house')), findsOneWidget);
+    expect(find.byKey(const ValueKey('room-floor')), findsNothing);
+    expect(find.text('月の本'), findsOneWidget);
     final apply = find.byKey(const ValueKey('showroom-apply'));
     await tester.ensureVisible(apply);
     await tester.pumpAndSettle();
