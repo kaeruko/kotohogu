@@ -159,6 +159,8 @@ flutter:
     - assets/kotohogu/parts/
     - assets/island/island_harbor_background.png
     - assets/music/Island-Walk.mp3
+    - assets/island/island_map.webp
+    - assets/island/island_map_overlays/
     - assets/island/island_harbor_layers/
     - assets/island/island_house_background.png
     - assets/island/island_house_interior.png

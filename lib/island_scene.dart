@@ -91,6 +91,12 @@ class IslandScene extends StatefulWidget {
 class _IslandSceneState extends State<IslandScene> {
   IslandArea _area = IslandArea.harbor;
   bool _indoors = false;
+  bool _onMap = false;
+
+  void _showMap() => setState(() {
+    _onMap = true;
+    _indoors = false;
+  });
 
   String get _background {
     if (_indoors) {
@@ -110,6 +116,7 @@ class _IslandSceneState extends State<IslandScene> {
   void _visit(IslandArea area) {
     if (!area.isUnlocked(widget.lifetimePoints)) return;
     setState(() {
+      _onMap = false;
       _area = area;
       _indoors = false;
     });
@@ -118,70 +125,177 @@ class _IslandSceneState extends State<IslandScene> {
   @override
   Widget build(BuildContext context) {
     final hasInterior = _area == IslandArea.house || _area == IslandArea.stars;
-    return Scaffold(
-      backgroundColor: const Color(0xFFFFF6DE),
-      appBar: AppBar(
-        actions: const [BgmButton()],
-        title: Text('コトホグ島・${_area.label}'),
+    final harbor = _area == IslandArea.harbor;
+    return PopScope<void>(
+      canPop: _onMap,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop && !_onMap) _showMap();
+      },
+      child: Scaffold(
         backgroundColor: const Color(0xFFFFF6DE),
-        leading: IconButton(
-          key: const ValueKey('island-header-back'),
-          tooltip: _indoors ? 'そとにでる' : 'まちへかえる',
-          icon: Icon(_indoors ? Icons.arrow_back : Icons.directions_boat),
-          onPressed: () {
-            if (_indoors) {
-              setState(() => _indoors = false);
-            } else {
-              Navigator.of(context).pop();
-            }
-          },
+        appBar: AppBar(
+          actions: const [BgmButton()],
+          title: Text(_onMap ? 'コトホグ島 マップ' : 'コトホグ島・${_area.label}'),
+          backgroundColor: const Color(0xFFFFF6DE),
+          leading: IconButton(
+            key: const ValueKey('island-header-back'),
+            tooltip: _onMap ? 'まちへかえる' : (harbor ? '島のマップへ' : 'そとにでる'),
+            icon: Icon(_onMap ? Icons.directions_boat : Icons.map_outlined),
+            onPressed: _onMap ? () => Navigator.of(context).pop() : _showMap,
+          ),
+        ),
+        body: SafeArea(
+          child: _onMap
+              ? _IslandMap(points: widget.lifetimePoints, visit: _visit)
+              : Column(
+                  children: [
+                    Expanded(
+                      child: Center(
+                        child: harbor
+                            ? _Harbor(key: ValueKey('island-background-$_background'))
+                            : Image.asset(
+                                'assets/island/$_background',
+                                key: ValueKey('island-background-$_background'),
+                                fit: BoxFit.contain,
+                                excludeFromSemantics: true,
+                              ),
+                      ),
+                    ),
+                    if (harbor)
+                      TextButton.icon(
+                        onPressed: _showMap,
+                        icon: const Icon(Icons.map_outlined),
+                        label: const Text('島のマップをひらく'),
+                      ),
+                    if (hasInterior && !_indoors)
+                      TextButton.icon(
+                        key: const ValueKey('island-interior-toggle'),
+                        onPressed: () => setState(() => _indoors = true),
+                        icon: const Icon(Icons.home),
+                        label: const Text('なかにはいる'),
+                      ),
+                  ],
+                ),
         ),
       ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: Center(
-                child: _area == IslandArea.harbor
-                    ? _Harbor(key: ValueKey('island-background-$_background'))
-                    : Image.asset(
-                        'assets/island/$_background',
-                        key: ValueKey('island-background-$_background'),
-                        fit: BoxFit.contain,
-                        excludeFromSemantics: true,
-                      ),
-              ),
-            ),
-            if (hasInterior && !_indoors)
-              TextButton.icon(
-                key: const ValueKey('island-interior-toggle'),
-                onPressed: () => setState(() => _indoors = true),
-                icon: const Icon(Icons.home),
-                label: const Text('なかにはいる'),
-              ),
-            if (!_indoors)
-              Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              child: Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 6,
-                runSpacing: 4,
+    );
+  }
+}
+
+class _IslandMap extends StatelessWidget {
+  const _IslandMap({required this.points, required this.visit});
+
+  final int points;
+  final ValueChanged<IslandArea> visit;
+
+  static const _assets = 'assets/island/island_map_overlays/island_';
+
+  @override
+  Widget build(BuildContext context) {
+    // Artwork coordinates include the sign in the tap target, but leave
+    // the sign uncovered by the cloud. The red boat leads to the harbor.
+    Widget spot(Rect rect, IslandArea? area, String label, String cloud,
+        double signHeight) {
+      final open = area != null && area.isUnlocked(points);
+      final hint = area == null
+          ? '準備中'
+          : open ? '行く' : 'あと${area.unlockAt - points}ことほぎ';
+      void select() {
+        if (area != null && area.isUnlocked(points)) {
+          visit(area);
+          return;
+        }
+        ScaffoldMessenger.of(context)
+          ..removeCurrentSnackBar()
+          ..showSnackBar(SnackBar(
+            content: Text('$label は$hintです'),
+            duration: const Duration(seconds: 2),
+          ));
+      }
+
+      return Positioned.fromRect(
+        rect: rect,
+        child: Semantics(
+          label: '$label、$hint',
+          button: true,
+          onTap: select,
+          excludeSemantics: true,
+          child: GestureDetector(
+            key: ValueKey('island-area-${area?.name ?? label}'),
+            behavior: HitTestBehavior.opaque,
+            onTap: select,
+            child: Padding(
+              padding: EdgeInsets.only(bottom: signHeight),
+              child: Stack(
+                fit: StackFit.expand,
+                alignment: Alignment.center,
                 children: [
-                  for (final area in IslandArea.values)
-                    ChoiceChip(
-                      key: ValueKey('island-area-${area.name}'),
-                      selected: area == _area,
-                      label: Text(area.isUnlocked(widget.lifetimePoints)
-                          ? area.label
-                          : '${area.label}（あと${area.unlockAt - widget.lifetimePoints}）'),
-                      onSelected: area.isUnlocked(widget.lifetimePoints)
-                          ? (_) => _visit(area)
-                          : null,
+                  if (!open) ...[
+                    Image.asset('${_assets}cloud_$cloud.webp', fit: BoxFit.fill),
+                    Center(
+                      child: Image.asset('${_assets}lock.webp', width: 62),
+                    ),
+                  ],
+                  if (area == IslandArea.harbor)
+                    const Align(
+                      alignment: Alignment.topCenter,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: Color(0xFFFFF6DE),
+                          borderRadius: BorderRadius.all(Radius.circular(24)),
+                        ),
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 14, vertical: 3),
+                          child: Text('船着き場', style: TextStyle(
+                            fontSize: 31, color: Color(0xFF643418),
+                          )),
+                        ),
+                      ),
                     ),
                 ],
               ),
             ),
-          ],
+          ),
+        ),
+      );
+    }
+
+    return Center(
+      child: FittedBox(
+        fit: BoxFit.contain,
+        child: SizedBox(
+          width: 941,
+          height: 1671,
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: Image.asset('assets/island/island_map.webp',
+                    key: const ValueKey('island-map'), excludeFromSemantics: true),
+              ),
+              spot(const Rect.fromLTWH(88, 304, 250, 278),
+                  IslandArea.hill, IslandArea.hill.label, 'round', 80),
+              spot(const Rect.fromLTWH(341, 233, 244, 218),
+                  null, 'ちいさなかざん', 'small', 82),
+              spot(const Rect.fromLTWH(595, 305, 281, 234),
+                  IslandArea.stars, IslandArea.stars.label, 'wide', 83),
+              spot(const Rect.fromLTWH(30, 593, 282, 250),
+                  null, 'チューリップのはらっぱ', 'wide', 82),
+              spot(const Rect.fromLTWH(316, 458, 342, 384),
+                  null, 'ものしりの木', 'round', 66),
+              spot(const Rect.fromLTWH(660, 550, 260, 308),
+                  null, 'おうたのひろば', 'round', 79),
+              spot(const Rect.fromLTWH(39, 845, 377, 195),
+                  null, 'パッチワークのはら', 'wide', 88),
+              spot(const Rect.fromLTWH(542, 865, 370, 234),
+                  null, 'おはなのこみち', 'wide', 91),
+              spot(const Rect.fromLTWH(48, 1044, 346, 290),
+                  IslandArea.house, IslandArea.house.label, 'wide', 88),
+              spot(const Rect.fromLTWH(537, 1100, 377, 279),
+                  null, 'なみなみビーチ', 'wide', 92),
+              spot(const Rect.fromLTWH(710, 1390, 220, 185),
+                  IslandArea.harbor, IslandArea.harbor.label, 'small', 0),
+            ],
+          ),
         ),
       ),
     );
