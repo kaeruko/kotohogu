@@ -144,18 +144,22 @@ class _IslandSceneState extends State<IslandScene> {
           action: const BgmButton(),
         ),
         body: SafeArea(
+          // AreaHeader handles its own top inset. Let the artwork run behind it.
+          top: false,
           child: _onMap
               ? _IslandMap(points: widget.lifetimePoints, visit: _visit)
               : Column(
                   children: [
                     Expanded(
-                      child: Center(
+                      child: Align(
+                        alignment: Alignment.topCenter,
                         child: harbor
                             ? _Harbor(key: ValueKey('island-background-$_background'))
                             : Image.asset(
                                 'assets/island/$_background',
                                 key: ValueKey('island-background-$_background'),
                                 fit: BoxFit.contain,
+                                alignment: Alignment.topCenter,
                                 excludeFromSemantics: true,
                               ),
                       ),
@@ -259,9 +263,11 @@ class _IslandMap extends StatelessWidget {
       );
     }
 
-    return Center(
+    return Align(
+      alignment: Alignment.topCenter,
       child: FittedBox(
         fit: BoxFit.contain,
+        alignment: Alignment.topCenter,
         child: SizedBox(
           width: 941,
           height: 1671,
@@ -342,6 +348,7 @@ class _HarborState extends State<_Harbor> with SingleTickerProviderStateMixin {
     // All offsets are in the original harbor artwork's pixel coordinates.
     return FittedBox(
       fit: BoxFit.contain,
+      alignment: Alignment.topCenter,
       child: SizedBox(
         width: 941,
         height: 1671,

@@ -14,6 +14,22 @@ void main() {
 
   Finder key(String name) => find.byKey(ValueKey(name));
 
+  testWidgets('island artwork starts behind the header on tall screens',
+      (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(360, 800);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(const MaterialApp(
+      home: IslandScene(lifetimePoints: 540),
+    ));
+    final harbor = key('island-background-island_harbor_background.png');
+    expect(tester.getTopLeft(harbor).dy, closeTo(0, 0.01));
+    await tester.tap(key('island-header-back'));
+    await tester.pump();
+    expect(tester.getTopLeft(key('island-map')).dy, closeTo(0, 0.01));
+  });
+
   testWidgets('harbor opens the map and locked spots explain the threshold',
       (tester) async {
     await tester.pumpWidget(const MaterialApp(
