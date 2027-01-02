@@ -228,6 +228,39 @@ class _HarborState extends State<_Harbor> with SingleTickerProviderStateMixin {
           children: [
             Positioned.fill(child: RepaintBoundary(child: _image('harbor_empty'))),
             Positioned(
+              left: 380,
+              top: 760,
+              width: 160,
+              height: 160,
+              child: Semantics(
+                button: true,
+                label: 'とんこさん',
+                child: GestureDetector(
+                  key: const ValueKey('island-harbor-tonko'),
+                  onTap: () => showDialog<void>(
+                    context: context,
+                    builder: (dialogContext) => AlertDialog(
+                      title: const Text('とんこ'),
+                      content: const Text('まあぁ、なつかしいわぁ。'
+                          '子供のころは、この船着き場でよく遊んだものよぉ。'
+                          '今日はのんびりおさんぽしましょうねぇ。'),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(dialogContext),
+                          child: const Text('またね'),
+                        ),
+                      ],
+                    ),
+                  ),
+                  child: Image.asset(
+                    TownResident.c041_pig_middle.idleAsset,
+                    fit: BoxFit.contain,
+                    excludeFromSemantics: true,
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
               left: 600,
               top: 1310,
               width: 341,
