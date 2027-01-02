@@ -125,9 +125,16 @@ class _IslandSceneState extends State<IslandScene> {
         title: Text('コトホグ島・${_area.label}'),
         backgroundColor: const Color(0xFFFFF6DE),
         leading: IconButton(
-          tooltip: 'まちへかえる',
-          icon: const Icon(Icons.directions_boat),
-          onPressed: () => Navigator.of(context).pop(),
+          key: const ValueKey('island-header-back'),
+          tooltip: _indoors ? 'そとにでる' : 'まちへかえる',
+          icon: Icon(_indoors ? Icons.arrow_back : Icons.directions_boat),
+          onPressed: () {
+            if (_indoors) {
+              setState(() => _indoors = false);
+            } else {
+              Navigator.of(context).pop();
+            }
+          },
         ),
       ),
       body: SafeArea(
@@ -145,14 +152,15 @@ class _IslandSceneState extends State<IslandScene> {
                       ),
               ),
             ),
-            if (hasInterior)
+            if (hasInterior && !_indoors)
               TextButton.icon(
                 key: const ValueKey('island-interior-toggle'),
-                onPressed: () => setState(() => _indoors = !_indoors),
-                icon: Icon(_indoors ? Icons.exit_to_app : Icons.home),
-                label: Text(_indoors ? 'そとにでる' : 'なかにはいる'),
+                onPressed: () => setState(() => _indoors = true),
+                icon: const Icon(Icons.home),
+                label: const Text('なかにはいる'),
               ),
-            Padding(
+            if (!_indoors)
+              Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               child: Wrap(
                 alignment: WrapAlignment.center,
