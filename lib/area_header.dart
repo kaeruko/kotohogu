@@ -94,7 +94,7 @@ class AreaHeader extends StatelessWidget implements PreferredSizeWidget {
                 ),
               ),
             ),
-            if (action != null) action!,
+            ?action,
           ],
         ),
       ),
